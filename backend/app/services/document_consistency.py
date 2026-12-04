@@ -208,6 +208,43 @@ def _specification_reference(text: str) -> str | None:
     return _excerpt(text, pattern, 100, 180)
 
 
+
+def _performance_security(text: str) -> dict[str, Any] | None:
+    """Extract an explicit performance-security amount or an unfilled amount field."""
+    matches = list(re.finditer(r"(?i)обеспечени[ея]\s+исполнени[яе]\s+(?:договора|контракта)", text))
+    for match in matches:
+        window = text[match.start(): min(len(text), match.start() + 700)]
+        amount = re.search(
+            r"(?is)(?:на\s+сумму|в\s+размере)\s*"
+            r"([_—–\s]{3,}|\d[\d\s]*(?:[,.]\d+)?)\s*(?:руб(?:лей|ля)?\.?|%)",
+            window,
+        )
+        if amount:
+            raw = amount.group(1).strip()
+            blank = not re.search(r"\d", raw)
+            return {
+                "blank": blank,
+                "value": None if blank else re.sub(r"\s+", "", raw).replace(",", "."),
+                "excerpt": re.sub(r"\s+", " ", window[: min(len(window), amount.end() + 80)]).strip(),
+            }
+    return None
+
+
+def _bid_security(text: str) -> dict[str, Any] | None:
+    """Recognize only explicit bid-security status statements."""
+    pattern = re.compile(
+        r"(?is)(?:требовани[ея]\s+об\s+обеспечени[ия]\s+заявк[иу]|обеспечени[ея]\s+заявк[иу])"
+        r"[\s:—–-]{0,100}(не\s+установлен[оа]|не\s+требуется|установлен[оа])"
+    )
+    match = pattern.search(text)
+    if not match:
+        return None
+    status = match.group(1).lower()
+    return {
+        "required": not status.startswith("не "),
+        "excerpt": _excerpt(text, pattern, 100, 120),
+    }
+
 def _finding(
     code: str,
     severity: str,
@@ -252,6 +289,8 @@ def analyze_document_consistency(documents: list[dict[str, Any]]) -> list[dict[s
                 "delivery": _delivery_term(text),
                 "payment": _payment_term(text),
                 "advance": _advance(text),
+                "performance_security": _performance_security(text),
+                "bid_security": _bid_security(text),
                 "characteristics": _characteristics(text),
             })
 
@@ -398,7 +437,61 @@ def analyze_document_consistency(documents: list[dict[str, Any]]) -> list[dict[s
                 ))
                 break
 
-    # 5. Named technical parameters: compare overlapping values and report a
+
+    # 5. Performance security: an explicit blank amount is not interpreted as
+    # zero. It is reported only when the procurement document requires security.
+    for expected in procurement_sources:
+        for actual in contract_sources:
+            security = actual["performance_security"]
+            if not security or not security["blank"]:
+                continue
+            requirement = re.search(
+                r"(?is)обеспечени[ея]\s+исполнени[яе]\s+(?:договора|контракта)"
+                r".{0,220}(?:осуществляетс|предоставлен|установлен|требовани[ея])",
+                expected["text"],
+            )
+            if not requirement:
+                continue
+            findings.append(_finding(
+                "PERFORMANCE_SECURITY_AMOUNT_UNFILLED", "high",
+                "Не заполнена сумма обеспечения исполнения договора",
+                "Закупочная документация предусматривает обеспечение исполнения договора, "
+                "но в проекте договора сумма обеспечения оставлена незаполненной. "
+                "Размер нельзя определить из обработанного текста.",
+                [
+                    _source("procurement", "Требование об обеспечении исполнения договора",
+                            expected["document"], _excerpt(expected["text"], requirement, 80, 140)),
+                    _source("contract", "Сумма обеспечения в проекте договора",
+                            actual["document"], security["excerpt"]),
+                ],
+            ))
+            break
+
+    # 6. Bid security status: compare only when both sides state it explicitly.
+    for expected in procurement_sources:
+        left = expected["bid_security"]
+        if not left:
+            continue
+        for actual in contract_sources:
+            right = actual["bid_security"]
+            if right and left["required"] != right["required"]:
+                findings.append(_finding(
+                    "BID_SECURITY_STATUS_MISMATCH", "high",
+                    "Различаются условия обеспечения заявки",
+                    "Статус обеспечения заявки в закупочной документации и проекте договора различается. "
+                    "Проверьте, не перенесено ли условие обеспечения заявки в договор ошибочно.",
+                    [
+                        _source("procurement", "Обеспечение заявки по закупочной документации",
+                                expected["document"], left["excerpt"]),
+                        _source("contract", "Упоминание обеспечения заявки в проекте договора",
+                                actual["document"], right["excerpt"]),
+                    ],
+                    procurement_bid_security_required=left["required"],
+                    contract_bid_security_required=right["required"],
+                ))
+                break
+
+    # 7. Named technical parameters: compare overlapping values and report a
     # missing contract specification when the contract delegates all details
     # to an appendix but the processed contract contains no parameter values.
     for expected in procurement_sources:
