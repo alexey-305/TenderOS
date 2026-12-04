@@ -16,6 +16,12 @@ _NUMBER = r"(\d{1,3}(?:[.,]\d+)?)"
 def _normalize(text: str) -> str:
     text = (text or "").replace("\r\n", "\n").replace("\r", "\n")
     lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.splitlines()]
+    # PDF extraction emits [PAGE:n] on a separate line. Attach it to the first
+    # text line of that page so each evidence quote keeps its page number.
+    for index, line in enumerate(lines[:-1]):
+        if re.fullmatch(r"\[PAGE:\d+\]", line) and lines[index + 1]:
+            lines[index + 1] = f"{line} {lines[index + 1]}"
+            lines[index] = ""
     # Keep paragraph/page boundaries: collapsing the entire document to one
     # line caused unrelated clauses on adjacent pages to be combined.
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
