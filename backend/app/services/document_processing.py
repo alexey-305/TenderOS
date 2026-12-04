@@ -36,8 +36,15 @@ MAX_PENDING_PER_RUN = 50
 MAX_CONDITION_BACKFILL_PER_RUN = 200
 
 
-async def _apply_document_conditions(session: AsyncSession, tender_id, text: str) -> None:
+async def _apply_document_conditions(
+    session: AsyncSession,
+    tender_id,
+    text: str,
+    document: TenderDocument | None = None,
+) -> None:
     conditions = extract_document_conditions(text)
+    if document is not None:
+        document.conditions_evidence = conditions.get("extraction_evidence") or {}
     if not conditions:
         return
     tender = await session.get(Tender, tender_id)
@@ -91,7 +98,7 @@ async def process_document(session: AsyncSession, document: TenderDocument) -> b
 
     # Заполняем отдельные поля условий из документации; структурированные
     # данные ЕИС имеют приоритет. Отметка позволяет не запускать OCR повторно.
-    await _apply_document_conditions(session, document.tender_id, text)
+    await _apply_document_conditions(session, document.tender_id, text, document=document)
     document.conditions_extracted = True
 
     content_hash = hashlib.sha256(content).hexdigest()
@@ -126,6 +133,7 @@ async def process_document(session: AsyncSession, document: TenderDocument) -> b
             extracted_text=text,
             is_indexed=True,
             conditions_extracted=True,
+            conditions_evidence=document.conditions_evidence,
         )
         session.add(replacement)
         from app.models import ChangeKind, TenderChange
@@ -205,7 +213,9 @@ async def process_pending_documents(session: AsyncSession) -> int:
         .all()
     )
     for document in condition_backfill:
-        await _apply_document_conditions(session, document.tender_id, document.extracted_text or "")
+        await _apply_document_conditions(
+            session, document.tender_id, document.extracted_text or "", document=document
+        )
         document.conditions_extracted = True
 
     await session.commit()
