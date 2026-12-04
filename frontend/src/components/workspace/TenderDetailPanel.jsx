@@ -758,7 +758,7 @@ function renderOrderedBlocks(tender, documents, protocols, isFz44, changes = [])
           label="Срок оплаты после поставки"
           value={tender.payment_after_delivery_days == null
             ? "Не определено"
-            : `${tender.payment_after_delivery_days} ${tender.payment_days_type === "working" ? "рабочих" : tender.payment_days_type === "calendar" ? "календарных" : ""} дней`}
+            : `${tender.payment_after_delivery_days} ${tender.payment_days_type === "working" ? "рабочих дней" : tender.payment_days_type === "calendar" ? "календарных дней" : "дней"}`}
         />
         <Row
           label="Аванс"
