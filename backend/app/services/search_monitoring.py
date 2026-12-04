@@ -277,6 +277,10 @@ def apply_search_template_filters(stmt: Select, filters: dict) -> Select:
     payment_terms_contains = filters.get("payment_terms_contains")
     if payment_terms_contains:
         stmt = stmt.where(Tender.payment_terms.ilike(f"%{payment_terms_contains}%"))
+    payment_days_type = filters.get("payment_days_type")
+    if payment_days_type in {"working", "calendar"}:
+        stmt = stmt.where(Tender.payment_days_type == payment_days_type)
+
     payment_days_min = filters.get("payment_after_delivery_days_min")
     payment_days_max = filters.get("payment_after_delivery_days_max")
     if payment_days_min is not None:
