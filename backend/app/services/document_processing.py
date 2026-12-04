@@ -33,6 +33,31 @@ from app.services.search_index import (
 logger = logging.getLogger("document_processing")
 
 MAX_PENDING_PER_RUN = 50
+MAX_CONDITION_BACKFILL_PER_RUN = 200
+
+
+async def _apply_document_conditions(session: AsyncSession, tender_id, text: str) -> None:
+    conditions = extract_document_conditions(text)
+    if not conditions:
+        return
+    tender = await session.get(Tender, tender_id)
+    if tender is None:
+        return
+    for field in (
+        "advance_percent",
+        "payment_after_delivery_days",
+        "experience_required",
+        "license_required",
+        "additional_participant_requirements",
+        "participant_requirements",
+        "payment_terms",
+    ):
+        value = conditions.get(field)
+        if value is not None and getattr(tender, field, None) is None:
+            if field == "payment_terms" and conditions.get("payment_days_type"):
+                day_type = "рабочих" if conditions["payment_days_type"] == "working" else "календарных"
+                value = f"{value} (срок указан в {day_type} днях)"
+            setattr(tender, field, value)
 
 
 async def process_document(session: AsyncSession, document: TenderDocument) -> bool:
@@ -63,28 +88,10 @@ async def process_document(session: AsyncSession, document: TenderDocument) -> b
         logger.warning("[doc %s] %s (%s)", document.id, document.processing_error, document.file_name)
         return False
 
-    # Условия, найденные в документации, становятся отдельными полями
-    # Tender и сразу доступны фильтрам поисковых профилей. Заполняем только
-    # пустые поля: структурированные данные ЕИС имеют приоритет над OCR/regex.
-    conditions = extract_document_conditions(text)
-    if conditions:
-        tender = await session.get(Tender, document.tender_id)
-        if tender is not None:
-            for field in (
-                "advance_percent",
-                "payment_after_delivery_days",
-                "experience_required",
-                "license_required",
-                "additional_participant_requirements",
-                "participant_requirements",
-                "payment_terms",
-            ):
-                value = conditions.get(field)
-                if value is not None and getattr(tender, field, None) is None:
-                    if field == "payment_terms" and conditions.get("payment_days_type"):
-                        day_type = "рабочих" if conditions["payment_days_type"] == "working" else "календарных"
-                        value = f"{value} (срок указан в {day_type} днях)"
-                    setattr(tender, field, value)
+    # Заполняем отдельные поля условий из документации; структурированные
+    # данные ЕИС имеют приоритет. Отметка позволяет не запускать OCR повторно.
+    await _apply_document_conditions(session, document.tender_id, text)
+    document.conditions_extracted = True
 
     content_hash = hashlib.sha256(content).hexdigest()
     if document.content_sha256 and document.content_sha256 != content_hash:
@@ -117,6 +124,7 @@ async def process_document(session: AsyncSession, document: TenderDocument) -> b
             source_description=document.source_description,
             extracted_text=text,
             is_indexed=True,
+            conditions_extracted=True,
         )
         session.add(replacement)
         from app.models import ChangeKind, TenderChange
@@ -175,6 +183,31 @@ async def process_pending_documents(session: AsyncSession) -> int:
         if await process_document(session, document):
             processed += 1
             affected_tender_ids.add(document.tender_id)
+
+    # Однократный бэкфилл уже извлечённого текста: существующие индексированные
+    # документы анализируются без повторного скачивания и OCR. Пачка ограничена,
+    # отметка conditions_extracted исключает повторную обработку тех же файлов.
+    condition_backfill = (
+        (
+            await session.execute(
+                select(TenderDocument)
+                .where(
+                    TenderDocument.is_current.is_(True),
+                    TenderDocument.extracted_text.is_not(None),
+                    TenderDocument.conditions_extracted.is_(False),
+                )
+                .order_by(TenderDocument.uploaded_at.asc())
+                .limit(MAX_CONDITION_BACKFILL_PER_RUN)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    for document in condition_backfill:
+        await _apply_document_conditions(session, document.tender_id, document.extracted_text or "")
+        document.conditions_extracted = True
+        affected_tender_ids.add(document.tender_id)
+
     await session.commit()
 
     # Переиндексация текста документов в OpenSearch (полнотекстовый поиск ПО
