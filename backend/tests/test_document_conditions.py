@@ -184,7 +184,8 @@ def test_real_223_eis_document_32616584489_conditions():
     assert "реестр недобросовестных поставщиков" in result["participant_requirements"]
     # Experience and dealer status appear only as scoring criteria, not
     # mandatory admission conditions in section 1.3.
-    assert "experience_required" not in result
+    assert result["experience_required"] is False
+    assert "experience_required" in result["extraction_evidence"]
     assert "license_required" not in result
     assert "additional_participant_requirements" not in result
     # The 25% in the anti-dumping clause is contract security, not advance.
