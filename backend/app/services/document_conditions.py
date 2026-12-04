@@ -1,0 +1,103 @@
+"""Консервативное извлечение структурированных условий из документации закупки.
+
+Парсер намеренно заполняет только значения, подтверждённые явной формулировкой
+в тексте документа. Отсутствие совпадения означает неизвестное значение (None),
+а не нулевой аванс или отсутствие требования.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+
+_NUMBER = r"(\d{1,3}(?:[.,]\d+)?)"
+
+
+def _clean(value: str) -> str:
+    return re.sub(r"\s+", " ", value or "").strip()
+
+
+def _first_match(patterns: tuple[str, ...], text: str) -> re.Match | None:
+    for pattern in patterns:
+        match = re.search(pattern, text, flags=re.IGNORECASE | re.DOTALL)
+        if match:
+            return match
+    return None
+
+
+def extract_document_conditions(text: str) -> dict[str, Any]:
+    """Возвращает только надёжно распознанные значения условий закупки."""
+    source = _clean(text)
+    if not source:
+        return {}
+
+    result: dict[str, Any] = {}
+
+    advance = _first_match((
+        rf"(?:аванс(?:овый)?|предоплат\w*)[^.;]{{0,100}}?{_NUMBER}\s*%",
+        rf"{_NUMBER}\s*%[^.;]{{0,60}}?(?:аванс|предоплат)",
+    ), source)
+    if advance:
+        value = float(advance.group(1).replace(",", "."))
+        if 0 < value <= 100:
+            result["advance_percent"] = value
+
+    payment_sentence = _first_match((
+        r"[^.]{0,100}(?:оплат\w*|расч[её]т\w*)[^.]{0,220}",
+    ), source)
+    if payment_sentence:
+        result["payment_terms"] = payment_sentence.group(0).strip(" ;:")
+
+    payment_days = _first_match((
+        r"(?:в течение|не позднее)\s+(\d{1,3})\s+(рабоч\w*|календарн\w*)\s+дн\w*[^.]{0,100}(?:после|с момента|со дня)\s+(?:поставк\w*|при[её]мк\w*|подписан\w*|оказан\w*)",
+        r"(?:оплат\w*|расч[её]т\w*)[^.]{0,120}?(\d{1,3})\s+(рабоч\w*|календарн\w*)\s+дн\w*",
+    ), source)
+    if payment_days:
+        days = int(payment_days.group(1))
+        if 0 < days <= 365:
+            result["payment_after_delivery_days"] = days
+            result["payment_days_type"] = "working" if payment_days.group(2).startswith("рабоч") else "calendar"
+
+    experience = _first_match((
+        r"(?:наличие|подтверждени\w*)\s+(?:опыт\w*|успешн\w* опыт\w*)[^.]{0,100}(?:обязательн\w*|требу\w*)",
+        r"опыт\w* исполнени\w*[^.]{0,100}(?:обязательн\w*|требу\w*)",
+    ), source)
+    no_experience = _first_match((
+        r"(?:опыт\w* исполнени\w*|наличие опыт\w*)[^.]{0,80}не требу\w*",
+    ), source)
+    if experience:
+        result["experience_required"] = True
+    elif no_experience:
+        result["experience_required"] = False
+
+    license = _first_match((
+        r"(?:наличие )?лицензи\w*[^.]{0,100}(?:обязательн\w*|требу\w*)",
+        r"(?:обязательн\w*|требу\w*)[^.]{0,100}лицензи\w*",
+    ), source)
+    no_license = _first_match((
+        r"лицензи\w*[^.]{0,80}не требу\w*",
+    ), source)
+    if license:
+        result["license_required"] = True
+    elif no_license:
+        result["license_required"] = False
+
+    # Сохраняем короткие подтверждающие фрагменты для аудита распознавания.
+    evidence = []
+    for key, label in (
+        ("advance_percent", "Аванс"),
+        ("payment_after_delivery_days", "Срок оплаты"),
+        ("experience_required", "Опыт"),
+        ("license_required", "Лицензия"),
+    ):
+        if key in result:
+            value = result[key]
+            if key == "advance_percent":
+                evidence.append(f"{label}: {value:g}%")
+            elif key == "payment_after_delivery_days":
+                evidence.append(f"{label}: {value} дней")
+            else:
+                evidence.append(f"{label}: {'требуется' if value else 'не требуется'}")
+    if evidence:
+        result["extraction_evidence"] = evidence
+    return result
