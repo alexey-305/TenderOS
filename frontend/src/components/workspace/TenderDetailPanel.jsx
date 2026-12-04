@@ -650,7 +650,14 @@ function renderOrderedBlocks(tender, documents, protocols, isFz44, changes = [])
         <Row label="Окончание подачи заявок" value={formatProcedureDateTime(tender.submission_end_date, tender.submission_end_date_has_time)} />
         {/* Правки пользователя, п.6: не дорисовываем 00:00, которого нет в
            источнике — см. formatProcedureDateTime и *_has_time флаги. */}
-        <Row label="Дата проведения процедуры" value={formatProcedureDateTime(tender.procedure_date, tender.procedure_date_has_time)} />
+        <Row
+          label="Дата проведения процедуры"
+          value={tender.procedure_date
+            ? formatProcedureDateTime(tender.procedure_date, tender.procedure_date_has_time)
+            : tender.law === "223-ФЗ"
+              ? <span className="detail-key-fact__sub">Точная дата будет уточнена по протоколу ЭТП</span>
+              : "—"}
+        />
         <Row label="Дата подведения итогов" value={formatProcedureDateTime(tender.results_date, tender.results_date_has_time)} />
       </div>
     ),
