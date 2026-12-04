@@ -195,8 +195,9 @@ def _characteristics(text: str) -> dict[str, dict[str, str]]:
         if not value or re.fullmatch(r"[_—–-]+", value):
             continue
         # The comparison is lexical after harmless formatting normalization.
-        normalized = re.sub(r"\s+", "", value.lower().replace(",", "."))
+        normalized = value.lower().replace(",", ".")
         normalized = re.sub(r"^(?:не\s+менее|не\s+более|не\s+ранее|не\s+позднее)\s*", "", normalized)
+        normalized = re.sub(r"\s+", "", normalized)
         result[key] = {"label": label, "value": value, "normalized": normalized,
                        "excerpt": _excerpt(text, re.compile(re.escape(match.group(0).strip()), re.I), 80, 100) or value}
     return result
