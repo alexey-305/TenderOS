@@ -144,8 +144,8 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     # description of the supplier's past performance is not a participation
     # requirement. Negative wording is checked first.
     negative_experience = re.compile(
-        r"(?:опыт\w*[^.!?;]{0,100}(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен|не обязател\w*)|"
-        r"(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен|не обязател\w*)[^.!?;]{0,100}опыт\w*)",
+        r"(?:опыт\w*[^.!?;]{0,100}(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен|не обязател\w*|не является обязательн\w*|не считается обязательн\w*)|"
+        r"(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен|не обязател\w*|не является обязательн\w*|не считается обязательн\w*)[^.!?;]{0,100}опыт\w*)",
         re.I,
     )
     positive_experience = re.compile(
