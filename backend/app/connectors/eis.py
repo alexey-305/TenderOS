@@ -723,6 +723,23 @@ class EisConnector(BaseConnector):
         # подачи заявок" (это правило, а не выдумка); иначе — честно только
         # дата, has_time=False, без фиктивного времени.
         procedure_date, procedure_date_has_time = _parse_date_with_time_flag(data.get("bidding_date"))
+        # Для электронного аукциона 44-ФЗ ЕИС может передать дату торгов
+        # без времени, но время окончания подачи заявок — с точностью до
+        # минуты. В таком случае применяем правило из правок: процедура
+        # начинается через 2 часа после окончания подачи заявок. Сверяем
+        # рассчитанный день с biddingDate, чтобы не подменить явную дату
+        # источника противоречащим ей расчётным значением.
+        if (
+            procedure_date is not None
+            and not procedure_date_has_time
+            and procedure_type == ProcedureType.ELECTRONIC_AUCTION
+            and submission_end_date is not None
+            and submission_end_date_has_time
+        ):
+            calculated_procedure_date = submission_end_date + timedelta(hours=2)
+            if calculated_procedure_date.date() == procedure_date.date():
+                procedure_date = calculated_procedure_date
+                procedure_date_has_time = True
         # Дата подведения итогов — summarizingDate. Для неё в правках
         # пользователя (и в реальных данных) нет аналогичного правила
         # вычисления времени — честно оставляем has_time=False, когда
