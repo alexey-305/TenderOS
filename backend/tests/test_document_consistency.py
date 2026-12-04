@@ -161,3 +161,66 @@ def test_ignores_superseded_documents_and_unknown_values():
         },
     ]
     assert analyze_document_consistency(documents) == []
+
+
+def test_detects_unfilled_performance_security_amount_from_real_procurement_wording():
+    documents = [{
+        "file_name": "competition.docx",
+        "document_type": "Конкурсная документация",
+        "is_current": True,
+        "extracted_text": """
+            Информационная карта конкурса
+            Требование об обеспечении заявки | Не установлено.
+            Требование об обеспечении исполнения договора |
+            Обеспечение исполнения договора осуществляется в соответствии с разделом 10
+            настоящей конкурсной документации.
+            Раздел IV. Проект договора
+            9. ОБЕСПЕЧЕНИЕ ИСПОЛНЕНИЯ ДОГОВОРА
+            9.1. Поставщик предоставляет Покупателю обеспечение исполнения договора
+            на сумму ___________ рублей.
+            9.2. Исполнение договора может обеспечиваться независимой гарантией
+            или внесением денежных средств.
+        """,
+    }]
+    findings = analyze_document_consistency(documents)
+    row = next(item for item in findings if item["code"] == "PERFORMANCE_SECURITY_AMOUNT_UNFILLED")
+    assert row["severity"] == "high"
+    assert "___________ рублей" in row["sources"][1]["excerpt"]
+    assert not any(item["code"] == "BID_SECURITY_STATUS_MISMATCH" for item in findings)
+
+
+def test_detects_explicit_bid_security_status_conflict_only_when_both_sides_state_it():
+    documents = [
+        {
+            "file_name": "notice.docx",
+            "document_type": "Извещение",
+            "is_current": True,
+            "extracted_text": "Требование об обеспечении заявки: не установлено.",
+        },
+        {
+            "file_name": "contract.docx",
+            "document_type": "Проект договора",
+            "is_current": True,
+            "extracted_text": "Проект договора. Обеспечение заявки установлено.",
+        },
+    ]
+    findings = analyze_document_consistency(documents)
+    assert any(item["code"] == "BID_SECURITY_STATUS_MISMATCH" for item in findings)
+
+
+def test_does_not_infer_security_requirement_or_amount_from_unrelated_mentions():
+    documents = [
+        {
+            "file_name": "notice.docx",
+            "document_type": "Извещение",
+            "is_current": True,
+            "extracted_text": "Участник предоставляет обеспечение заявки в случаях, если оно установлено.",
+        },
+        {
+            "file_name": "contract.docx",
+            "document_type": "Проект договора",
+            "is_current": True,
+            "extracted_text": "Договор. Поставщик несет ответственность за исполнение обязательств.",
+        },
+    ]
+    assert analyze_document_consistency(documents) == []
