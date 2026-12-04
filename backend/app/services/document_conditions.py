@@ -246,16 +246,6 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         r"(?:участник\w*|для допуска)[^.!?;]{0,80}(?:долж\w* иметь|требу\w*)[^.!?;]{0,80}опыт\w*",
         re.I,
     )
-    for sentence in requirement_sentences:
-        if negative_experience.search(sentence):
-            _record(result, evidence, "experience_required", False, sentence)
-            break
-    if "experience_required" not in result:
-        for sentence in requirement_sentences:
-            if positive_experience.search(sentence):
-                _record(result, evidence, "experience_required", True, sentence)
-                break
-
     license_term = r"(?:лицензи\w*|разрешени\w*|допуск\w*\s+СРО|членств\w*\s+в\s+СРО|свидетельств\w*\s+СРО)"
     negative_license = re.compile(
         rf"{license_term}[^.!?;]{{0,100}}(?:не требу\w*|не нужна\w*|не обязательн\w*)|"
@@ -290,6 +280,16 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     ]
     requirement_sentences.extend(explicit_admission)
     requirement_sentences.extend(direct_requirement)
+
+    for sentence in requirement_sentences:
+        if negative_experience.search(sentence):
+            _record(result, evidence, "experience_required", False, sentence)
+            break
+    if "experience_required" not in result:
+        for sentence in requirement_sentences:
+            if positive_experience.search(sentence):
+                _record(result, evidence, "experience_required", True, sentence)
+                break
 
     for sentence in requirement_sentences:
         if negative_license.search(sentence):
