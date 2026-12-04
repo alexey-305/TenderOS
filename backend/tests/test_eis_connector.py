@@ -179,6 +179,20 @@ def test_extract_tender_defaults_maps_date_only_bidding_and_summarizing_dates():
     assert defaults["contact_phone"] == "8-8452-492429"
 
 
+def test_extract_tender_defaults_calculates_auction_time_two_hours_after_deadline():
+    card = _parse_notification_xml(_SAMPLE_NOTIFICATION_XML.encode("utf-8"))
+    # Для этого сценария источник передаёт biddingDate без времени,
+    # а окончание подачи заявок — с точным временем в тот же день.
+    card.data["bidding_date"] = "2026-11-28+04:00"
+    card.data["submission_end_date"] = "2026-11-28T09:00:00+04:00"
+
+    connector = EisConnector.__new__(EisConnector)
+    defaults = connector.extract_tender_defaults(card)
+
+    assert defaults["procedure_date"] == datetime.fromisoformat("2026-11-28T11:00:00+04:00")
+    assert defaults["procedure_date_has_time"] is True
+
+
 def test_extract_tender_defaults_parses_platform_and_contract_security():
     """
     commonInfo/ETP (площадка) и customerRequirementInfo/contractGuarantee/part
