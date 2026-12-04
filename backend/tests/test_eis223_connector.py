@@ -10,10 +10,12 @@ getDocsByOrgRegion (subsystemType=RI223, documentType223=purchaseNotice) тем
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from app.connectors.base import ConnectorUnavailableError
-from app.connectors.eis223 import Eis223Connector, _guess_procedure_type, _parse_223_notification_xml
+from app.connectors.eis223 import Eis223Connector, _guess_procedure_type, _parse_223_notification_xml, _parse_223_protocol_xml
 from app.models.enums import ProcedureType, TenderLaw, TenderStatus
 
 _SAMPLE_NOTICE_223_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -260,6 +262,13 @@ def test_parse_223_notification_xml_extracts_core_fields():
     assert card.data["region"] == "САРАТОВСКАЯ ОБЛАСТЬ"
     assert card.data["status"] == TenderStatus.PUBLISHED
     assert card.data["procedure_type"] == ProcedureType.SINGLE_SUPPLIER
+
+
+def test_223_final_protocol_contains_actual_procedure_date():
+    fixture = Path(__file__).parent / "fixtures" / "223_protocol_real.xml"
+    protocol = _parse_223_protocol_xml(fixture.read_bytes())
+    assert protocol["protocol_type"] == "final"
+    assert protocol["procedure_date"] == "2026-10-27T12:45:00+03:00"
 
 
 def test_223_notice_reads_procedure_date_only_when_source_provides_it():
