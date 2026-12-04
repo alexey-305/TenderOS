@@ -67,6 +67,7 @@ const EMPTY_FORM = {
   payment_terms_contains: "",
   payment_after_delivery_days_min: "",
   payment_after_delivery_days_max: "",
+  payment_days_type: "any",
   participant_requirements_contains: "",
   experience_required: "any",
   license_required: "any",
@@ -119,6 +120,7 @@ function buildFilters(form) {
   if (form.payment_terms_contains.trim()) filters.payment_terms_contains = form.payment_terms_contains.trim();
   if (form.payment_after_delivery_days_min !== "") filters.payment_after_delivery_days_min = Number(form.payment_after_delivery_days_min);
   if (form.payment_after_delivery_days_max !== "") filters.payment_after_delivery_days_max = Number(form.payment_after_delivery_days_max);
+  if (form.payment_days_type !== "any") filters.payment_days_type = form.payment_days_type;
   if (form.participant_requirements_contains.trim()) filters.participant_requirements_contains = form.participant_requirements_contains.trim();
   if (form.experience_required !== "any") filters.experience_required = form.experience_required === "yes";
   if (form.license_required !== "any") filters.license_required = form.license_required === "yes";
@@ -167,6 +169,8 @@ function describeFilters(filters) {
   if (filters.payment_terms_contains) parts.push(`оплата: ${filters.payment_terms_contains}`);
   if (filters.payment_after_delivery_days_min != null) parts.push(`оплата после поставки от ${filters.payment_after_delivery_days_min} дн.`);
   if (filters.payment_after_delivery_days_max != null) parts.push(`оплата после поставки до ${filters.payment_after_delivery_days_max} дн.`);
+  if (filters.payment_days_type === "working") parts.push("срок оплаты в рабочих днях");
+  if (filters.payment_days_type === "calendar") parts.push("срок оплаты в календарных днях");
   if (filters.participant_requirements_contains) parts.push(`требования: ${filters.participant_requirements_contains}`);
   if (filters.experience_required === true) parts.push("требуется опыт");
   if (filters.experience_required === false) parts.push("опыт не требуется");
@@ -313,6 +317,7 @@ export default function SearchTemplatesPage() {
       payment_terms_contains: filters.payment_terms_contains || "",
       payment_after_delivery_days_min: filters.payment_after_delivery_days_min ?? "",
       payment_after_delivery_days_max: filters.payment_after_delivery_days_max ?? "",
+      payment_days_type: filters.payment_days_type || "any",
       participant_requirements_contains: filters.participant_requirements_contains || "",
       experience_required: filters.experience_required === true ? "yes" : filters.experience_required === false ? "no" : "any",
       license_required: filters.license_required === true ? "yes" : filters.license_required === false ? "no" : "any",
@@ -562,6 +567,11 @@ export default function SearchTemplatesPage() {
           <span>Срок оплаты после поставки, дней</span>
           <input type="number" min="0" max="3650" placeholder="От" value={form.payment_after_delivery_days_min} onChange={set("payment_after_delivery_days_min")} />
           <input type="number" min="0" max="3650" placeholder="До" value={form.payment_after_delivery_days_max} onChange={set("payment_after_delivery_days_max")} />
+          <select value={form.payment_days_type} onChange={set("payment_days_type")}>
+            <option value="any">Тип дней — не учитывать</option>
+            <option value="working">Рабочие дни</option>
+            <option value="calendar">Календарные дни</option>
+          </select>
         </div>
         <input type="text" placeholder="Условия оплаты содержат…" value={form.payment_terms_contains} onChange={set("payment_terms_contains")} />
         <input type="text" placeholder="Требования к участникам содержат…" value={form.participant_requirements_contains} onChange={set("participant_requirements_contains")} />
