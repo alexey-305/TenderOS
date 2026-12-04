@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ns2:purchaseProtocolPAEP xsi:schemaLocation="https://zakupki.gov.ru/223/integration/schema/TFF-16.2 https://zakupki.gov.ru/223/integration/schema/TFF-16.2/purchase.xsd" xmlns="http://zakupki.gov.ru/223fz/types/1" xmlns:ns2="http://zakupki.gov.ru/223fz/purchase/1" xmlns:ns4="http://zakupki.gov.ru/223fz/agencyRelation/1" xmlns:ns3="http://zakupki.gov.ru/223fz/dishonestSupplier/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns6="http://zakupki.gov.ru/223fz/contract/1" xmlns:ns5="http://zakupki.gov.ru/223fz/complaint/1" xmlns:ns30="http://zakupki.gov.ru/223fz/ecp-packet/1" xmlns:ns8="http://zakupki.gov.ru/223fz/customerRegistry/1" xmlns:ns7="http://zakupki.gov.ru/223fz/customerAccredited/1" xmlns:ns13="http://zakupki.gov.ru/223fz/machineryListInfo/1" xmlns:ns9="http://zakupki.gov.ru/223fz/decisionSuspension/1" xmlns:ns12="http://zakupki.gov.ru/223fz/exclusion/1" xmlns:ns11="http://zakupki.gov.ru/223fz/disagreementProtocol/1" xmlns:ns10="http://zakupki.gov.ru/223fz/detachedRights/1" xmlns:ns17="http://zakupki.gov.ru/223fz/purchasePlan/1" xmlns:ns16="http://zakupki.gov.ru/223fz/orderClauseList/1" xmlns:ns15="http://zakupki.gov.ru/223fz/notificationIssue/1" xmlns:ns14="http://zakupki.gov.ru/223fz/missedNotice/1" xmlns:ns19="http://zakupki.gov.ru/223fz/purchasePlanAdditionalPosition/1" xmlns:ns18="http://zakupki.gov.ru/223fz/purchasePlanUpdatePositionDataType/1" xmlns:ns20="http://zakupki.gov.ru/223fz/purchasePlanProject/1" xmlns:ns24="http://zakupki.gov.ru/223fz/stopCommodity/1" xmlns:ns23="http://zakupki.gov.ru/223fz/revenue/1" xmlns:ns22="http://zakupki.gov.ru/223fz/reference/1" xmlns:ns21="http://zakupki.gov.ru/223fz/purchasePlanProjectAdditionalPosition/1" xmlns:ns28="http://zakupki.gov.ru/223fz/integration/1" xmlns:ns27="http://zakupki.gov.ru/223fz/guarantee/1" xmlns:ns26="http://zakupki.gov.ru/223fz/webRequest/1" xmlns:ns25="http://zakupki.gov.ru/223fz/typalOrderClauseList/1" xmlns:ns29="http://zakupki.gov.ru/223fz/ecp-packetSpec/1">
+    <header>
+        <guid>2d4a1602-ffc6-4a3a-94fc-d75fccd4146c</guid>
+        <createDateTime>2026-10-26T11:39:46</createDateTime>
+    </header>
+    <ns2:extendedType>
+        <contentUid>01A1775D651A7CAD870767B2A64565CB</contentUid>
+        <cryptoSigns/>
+        <xsltFileDsUid>ED740136064842BE9A2279E3254371E8</xsltFileDsUid>
+    </ns2:extendedType>
+    <ns2:body>
+        <ns2:item>
+            <guid>f4bfeb09-4f3a-4947-b16e-04d6ac894182</guid>
+            <ns2:purchaseProtocolPAEPData>
+                <ns2:guid>f4bfeb09-4f3a-4947-b16e-04d6ac894182</ns2:guid>
+                <ns2:createDateTime>2026-10-26T12:34:37</ns2:createDateTime>
+                <ns2:urlEIS>https://lk.zakupki.gov.ru/223/purchase/private/purchase/protocol-info/details.html?protocolInfoId=22899869</ns2:urlEIS>
+                <ns2:purchaseInfo>
+                    <guid>583c6a0b-6cf4-43c1-965d-54f0a6e93629</guid>
+                    <purchaseNoticeNumber>32616495567</purchaseNoticeNumber>
+                    <name>Поставка горюче-смазочных материалов</name>
+                    <purchaseMethodCode>3363</purchaseMethodCode>
+                    <purchaseCodeName>Закупка у единственного поставщика (подрядчика, исполнителя) (до 01.07.18)</purchaseCodeName>
+                    <emergency>false</emergency>
+                </ns2:purchaseInfo>
+                <ns2:registrationNumber>32616495567-01</ns2:registrationNumber>
+                <ns2:placer>
+                    <mainInfo>
+                        <fullName>ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ НАУЧНОЕ УЧРЕЖДЕНИЕ "РОССИЙСКИЙ НАУЧНО-ИССЛЕДОВАТЕЛЬСКИЙ И ПРОЕКТНО-ТЕХНОЛОГИЧЕСКИЙ ИНСТИТУТ СОРГО И КУКУРУЗЫ"</fullName>
+                        <shortName>ФГБНУ РОСНИИСК "РОССОРГО"</shortName>
+                        <iko>86450007198645001001</iko>
+                        <inn>6450007198</inn>
+                        <kpp>645001001</kpp>
+                        <ogrn>1026402194543</ogrn>
+                        <legalAddress>410050, САРАТОВСКАЯ ОБЛАСТЬ, Г.. САРАТОВ, ПР-Д 1-Й ИНСТИТУТСКИЙ, Д. 4</legalAddress>
+                        <postalAddress>410050, г Саратов, проезд 1-й Институтский, дом 4</postalAddress>
+                        <email>rossorgo@yandex.ru</email>
+                        <okato>63401364000</okato>
+                        <okopf>75103</okopf>
+                        <okopfName>Федеральные государственные бюджетные учреждения</okopfName>
+                        <okpo>03555402</okpo>
+                        <okfs>12</okfs>
+                        <okfsName>Федеральная собственность</okfsName>
+                        <timeZone>
+                            <offset>1</offset>
+                            <name>МСК+1 (СГВ+4) Самара</name>
+                        </timeZone>
+                        <region>САРАТОВСКАЯ ОБЛАСТЬ</region>
+                    </mainInfo>
+                </ns2:placer>
+                <ns2:customer>
+                    <mainInfo>
+                        <fullName>ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ НАУЧНОЕ УЧРЕЖДЕНИЕ "РОССИЙСКИЙ НАУЧНО-ИССЛЕДОВАТЕЛЬСКИЙ И ПРОЕКТНО-ТЕХНОЛОГИЧЕСКИЙ ИНСТИТУТ СОРГО И КУКУРУЗЫ"</fullName>
+                        <shortName>ФГБНУ РОСНИИСК "РОССОРГО"</shortName>
+                        <iko>86450007198645001001</iko>
+                        <inn>6450007198</inn>
+                        <kpp>645001001</kpp>
+                        <ogrn>1026402194543</ogrn>
+                        <legalAddress>410050, САРАТОВСКАЯ ОБЛАСТЬ, Г.. САРАТОВ, ПР-Д 1-Й ИНСТИТУТСКИЙ, Д. 4</legalAddress>
+                        <postalAddress>410050, г Саратов, проезд 1-й Институтский, дом 4</postalAddress>
+                        <email>rossorgo@yandex.ru</email>
+                        <okato>63401364000</okato>
+                        <okopf>75103</okopf>
+                        <okopfName>Федеральные государственные бюджетные учреждения</okopfName>
+                        <okpo>03555402</okpo>
+                        <okfs>12</okfs>
+                        <okfsName>Федеральная собственность</okfsName>
+                        <timeZone>
+                            <offset>1</offset>
+                            <name>МСК+1 (СГВ+4) Самара</name>
+                        </timeZone>
+                        <region>САРАТОВСКАЯ ОБЛАСТЬ</region>
+                    </mainInfo>
+                </ns2:customer>
+                <ns2:publicationDateTime>2026-10-26T12:39:45</ns2:publicationDateTime>
+                <ns2:status>P</ns2:status>
+                <ns2:version>1</ns2:version>
+                <ns2:attachments>
+                    <totalDocumentsCount>1</totalDocumentsCount>
+                    <document>
+                        <guid>fee9ad92-fa7e-483f-abf6-a3183ad73fd9</guid>
+                        <createDateTime>2026-10-26T11:39:22</createDateTime>
+                        <fileName>Протокол от  26.11.2026 №10783638.pdf</fileName>
+                        <description>Протокол от  26.11.2026 №10783638</description>
+                        <url>https://zakupki.gov.ru/223/filestore/public/1.0/download/fz223/file.html?uid=302B3DE74E904DC8A34B505A9F3C9219</url>
+                        <contentUid>302B3DE74E904DC8A34B505A9F3C9219</contentUid>
+                        <cryptoSigns/>
+                    </document>
+                </ns2:attachments>
+                <ns2:protocolSignDate>2026-10-26</ns2:protocolSignDate>
+                <ns2:lotApplicationsList>
+                    <ns2:protocolLotApplications>
+                        <ns2:guid>ebe38c23-a360-4851-918f-6ea73ad8647f</ns2:guid>
+                        <ns2:ordinalNumber>1</ns2:ordinalNumber>
+                        <ns2:subject>Поставка горюче-смазочных материалов</ns2:subject>
+                        <ns2:currency>
+                            <code>RUB</code>
+                            <digitalCode>643</digitalCode>
+                            <name>Российский рубль</name>
+                        </ns2:currency>
+                        <ns2:initialSum>562041</ns2:initialSum>
+                        <ns2:application>
+                            <ns2:applicationNumber>1</ns2:applicationNumber>
+                            <ns2:applicationDate>2026-10-26T10:00:00</ns2:applicationDate>
+                            <ns2:lastPrice>562041</ns2:lastPrice>
+                            <ns2:currency>
+                                <code>RUB</code>
+                                <digitalCode>643</digitalCode>
+                                <name>Российский рубль</name>
+                            </ns2:currency>
+                            <ns2:commodityAmount>6 340 Литр; кубический дециметр</ns2:commodityAmount>
+                            <ns2:contractExecutionTerm>Поставка осуществляется Поставщиком в течении 3 (трех) рабочих дней с даты заключения Договора, в один этап, в наземные цистерны Заказчика, с использованием перекачивающего насоса Поставщика.</ns2:contractExecutionTerm>
+                            <ns2:conditionProposals>В соответствии с условиями извещения</ns2:conditionProposals>
+                        </ns2:application>
+                    </ns2:protocolLotApplications>
+                </ns2:lotApplicationsList>
+            </ns2:purchaseProtocolPAEPData>
+        </ns2:item>
+    </ns2:body>
+</ns2:purchaseProtocolPAEP>

@@ -1,0 +1,263 @@
+"""
+Синхронизация источников закупок — пока запускается вручную, станет телом
+Celery-задачи на этапе 8 (мониторинг/планировщик), логика уже сейчас та же.
+
+Запуск: python -m app.sync            — все источники с зарегистрированным коннектором
+        python -m app.sync eis        — конкретный источник
+        python -m app.sync eis --since 2026-11-18 --until 2026-11-25
+            — переобойти диапазон дат задним числом (например, чтобы уже
+            загруженные ранее закупки обновились новыми/исправленными
+            полями без ожидания, пока придёт новое извещение). ЕИС API не
+            умеет период одним запросом (periodInfo/exactDate — всегда
+            ОДНА дата), поэтому это именно цикл по дням, день за днём.
+        python -m app.sync eis --protocols --since 2026-11-18 --until 2026-11-25
+        python -m app.sync eis223 --protocols --since 2026-11-18 --until 2026-11-25
+            — отдельно забрать протоколы 44-ФЗ или 223-ФЗ и дополнить ими
+            существующие закупки. Для 223-ФЗ загружаются публичные типы
+            протоколов из nsiDocumentTypes223, включая PAEP и отмены; полный
+            payload, заявки, лоты и приложения сохраняются в tender_protocols.
+
+Честно обновляет TenderSource: last_polled_at всегда, last_success_at и
+records_fetched_total только при реальном успехе, error_count — при ошибках.
+Если источник архитектурно описан, но коннектор не реализован или недоступен
+(нет токена, нет публичного API), статус и причина берутся из самого
+исключения, а не подменяются.
+
+Каждая запись из list_tenders проводится через get_tender_card ->
+дедупликацию (app.services.dedup) -> индексацию в OpenSearch
+(app.services.search_index). Отдельная запись, по которой коннектор не
+смог отдать карточку (ConnectorUnavailableError/NotImplementedError —
+например, разбор архива ЕИС ещё не реализован) пропускается с
+предупреждением в лог, а не превращается в наполовину заполненный Tender.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import logging
+import sys
+from datetime import date, datetime, timedelta, timezone
+
+from sqlalchemy import select
+
+from app.connectors.base import ConnectorError, ConnectorUnavailableError
+from app.connectors.registry import CONNECTORS, get_connector
+from app.database import fresh_session
+from app.models import Organization, SourceStatus, TenderSource
+from app.services.dedup import apply_protocol, upsert_tender_from_card
+from app.services.search_index import (
+    IndexUnavailableError,
+    build_documents_text,
+    index_tender,
+    is_available as opensearch_is_available,
+)
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger("sync")
+
+
+async def sync_source(
+    code: str,
+    *,
+    since_date: date | None = None,
+    until_date: date | None = None,
+) -> None:
+    """
+    since_date/until_date — необязательный диапазон дат (включительно) для
+    принудительного переобхода задним числом. Если не задан — поведение как
+    раньше: один вызов list_tenders(since=source.last_success_at), что для
+    коннектора ЕИС означает ОДИН день (см. eis.py: periodInfo/exactDate не
+    умеет период). С диапазоном — цикл по дням, по одному вызову
+    list_tenders на день, результаты суммируются в одну сводку.
+    """
+    async with fresh_session() as session:
+        result = await session.execute(select(TenderSource).where(TenderSource.code == code))
+        source = result.scalar_one_or_none()
+        if source is None:
+            logger.error("Источник '%s' не найден в реестре (TenderSource) — запустите seed_sources", code)
+            return
+
+        source.last_polled_at = datetime.now(timezone.utc)
+
+        try:
+            connector = get_connector(code)
+        except KeyError as exc:
+            logger.error("[%s] %s", code, exc)
+            await session.commit()
+            return
+
+        # Разовая проверка доступности OpenSearch — раньше index_tender()
+        # вызывался и честно падал отдельно на КАЖДОЙ записи, что при
+        # неработающем OpenSearch ощутимо тормозило весь прогон (на
+        # бэкфилле за несколько дней счёт шёл на часы — живой случай,
+        # 2026-11-27). Теперь проверяем один раз и, если недоступен, не
+        # делаем ни одной попытки индексации за весь прогон.
+        opensearch_ok = await opensearch_is_available()
+        if not opensearch_ok:
+            logger.warning(
+                "[%s] OpenSearch недоступен — индексация будет пропущена для всего этого прогона "
+                "(тендеры всё равно сохраняются в Postgres)",
+                code,
+            )
+
+        if since_date is not None:
+            end = until_date or since_date
+            days = [since_date + timedelta(days=i) for i in range((end - since_date).days + 1)]
+            since_values: list[datetime | None] = [
+                datetime(d.year, d.month, d.day, tzinfo=timezone.utc) for d in days
+            ]
+        else:
+            since_values = [source.last_success_at]
+
+        total_refs = 0
+        persisted = 0
+        skipped = 0
+
+        for since_value in since_values:
+            try:
+                refs = await connector.list_tenders(since=since_value)
+            except ConnectorUnavailableError as exc:
+                source.status = SourceStatus.UNAVAILABLE
+                source.unavailability_reason = str(exc)
+                logger.warning("[%s] источник недоступен: %s", code, exc)
+                await session.commit()
+                return
+            except ConnectorError as exc:
+                source.status = SourceStatus.DEGRADED
+                source.error_count += 1
+                source.unavailability_reason = str(exc)
+                logger.error("[%s] ошибка коннектора (дата %s): %s", code, since_value, exc)
+                continue
+
+            total_refs += len(refs)
+
+            for ref in refs:
+                try:
+                    card = await connector.get_tender_card(ref.external_id)
+                    defaults = connector.extract_tender_defaults(card)
+                    upsert_result = await upsert_tender_from_card(
+                        session, source_code=code, card=card, defaults=defaults
+                    )
+                except (ConnectorUnavailableError, NotImplementedError) as exc:
+                    skipped += 1
+                    logger.info("[%s] пропущена запись %s: %s", code, ref.external_id, exc)
+                    continue
+                except ConnectorError as exc:
+                    skipped += 1
+                    source.error_count += 1
+                    logger.error("[%s] ошибка обработки %s: %s", code, ref.external_id, exc)
+                    continue
+
+                customer_name = None
+                if upsert_result.tender.customer_id:
+                    customer = await session.get(Organization, upsert_result.tender.customer_id)
+                    customer_name = customer.name if customer else None
+
+                if opensearch_ok:
+                    try:
+                        # ВАЖНО: index_tender() делает полный client.index(), который
+                        # перезаписывает документ целиком. Без явной передачи
+                        # documents_text каждый повторный sync (sync запускается
+                        # периодически — Celery beat, см. app/celery_app.py) стирал бы
+                        # уже накопленный текст вложений обратно в null — найдено при
+                        # добавлении этого поля, не живой баг на проде, но реальный
+                        # регресс, который иначе проявился бы на первом же повторном
+                        # прогоне после обработки документов.
+                        documents_text = await build_documents_text(session, upsert_result.tender.id)
+                        await index_tender(
+                            upsert_result.tender, customer_name=customer_name, documents_text=documents_text
+                        )
+                    except IndexUnavailableError as exc:
+                        # Запись в Postgres успешна — индексация в OpenSearch может
+                        # догнать позже (переиндексация), это не повод откатывать запись.
+                        # Раз один ping в начале прогона прошёл, а эта конкретная
+                        # попытка всё же упала — OpenSearch мог упасть посреди
+                        # прогона; честно логируем именно эту запись, но не
+                        # возвращаемся к проверке на каждой следующей.
+                        logger.warning("[%s] тендер сохранён, но не проиндексирован: %s", code, exc)
+
+                persisted += 1
+
+        source.status = SourceStatus.ACTIVE if persisted or not skipped else source.status
+        source.last_success_at = datetime.now(timezone.utc)
+        source.unavailability_reason = None
+        source.records_fetched_total += persisted
+        logger.info(
+            "[%s] найдено записей: %d, сохранено: %d, пропущено: %d", code, total_refs, persisted, skipped
+        )
+
+        await session.commit()
+
+
+async def sync_protocols(code: str, *, since_date: date, until_date: date | None = None) -> None:
+    """
+    Отдельный поток от sync_source: забирает протоколы 44-ФЗ или 223-ФЗ
+    (для 223-ФЗ — все настроенные публичные documentType223, включая PAEP
+    и отмены) и дозаполняет ими существующие закупки через apply_protocol.
+    Коннектор ПП РФ № 615 на текущем этапе загружает извещения, но отдельная
+    загрузка его протоколов ещё не включена. Проход не трогает
+    TenderSource.last_success_at/records_fetched_total — это дополнение,
+    а не основная синхронизация.
+    """
+    connector = get_connector(code)
+    if not hasattr(connector, "fetch_protocols"):
+        logger.error("[%s] коннектор не поддерживает fetch_protocols", code)
+        return
+
+    end = until_date or since_date
+    days = [since_date + timedelta(days=i) for i in range((end - since_date).days + 1)]
+
+    applied = 0
+    skipped = 0
+    async with fresh_session() as session:
+        for day in days:
+            since_value = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
+            try:
+                protocols = await connector.fetch_protocols(since=since_value)
+            except ConnectorError as exc:
+                logger.error("[%s] ошибка получения протоколов (дата %s): %s", code, day, exc)
+                continue
+
+            for protocol in protocols:
+                tender = await apply_protocol(session, protocol)
+                if tender is None:
+                    skipped += 1
+                    continue
+                applied += 1
+
+        await session.commit()
+
+    logger.info("[%s] протоколы: применено %d, пропущено (нет закупки) %d", code, applied, skipped)
+
+
+async def sync_all() -> None:
+    for code in CONNECTORS:
+        await sync_source(code)
+
+
+def _parse_cli_date(value: str) -> date:
+    return datetime.strptime(value, "%Y-%m-%d").date()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", nargs="?", default=None, help="код источника, например eis")
+    parser.add_argument("--since", type=_parse_cli_date, default=None, help="YYYY-MM-DD, начало диапазона (включительно)")
+    parser.add_argument("--until", type=_parse_cli_date, default=None, help="YYYY-MM-DD, конец диапазона (включительно), по умолчанию = --since")
+    parser.add_argument("--protocols", action="store_true", help="забрать протоколы подведения итогов вместо извещений")
+    args = parser.parse_args()
+
+    if args.since and not args.source:
+        parser.error("--since требует явного источника (например: python -m app.sync eis --since ...)")
+    if args.protocols and not args.source:
+        parser.error("--protocols требует явного источника (например: python -m app.sync eis --protocols ...)")
+    if args.protocols and not args.since:
+        parser.error("--protocols требует --since (хотя бы один день)")
+
+    if args.protocols:
+        asyncio.run(sync_protocols(args.source, since_date=args.since, until_date=args.until))
+    elif args.source:
+        asyncio.run(sync_source(args.source, since_date=args.since, until_date=args.until))
+    else:
+        asyncio.run(sync_all())

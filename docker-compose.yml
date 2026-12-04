@@ -1,0 +1,83 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: tender_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tender_app
+      POSTGRES_PASSWORD: tender_app_dev
+      POSTGRES_DB: tender_aggregator
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  opensearch:
+    image: opensearchproject/opensearch:2.15.0
+    container_name: tender_opensearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - plugins.security.disabled=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+
+  redis:
+    image: redis:7
+    container_name: tender_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    container_name: tender_backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - opensearch
+      - redis
+    volumes:
+      - ./backend:/app
+
+  celery_worker:
+    build: ./backend
+    container_name: tender_celery_worker
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    command: celery -A app.celery_app.celery_app worker --loglevel=INFO
+    depends_on:
+      - postgres
+      - opensearch
+      - redis
+    volumes:
+      - ./backend:/app
+
+  celery_beat:
+    build: ./backend
+    container_name: tender_celery_beat
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    command: celery -A app.celery_app.celery_app beat --loglevel=INFO
+    depends_on:
+      - postgres
+      - opensearch
+      - redis
+    volumes:
+      - ./backend:/app
+
+volumes:
+  postgres_data:
+  opensearch_data:

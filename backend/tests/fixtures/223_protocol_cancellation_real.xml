@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ns2:protocolCancellation xsi:schemaLocation="https://zakupki.gov.ru/223/integration/schema/TFF-16.2 https://zakupki.gov.ru/223/integration/schema/TFF-16.2/purchase.xsd" xmlns="http://zakupki.gov.ru/223fz/types/1" xmlns:ns2="http://zakupki.gov.ru/223fz/purchase/1" xmlns:ns4="http://zakupki.gov.ru/223fz/agencyRelation/1" xmlns:ns3="http://zakupki.gov.ru/223fz/dishonestSupplier/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ns6="http://zakupki.gov.ru/223fz/contract/1" xmlns:ns5="http://zakupki.gov.ru/223fz/complaint/1" xmlns:ns30="http://zakupki.gov.ru/223fz/ecp-packet/1" xmlns:ns8="http://zakupki.gov.ru/223fz/customerRegistry/1" xmlns:ns7="http://zakupki.gov.ru/223fz/customerAccredited/1" xmlns:ns13="http://zakupki.gov.ru/223fz/machineryListInfo/1" xmlns:ns9="http://zakupki.gov.ru/223fz/decisionSuspension/1" xmlns:ns12="http://zakupki.gov.ru/223fz/exclusion/1" xmlns:ns11="http://zakupki.gov.ru/223fz/disagreementProtocol/1" xmlns:ns10="http://zakupki.gov.ru/223fz/detachedRights/1" xmlns:ns17="http://zakupki.gov.ru/223fz/purchasePlan/1" xmlns:ns16="http://zakupki.gov.ru/223fz/orderClauseList/1" xmlns:ns15="http://zakupki.gov.ru/223fz/notificationIssue/1" xmlns:ns14="http://zakupki.gov.ru/223fz/missedNotice/1" xmlns:ns19="http://zakupki.gov.ru/223fz/purchasePlanAdditionalPosition/1" xmlns:ns18="http://zakupki.gov.ru/223fz/purchasePlanUpdatePositionDataType/1" xmlns:ns20="http://zakupki.gov.ru/223fz/purchasePlanProject/1" xmlns:ns24="http://zakupki.gov.ru/223fz/stopCommodity/1" xmlns:ns23="http://zakupki.gov.ru/223fz/revenue/1" xmlns:ns22="http://zakupki.gov.ru/223fz/reference/1" xmlns:ns21="http://zakupki.gov.ru/223fz/purchasePlanProjectAdditionalPosition/1" xmlns:ns28="http://zakupki.gov.ru/223fz/integration/1" xmlns:ns27="http://zakupki.gov.ru/223fz/guarantee/1" xmlns:ns26="http://zakupki.gov.ru/223fz/webRequest/1" xmlns:ns25="http://zakupki.gov.ru/223fz/typalOrderClauseList/1" xmlns:ns29="http://zakupki.gov.ru/223fz/ecp-packetSpec/1">
+    <header>
+        <guid>0c80ab55-3872-43ff-b309-e3a68e0e2808</guid>
+        <createDateTime>2026-10-27T10:10:42</createDateTime>
+    </header>
+    <ns2:extendedType>
+        <contentUid>01A17C32603D77AA864F566B30B2416F</contentUid>
+        <cryptoSigns/>
+        <xsltFileDsUid>9E724D703EE2444DB532C9AD084678F8</xsltFileDsUid>
+    </ns2:extendedType>
+    <ns2:body>
+        <ns2:item>
+            <guid>2643b43a-9aeb-4262-b362-c722e19bde35</guid>
+            <ns2:protocolCancellationData>
+                <ns2:guid>2643b43a-9aeb-4262-b362-c722e19bde35</ns2:guid>
+                <ns2:createDateTime>2026-10-27T11:10:36</ns2:createDateTime>
+                <ns2:publicationDateTime>2026-10-27T11:10:42</ns2:publicationDateTime>
+                <ns2:customer>
+                    <mainInfo>
+                        <fullName>ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ УЧРЕЖДЕНИЕ ЗДРАВООХРАНЕНИЯ "САРАТОВСКАЯ ГОРОДСКАЯ КЛИНИЧЕСКАЯ БОЛЬНИЦА СКОРОЙ МЕДИЦИНСКОЙ ПОМОЩИ"</fullName>
+                        <shortName>ГАУЗ "СГКБ СМП"</shortName>
+                        <iko>56454019691645401001</iko>
+                        <inn>6454019691</inn>
+                        <kpp>645401001</kpp>
+                        <ogrn>1026403365163</ogrn>
+                        <legalAddress>410017, САРАТОВСКАЯ ОБЛАСТЬ, г.о. ГОРОД САРАТОВ, Г.. САРАТОВ, УЛ. ИМ ХОЛЬЗУНОВА А.И., ЗД. 19, СТР. 13</legalAddress>
+                        <postalAddress>410017, обл. Саратовская, г. Саратов, ул. им Хользунова А.И., зд. 19, стр. 13, корпус 13</postalAddress>
+                        <email>sarhosp1@mail.ru</email>
+                        <okato>63401380000</okato>
+                        <okopf>75201</okopf>
+                        <okopfName>Государственные автономные учреждения субъектов Российской Федерации</okopfName>
+                        <okpo>01943844</okpo>
+                        <okfs>13</okfs>
+                        <okfsName>Собственность субъектов Российской Федерации</okfsName>
+                        <timeZone>
+                            <offset>1</offset>
+                            <name>МСК+1 (СГВ+4) Самара</name>
+                        </timeZone>
+                        <region>САРАТОВСКАЯ ОБЛАСТЬ</region>
+                    </mainInfo>
+                </ns2:customer>
+                <ns2:placer>
+                    <mainInfo>
+                        <fullName>ГОСУДАРСТВЕННОЕ АВТОНОМНОЕ УЧРЕЖДЕНИЕ ЗДРАВООХРАНЕНИЯ "САРАТОВСКАЯ ГОРОДСКАЯ КЛИНИЧЕСКАЯ БОЛЬНИЦА СКОРОЙ МЕДИЦИНСКОЙ ПОМОЩИ"</fullName>
+                        <shortName>ГАУЗ "СГКБ СМП"</shortName>
+                        <iko>56454019691645401001</iko>
+                        <inn>6454019691</inn>
+                        <kpp>645401001</kpp>
+                        <ogrn>1026403365163</ogrn>
+                        <legalAddress>410017, САРАТОВСКАЯ ОБЛАСТЬ, г.о. ГОРОД САРАТОВ, Г.. САРАТОВ, УЛ. ИМ ХОЛЬЗУНОВА А.И., ЗД. 19, СТР. 13</legalAddress>
+                        <postalAddress>410017, обл. Саратовская, г. Саратов, ул. им Хользунова А.И., зд. 19, стр. 13, корпус 13</postalAddress>
+                        <email>sarhosp1@mail.ru</email>
+                        <okato>63401380000</okato>
+                        <okopf>75201</okopf>
+                        <okopfName>Государственные автономные учреждения субъектов Российской Федерации</okopfName>
+                        <okpo>01943844</okpo>
+                        <okfs>13</okfs>
+                        <okfsName>Собственность субъектов Российской Федерации</okfsName>
+                        <timeZone>
+                            <offset>1</offset>
+                            <name>МСК+1 (СГВ+4) Самара</name>
+                        </timeZone>
+                        <region>САРАТОВСКАЯ ОБЛАСТЬ</region>
+                    </mainInfo>
+                </ns2:placer>
+                <ns2:urlEIS>https://lk.zakupki.gov.ru/223/purchase/private/purchase/protocol-cancellation/details.html?protocolCancellationId=360542</ns2:urlEIS>
+                <ns2:purchaseInfo>
+                    <purchaseNoticeNumber>32616510615</purchaseNoticeNumber>
+                    <name>Поставка медицинских матрасов</name>
+                    <purchaseMethodCode>436288</purchaseMethodCode>
+                    <purchaseCodeName>Закупка у единственного поставщика (исполнителя, подрядчика)</purchaseCodeName>
+                </ns2:purchaseInfo>
+                <ns2:protocolInfo>
+                    <ns2:registrationNumber>32616510615-01</ns2:registrationNumber>
+                    <ns2:typeName>Итоговый протокол</ns2:typeName>
+                    <ns2:publicationDateTime>2026-10-27T10:53:31</ns2:publicationDateTime>
+                </ns2:protocolInfo>
+                <ns2:cancellationDate>2026-10-27T00:00:00</ns2:cancellationDate>
+                <ns2:cancellationReason>Техническая ошибка</ns2:cancellationReason>
+                <ns2:attachments>
+                    <totalDocumentsCount>1</totalDocumentsCount>
+                    <document>
+                        <guid>6e35eb55-6f14-4c98-8b46-bfe84d894d31</guid>
+                        <createDateTime>2026-10-27T10:10:34</createDateTime>
+                        <fileName>Техническая ошибка.docx</fileName>
+                        <description>Техническая ошибка</description>
+                        <url>https://zakupki.gov.ru/223/filestore/public/1.0/download/fz223/file.html?uid=846599ECC6B2447F9CF047CFFC4A413F</url>
+                        <contentUid>846599ECC6B2447F9CF047CFFC4A413F</contentUid>
+                        <cryptoSigns/>
+                    </document>
+                </ns2:attachments>
+            </ns2:protocolCancellationData>
+        </ns2:item>
+    </ns2:body>
+</ns2:protocolCancellation>

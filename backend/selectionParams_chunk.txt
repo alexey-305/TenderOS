@@ -1,0 +1,91 @@
+﻿				</xs:element>
+				<xs:element name="selectionParams">
+					<xs:annotation>
+						<xs:documentation>Параметры отбора документов</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="orgRegion" type="orgRegionKladrType">
+								<xs:annotation>
+									<xs:documentation>Регион организации по КЛАДР</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="subsystemType" type="commonSubsystemType">
+								<xs:annotation>
+									<xs:documentation>Тип подсистемы для отбора документов.
+
+Возможные значения (подсистемы 44-ФЗ):
+Актуальные значения для передачи:
+BTK - Библиотека типовых контрактов;
+PRIZ - Подсистема размещения извещений (без протоколов со сведениями об участниках);
+RPEC - Подсистема заключения контрактов;
+PZKLKP - Подсистема заключения контрактов в ЛКП;
+RPGZ - Реестр планов графиков с 2020 года;
+RPNZ - Реестр правил нормирования закупок;
+RDI - Реестр дополнительной информации о закупках и контрактах;
+RGK - Реестр контрактов;
+CRK - Целевой реестр контрактов;
+EA - Электронное актирование;
+UR - Односторонний отказ;
+REC - Реестр электронных контрактов;
+RJ - Реестр жалоб;
+RPP - Реестр плановых проверок;
+RVP - Реестр внеплановых проверок;
+RRK - Реестр результатов контроля;
+PPRF615 - Реестр извещений и протоколов 615;
+RD615 - Реестр договоров 615;
+LKOK - Личный кабинет органа контроля;
+OZ - Отчеты заказчика.
+
+Возможные значения (подсистемы 223-ФЗ):
+OD223 - Отчетность по договорам;
+RD223 - Реестр договоров;
+MSP223 - Годовые отчеты МСП;
+IPVP223 - Годовые отчеты ИПВП;
+TRU223 - Перечни ТРУ;
+RJ223 - Реестр жалоб;
+RPP223 - Реестр плановых проверок;
+RPZ223 - Реестр планов закупок;
+RI223 - Реестр извещений о закупках;
+RZ223 - Реестр заказчиков;
+OV223 - Информация об объеме выручки;
+TPOZ223 - Типовые положения о закупках;
+POZ223 - Положения о закупках;
+POM223 - Подсистема оценки и мониторинга</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:choice>
+								<xs:element name="documentType44" type="documentType">
+									<xs:annotation>
+										<xs:documentation>Тип документа 44-ФЗ.
+
+Допускается указание типов документа из справочника nsiDocumentTypes для которых признак isDistributedPublicly = true.
+
+Для получения справочника с допустимыми значениями необходимо вызывать метод getNsi и указать в поле "Код справочника" (nsiCode44) значение "nsiDocumentTypes"
+</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="documentType223" type="documentType">
+									<xs:annotation>
+										<xs:documentation>Тип документа 223-ФЗ.
+
+Допускается указание типов документа из справочника nsiDocumentTypes223, для которых признак distributedPublicly = true.
+
+Для получения справочника с допустимыми значениями необходимо вызывать метод getNsi и указать в поле "Код справочника" (nsiCode223) значение "nsiDocumentTypes223"
+</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:choice>
+							<xs:element name="periodInfo">
+								<xs:annotation>
+									<xs:documentation>Период для отбора документов</xs:documentation>
+								</xs:annotation>
+								<xs:complexType>
+									<xs:choice>
+										<xs:element name="exactDate" type="xs:date">
+											<xs:annotation>
+												<xs:documentation>Дата.
+
+Указанное смещение часового пояса учитывается при отборе документов.
+
+Пример корректного указания даты для 50-го региона:

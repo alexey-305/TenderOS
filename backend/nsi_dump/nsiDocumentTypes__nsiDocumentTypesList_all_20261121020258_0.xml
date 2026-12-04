@@ -1,0 +1,1775 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export xmlns="http://zakupki.gov.ru/oos/export/1"
+        xmlns:cmn="http://zakupki.gov.ru/oos/common/1"
+        xmlns:base="http://zakupki.gov.ru/oos/base/1"
+        xmlns:oos="http://zakupki.gov.ru/oos/types/1"
+        xmlns:pp615="http://zakupki.gov.ru/oos/pprf615types/1"
+        xmlns:ep="http://zakupki.gov.ru/oos/EPtypes/1"
+        xmlns:cp="http://zakupki.gov.ru/oos/CPtypes/1"
+        xmlns:tp="http://zakupki.gov.ru/oos/TPtypes/1"
+        xmlns:sm="http://zakupki.gov.ru/oos/SMTypes/1"
+        xmlns:ko="http://zakupki.gov.ru/oos/KOTypes/1"
+        xmlns:ur="http://zakupki.gov.ru/oos/URTypes/1">
+   <nsiDocumentTypesList>
+      <nsiDocumentTypes>
+         <oos:documentType>moDeniedRegistration</oos:documentType>
+         <oos:documentName>Сведения о денежном обязательстве (ДО), отказанные в постановке на учет</oos:documentName>
+         <oos:subsystemType>MO</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedContract</oos:documentType>
+         <oos:documentName>Информация о заключенном контракте (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RGK</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>boRegistred</oos:documentType>
+         <oos:documentName>Сведения о бюджетном обязательстве (БО), поставленные на учет</oos:documentName>
+         <oos:subsystemType>BO</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>bankGuarantee</oos:documentType>
+         <oos:documentName>Информация о выданной независимой гарантии; внесение изменений</oos:documentName>
+         <oos:subsystemType>RBG</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpClosedContractProjectSign</oos:documentType>
+         <oos:documentName>Проект контракта, подписанный поставщиком (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedUnplannedCheckTenderSusp</oos:documentType>
+         <oos:documentName>Информация о приостановке определения поставщика (подрядчика, исполнителя) в части заключения контракта по сокрытой внеплановой проверке</oos:documentName>
+         <oos:subsystemType>RVP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedNotificationCancel</oos:documentType>
+         <oos:documentName>Извещение об отмене определения поставщика (подрядчика, исполнителя) в электронной форме (закрытые электронные процедуры)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedCheckResultCancel</oos:documentType>
+         <oos:documentName>Информация об отмене сокрытого результата контроля</oos:documentName>
+         <oos:subsystemType>RRK</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpClosedProcedureCancelFailure</oos:documentType>
+         <oos:documentName>Отмена извещения об отмене процедуры заключения контракта (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>boSentForVerification</oos:documentType>
+         <oos:documentName>Сведения о бюджетном обязательстве (БО), направленные на проверку в ТОФК</oos:documentName>
+         <oos:subsystemType>BO</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>claimsCorrespondenceNotice</oos:documentType>
+         <oos:documentName>Уведомление в рамках претензионной переписки, сформированное заказчиком</oos:documentName>
+         <oos:subsystemType>UR</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>bankGuaranteeReturnInvalid</oos:documentType>
+         <oos:documentName>Сведения о недействительности информации о возвращении независимой гарантии или об освобождении от обязательств по независимой гарантии</oos:documentName>
+         <oos:subsystemType>RBG</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>boDeniedRegistration</oos:documentType>
+         <oos:documentName>Сведения о бюджетном обязательстве (БО), отказанные в постановке на учет</oos:documentName>
+         <oos:subsystemType>BO</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedParElectronicComplaintAccept</oos:documentType>
+         <oos:documentName>Информация о принятии к рассмотрению сокрытой электронной жалобы, сформированной в ЛКП</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpContractProjectChange</oos:documentType>
+         <oos:documentName>Доработанный проект контракта на основании размещенного поставщиком протокола разногласий</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedCustomerReportRusProductsPurchasesVolume</oos:documentType>
+         <oos:documentName>Отчет об объеме закупок российских товаров (непубличные данные)</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsRequestForQuotation</oos:documentType>
+         <oos:documentName>Версия запроса цен товаров, работ, услуг</oos:documentName>
+         <oos:subsystemType>ZC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>boNotificationPublish</oos:documentType>
+         <oos:documentName>Сведения о бюджетном обязательстве (БО), включенные в размещенное извещение о проведении процедуры закупки</oos:documentName>
+         <oos:subsystemType>BO</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedNoticeApplicationCancel</oos:documentType>
+         <oos:documentName>Уведомление об отзыве заявки участником (закрытые электронные процедуры)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedContractAvailableForElAct</oos:documentType>
+         <oos:documentName>Квитанция о доступности формирования документов электронного актирования по контракту (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RGK</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEF2020FinalPart</oos:documentType>
+         <oos:documentName>Протокол подведения итогов определения поставщика (подрядчика, исполнителя) ЭА20 (аукцион в электронной форме c даты начала действия оптимизационного законопроекта 44-ФЗ) с информацией об участниках</oos:documentName>
+         <oos:subsystemType>PRIZP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedUnplannedCheck</oos:documentType>
+         <oos:documentName>Информация по сокрытой внеплановой проверке</oos:documentName>
+         <oos:subsystemType>RVP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>moRegistred</oos:documentType>
+         <oos:documentName>Сведения о денежном обязательстве (ДО), поставленные на учет</oos:documentName>
+         <oos:subsystemType>MO</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedComplaintTransfer</oos:documentType>
+         <oos:documentName>Информация о передаче сокрытой жалобы по подведомственности / ведомственной принадлежности</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsRegulationRulesInvalid</oos:documentType>
+         <oos:documentName>Сведения о недействительности правил нормирования в сфере закупок</oos:documentName>
+         <oos:subsystemType>RPNZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>bankGuaranteeInvalid</oos:documentType>
+         <oos:documentName>Информация о недействительности сведений о независимой гарантии</oos:documentName>
+         <oos:subsystemType>RBG</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpClosedNoticeEvasion</oos:documentType>
+         <oos:documentName>Уведомление об отказе от заключения контракта (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>parClaimsCorrespondenceNotice</oos:documentType>
+         <oos:documentName>Уведомление в рамках претензионной переписки, сформированное поставщиком</oos:documentName>
+         <oos:subsystemType>UR</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedProtocolEvDevCancel</oos:documentType>
+         <oos:documentName>Информация об отмене протокола ПОК/ППУ с даты начала действия оптимизационного законопроекта 44-ФЗ (закрытые электронные процедуры)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedContractCancel</oos:documentType>
+         <oos:documentName>Информация об анулировании контракта (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RGK</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedProtocolEZakA2020DocRequest</oos:documentType>
+         <oos:documentName>Протокол рассмотрения запросов на представление документации о закупке в ЭЗакА20 (закрытый аукцион в электронной форме с даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEZK2020FinalPart</oos:documentType>
+         <oos:documentName>Протокол подведения итогов определения поставщика (подрядчика, исполнителя) ЭЗК20 (запрос котировок в электронной форме c 01.04.2021 года) с информацией об участниках</oos:documentName>
+         <oos:subsystemType>PRIZP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>bankGuaranteeRefusalInvalid</oos:documentType>
+         <oos:documentName>Сведения о недействительности отказа заказчика в принятии независимой гарантии</oos:documentName>
+         <oos:subsystemType>RBG</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>zkrProject</oos:documentType>
+         <oos:documentName>Проект сведений о заявке на кассовый расход (ЗКР)</oos:documentName>
+         <oos:subsystemType>RSKP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedContractProcedureCancel</oos:documentType>
+         <oos:documentName>Информация об отмене исполнения (расторжения) контракта</oos:documentName>
+         <oos:subsystemType>RGK</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>zkrSentForVerification</oos:documentType>
+         <oos:documentName>Сведения о направленной в ПУР/АСФК заявке на кассовый расход (ЗКР)</oos:documentName>
+         <oos:subsystemType>RSKP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedNotificationCancelFailure</oos:documentType>
+         <oos:documentName>Отмена извещения об отмене определения поставщика (подрядчика, исполнителя) в электронной форме (закрытые электронные процедуры)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpClosedProcedureCancel</oos:documentType>
+         <oos:documentName>Извещение об отмене процедуры заключения контракта (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedInvitationEZakA2020</oos:documentType>
+         <oos:documentName>Приглашение принять участие в закупке ЭЗакА20 (закрытый аукцион в электронной форме с даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>zkrDeniedRegistration</oos:documentType>
+         <oos:documentName>Сведения об отказанной заявке на кассовый расход (ЗКР)</oos:documentName>
+         <oos:subsystemType>RSKP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>bankGuaranteeTermination</oos:documentType>
+         <oos:documentName>Информация о прекращении обязательств поставщика по независимой гарантии; внесение изменений</oos:documentName>
+         <oos:subsystemType>RBG</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpClosedProtocolDisagreements</oos:documentType>
+         <oos:documentName>Протокол разногласий (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedProtocolCancel</oos:documentType>
+         <oos:documentName>Информация об отмене протокола электронной процедуры (закрытые электронные процедуры)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsStandardContractInvalid</oos:documentType>
+         <oos:documentName>Сведения о недействительности типового контракта, типовых условий контракта</oos:documentName>
+         <oos:subsystemType>BTK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>bankGuaranteeRefusal</oos:documentType>
+         <oos:documentName>Сведения об отказе заказчика в принятии независимой гарантии; внесение изменений</oos:documentName>
+         <oos:subsystemType>RBG</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpClosedNoticeDeviation</oos:documentType>
+         <oos:documentName>Уведомление об уклонении от заключения контракта (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpClosedRefusalConcludeContract</oos:documentType>
+         <oos:documentName>Отказ участника закупки от заключения контракта (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedContractProcedure</oos:documentType>
+         <oos:documentName>Информация об исполнении (расторжении) контракта (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RGK</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedProtocolDeviation</oos:documentType>
+         <oos:documentName>Протокол признания участника уклонившимся от заключения контракта с даты начала действия оптимизационного законопроекта 44-ФЗ (закрытые электронные процедуры)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpProtocolDisagreements</oos:documentType>
+         <oos:documentName>Протокол разногласий</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEOK2020SecondSectionsPart</oos:documentType>
+         <oos:documentName>Протокол рассмотрения и оценки вторых частей заявок на участие в ЭOK20 (открытый конкурс в электронной форме с даты начала действия оптимизационного законопроекта 44-ФЗ) с информацией об участниках</oos:documentName>
+         <oos:subsystemType>PRIZP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedUnplannedCheckCancel</oos:documentType>
+         <oos:documentName>Информация об отмене проведения внеплановой проверки по сокрытой жалобе</oos:documentName>
+         <oos:subsystemType>RVP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>eventPlan</oos:documentType>
+         <oos:documentName>План мероприятий</oos:documentName>
+         <oos:subsystemType>RPP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedProtocolEvasion</oos:documentType>
+         <oos:documentName>Протокол об отказе от заключения контракта с даты начала действия оптимизационного законопроекта 44-ФЗ (закрытые электронные процедуры)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsStandardContract</oos:documentType>
+         <oos:documentName>Типовой контракт, типовые условия контракта</oos:documentName>
+         <oos:subsystemType>BTK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedComplaint</oos:documentType>
+         <oos:documentName>Информация по сокрытой жалобе</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedProtocolEZakK2020DocRequest</oos:documentType>
+         <oos:documentName>Протокол рассмотрения запросов на представление документации о закупке в ЭЗакК20 (закрытый конкурс в электронной форме даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpClosedContractSign</oos:documentType>
+         <oos:documentName>Подписанный контракт (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpContractProjectSign</oos:documentType>
+         <oos:documentName>Проект контракта, подписанный поставщиком</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedInvitationEZakK2020</oos:documentType>
+         <oos:documentName>Приглашение принять участие в закупке ЭЗакК20 (закрытый конкурс в электронной форме с даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>eventPlanSuspension</oos:documentType>
+         <oos:documentName>Информация о приостановке/возобновлении планового контрольного мероприятия</oos:documentName>
+         <oos:subsystemType>RPP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedProtocolEZakK2020Final</oos:documentType>
+         <oos:documentName>Протокол подведения итогов определения поставщика (подрядчика, исполнителя) в ЭЗакК20 (закрытый конкурс в электронной формедаты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>checkPlan</oos:documentType>
+         <oos:documentName>План проверок</oos:documentName>
+         <oos:subsystemType>RPP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>boProject</oos:documentType>
+         <oos:documentName>Проект сведений о бюджетном обязательстве (БО)</oos:documentName>
+         <oos:subsystemType>BO</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpClosedContractProject</oos:documentType>
+         <oos:documentName>Проект контракта без подписей (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEZT2020FinalPart</oos:documentType>
+         <oos:documentName>Протокол подведения итогов определения поставщика ЭЗТ (Закупка товаров согласно ч.12 ст. 93 № 44-ФЗ) с информацией об участниках</oos:documentName>
+         <oos:subsystemType>PRIZP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpContractProject</oos:documentType>
+         <oos:documentName>Проект контракта без подписей</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEOK2020FinalPart</oos:documentType>
+         <oos:documentName>Протокол подведения итогов ЭOK20 (открытый конкурс в электронной форме с даты начала действия оптимизационного законопроекта 44-ФЗ) с информацией об участниках</oos:documentName>
+         <oos:subsystemType>PRIZP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>bankGuaranteeTerminationInvalid</oos:documentType>
+         <oos:documentName>Сведения о недействительности информации о прекращении обязательств поставщика по независимой гарантии</oos:documentName>
+         <oos:subsystemType>RBG</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>zkrCanceled</oos:documentType>
+         <oos:documentName>Сведения об аннулированной заявке на кассовый расход (ЗКР)</oos:documentName>
+         <oos:subsystemType>RSKP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedComplaintCancel</oos:documentType>
+         <oos:documentName>Информация об отзыве сокрытой жалобы</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpClosedContractProjectChange</oos:documentType>
+         <oos:documentName>Доработанный проект контракта на основании размещенного поставщиком протокола разногласий (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedParElectronicComplaintRefusal</oos:documentType>
+         <oos:documentName>Информация об отказе в рассмотрении сокрытой электронной жалобы, сформированной в ЛКП</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>moSentForVerification</oos:documentType>
+         <oos:documentName>Сведения о денежном обязательстве (ДО), направленные на проверку в ТОФК</oos:documentName>
+         <oos:subsystemType>MO</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsRegulationRules</oos:documentType>
+         <oos:documentName>Версия правил нормирования в сфере закупок</oos:documentName>
+         <oos:subsystemType>RPNZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClosedProtocolEZakA2020Final</oos:documentType>
+         <oos:documentName>Протокол подведения итогов определения поставщика (подрядчика, исполнителя) в ЭЗакА20 (закрытый аукцион в электронной форме с даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>zkrExecuted</oos:documentType>
+         <oos:documentName>Сведения об исполненной заявке на кассовый расход (ЗКР)</oos:documentName>
+         <oos:subsystemType>RSKP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedCustomerReportRusProductsPurchasesVolumeInvalid</oos:documentType>
+         <oos:documentName>Информация о недействительности сведений отчета об объеме закупок у субъектов малого предпринимательства, социально ориентированных некоммерческих организаций (непубличные данные)</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsRequestForQuotationCancel</oos:documentType>
+         <oos:documentName>Отмена запроса цен товаров, работ, услуг</oos:documentName>
+         <oos:subsystemType>ZC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>zkrRegistred</oos:documentType>
+         <oos:documentName>Сведения о зарегистрированной заявке на кассовый расход (ЗКР)</oos:documentName>
+         <oos:subsystemType>RSKP</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>bankGuaranteeReturn</oos:documentType>
+         <oos:documentName>Информация о возвращении независимой гарантии или об освобождении от обязательств по независимой гарантии; внесение изменений</oos:documentName>
+         <oos:subsystemType>RBG</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>closedCheckResult</oos:documentType>
+         <oos:documentName>Результат контроля (сокрытый)</oos:documentName>
+         <oos:subsystemType>RRK</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615ActCancel</oos:documentType>
+         <oos:documentName>Информация об отмене акта по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmContractProjectSign</oos:documentType>
+         <oos:documentName>Проект контракта, подписанный поставщиком (малая закупка)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.530022</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmRefusalConcludeContract</oos:documentType>
+         <oos:documentName>Отказ участника закупки от заключения контракта (малая закупка)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.563345</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmContractProject</oos:documentType>
+         <oos:documentName>Проект контракта без подписей (малая закупка)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.45301</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmClosedProtocolDisagreements</oos:documentType>
+         <oos:documentName>Протокол разногласий (малая закупка) (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.554948</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmContractSign</oos:documentType>
+         <oos:documentName>Подписанный контракт (малая закупка)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.494743</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmClosedContractProject</oos:documentType>
+         <oos:documentName>Проект контракта без подписей (малая закупка) (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.465872</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmClosedContractProjectChange</oos:documentType>
+         <oos:documentName>Доработанный проект контракта на основании размещенного поставщиком протокола разногласий (малая закупка)(непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.486255</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmClosedContractSign</oos:documentType>
+         <oos:documentName>Подписанный контракт (малая закупка) (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.503613</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmProcedureCancel</oos:documentType>
+         <oos:documentName>Извещение об отмене процедуры заключения контракта (малая закупка)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.513634</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmClosedProcedureCancel</oos:documentType>
+         <oos:documentName>Извещение об отмене процедуры заключения контракта (малая закупка) (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.522059</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmClosedContractProjectSign</oos:documentType>
+         <oos:documentName>Проект контракта, подписанный поставщиком (малая закупка) (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.53827</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmClosedRefusalConcludeContract</oos:documentType>
+         <oos:documentName>Отказ участника закупки от заключения контракта (малая закупка) (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.573333</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmProtocolDisagreements</oos:documentType>
+         <oos:documentName>Протокол разногласий (малая закупка)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.546891</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmContractProjectChange</oos:documentType>
+         <oos:documentName>Доработанный проект контракта на основании размещенного поставщиком протокола разногласий (малая закупка)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2025-06-28T02:31:55.477042</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmClosedContractCRK</oos:documentType>
+         <oos:documentName>Информация о заключенном электронном контракте (непубличные данные)</oos:documentName>
+         <oos:subsystemType>REC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2026-04-12T11:46:08.124709</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cemClosedContractExecutionDocAcceptanceCancel</oos:documentType>
+         <oos:documentName>Отмена сведений об исполнении контракта по документу о приемке (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2026-04-12T11:46:08.188436</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cemContractExecutionDocAcceptanceCancel</oos:documentType>
+         <oos:documentName>Отмена сведений об исполнении контракта по документу о приемке</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2026-04-12T11:46:08.174918</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpRefusalConcludeContract</oos:documentType>
+         <oos:documentName>Отказ участника закупки от заключения контракта</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>ON_AKTREZRABZ</oos:documentType>
+         <oos:documentName>Акт по стройке (титул покупателя)</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>unplannedEvent</oos:documentType>
+         <oos:documentName>Информация по внеплановому контрольному мероприятию</oos:documentName>
+         <oos:subsystemType>RVP</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615ActEvasion</oos:documentType>
+         <oos:documentName>Акт отказа от заключения контракта по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEF2020Final</oos:documentType>
+         <oos:documentName>Протокол подведения итогов определения поставщика (подрядчика, исполнителя) ЭА20 (аукцион в электронной форме c даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEvasion</oos:documentType>
+         <oos:documentName>Протокол об отказе от заключения контракта с 01.04.2021</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>checkResult</oos:documentType>
+         <oos:documentName>Результат контроля</oos:documentName>
+         <oos:subsystemType>RRK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>elActUnstructuredCustomerTitle</oos:documentType>
+         <oos:documentName>Документ о приемке в неструктурированной форме (информация заказчика)</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>control99ProtocolMismatchReductFunds</oos:documentType>
+         <oos:documentName>Протокол о несоответствии контролируемой информации в связи с уменьшением средств</oos:documentName>
+         <oos:subsystemType>LKOK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>control99UniversalExtract</oos:documentType>
+         <oos:documentName>Универсальная выжимка, направляемая на контроль в орган контроля согласно приказу Минфина России от 30.10.2020 N 258н и ПП РФ от 6 августа 2020 г. N 119</oos:documentName>
+         <oos:subsystemType>LKOK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEOK2020SecondSections</oos:documentType>
+         <oos:documentName>Протокол рассмотрения и оценки вторых частей заявок на участие в ЭOK20 (открытый конкурс в электронной форме с даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615NotificationEF</oos:documentType>
+         <oos:documentName>Извещение о проведении ЭА (электронный аукцион) по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615ProtocolCancel</oos:documentType>
+         <oos:documentName>Информация об отмене протокола по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>unplannedEventSuspension</oos:documentType>
+         <oos:documentName>Информация о приостановке/возобновлении внепланового контрольного мероприятия</oos:documentName>
+         <oos:subsystemType>RVP</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEOK2020FirstSections</oos:documentType>
+         <oos:documentName>Протокол рассмотрения и оценки первых частей заявок на участие в ЭOK20 (открытый конкурс в электронной форме с даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpNoticeDeviation</oos:documentType>
+         <oos:documentName>Уведомление об уклонении</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsAddInfo</oos:documentType>
+         <oos:documentName>Дополнительная информация о закупках, контрактах</oos:documentName>
+         <oos:subsystemType>RDI</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsCustomerReportSmallScaleBusinessInvalid</oos:documentType>
+         <oos:documentName>Информация о недействительности сведений отчета об объеме закупок у субъектов малого предпринимательства, социально ориентированных некоммерческих организаций</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>ON_NKORSCHFDOPPOK</oos:documentType>
+         <oos:documentName>Универсальный корректировочный документ (титул покупателя)</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsCustomerReportRusProductsPurchasesVolume</oos:documentType>
+         <oos:documentName>Отчет об объеме закупок российских товаров</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epNotificationEF2020</oos:documentType>
+         <oos:documentName>Извещение о проведении ЭА20 (аукцион в электронной форме с даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epNotificationCancel</oos:documentType>
+         <oos:documentName>Извещение об отмене определения поставщика (подрядчика, исполнителя) в электронной форме</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epNotificationEOK2020</oos:documentType>
+         <oos:documentName>Извещение о проведении ЭОК20 (открытый конкурс в электронной форме c даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>unplannedCheck</oos:documentType>
+         <oos:documentName>Информация по внеплановой проверке</oos:documentName>
+         <oos:subsystemType>RVP</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolCancel</oos:documentType>
+         <oos:documentName>Информация об отмене протокола электронной процедуры</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>unfairSupplier2022Exclude</oos:documentType>
+         <oos:documentName>Исключение записи Реестра недобросовестных поставщиков (РНП) с 01.04.2022</oos:documentName>
+         <oos:subsystemType>RNP</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsAuditResult</oos:documentType>
+         <oos:documentName>Обобщенная информация о результатах деятельности органа аудита в сфере закупок</oos:documentName>
+         <oos:subsystemType>RRA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEOK2020Final</oos:documentType>
+         <oos:documentName>Протокол подведения итогов ЭOK20 (открытый конкурс в электронной форме с даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epNotificationEZT2020</oos:documentType>
+         <oos:documentName>Извещение о проведении ЭЗТ (Закупка товаров согласно ч.12 ст. 93 № 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>ON_NSCHFDOPPR</oos:documentType>
+         <oos:documentName>Унивесальный предаточный документ (титул продавца)</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolDeviation</oos:documentType>
+         <oos:documentName>Протокол признания участника уклонившимся от заключения контракта с 01.04.2021</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>parElectronicComplaintRefusal</oos:documentType>
+         <oos:documentName>Информация об отказе в рассмотрении электронной жалобы, сформированной в ЛКП</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>contractProcedureUnilateralRefusal</oos:documentType>
+         <oos:documentName>Решение об одностороннем отказе от исполнения контракта, сформированное заказчиком</oos:documentName>
+         <oos:subsystemType>UR</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>unfairSupplier2022</oos:documentType>
+         <oos:documentName>Запись Реестра недобросовестных поставщиков (РНП) с 01.04.2022</oos:documentName>
+         <oos:subsystemType>RNP</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpContractSign</oos:documentType>
+         <oos:documentName>Подписанный контракт</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClarificationDoc</oos:documentType>
+         <oos:documentName>Разъяснения положений извещения об осуществлении закупки</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>control99TenderPlan2020Extract</oos:documentType>
+         <oos:documentName>Информация из плана-графика закупок с 01.01.2020, направляемая на контроль по 99 статье в орган контроля</oos:documentName>
+         <oos:subsystemType>LKOK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>contractAvailableForElAct</oos:documentType>
+         <oos:documentName>Квитанция о доступности формирования документов электронного актирования по контракту</oos:documentName>
+         <oos:subsystemType>RGK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsNotificationCancel</oos:documentType>
+         <oos:documentName>Извещения об отмене определения поставщика (подрядчика, исполнителя)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>contractProcedureCancel</oos:documentType>
+         <oos:documentName>Информация об отмене исполнения (расторжения) контракта</oos:documentName>
+         <oos:subsystemType>RGK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClarificationResultRequest</oos:documentType>
+         <oos:documentName>Запрос о даче разъяснений положений извещения об осуществлении закупки</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>DP_IZVUCH</oos:documentType>
+         <oos:documentName>Извещение о принятии к учету</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>control99NoticeCompliance</oos:documentType>
+         <oos:documentName>Уведомление о соответствии контролируемой информации</oos:documentName>
+         <oos:subsystemType>LKOK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615Contract</oos:documentType>
+         <oos:documentName>Сведения о договоре о проведении капитального ремонта по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>RD615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClarificationResult</oos:documentType>
+         <oos:documentName>Разъяснение результатов</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsPurchaseDocument</oos:documentType>
+         <oos:documentName>Информация о документе закупки</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>tenderSuspension</oos:documentType>
+         <oos:documentName>Информация о приостановке определения поставщика (подрядчика, исполнителя) в части заключения контракта</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615Clarification</oos:documentType>
+         <oos:documentName>Разъяснение положений документации по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsCustomerReportSmallScaleBusiness</oos:documentType>
+         <oos:documentName>Отчет об объеме закупок у субъектов малого предпринимательства, социально ориентированных некоммерческих организаций</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>DP_IZVPOL</oos:documentType>
+         <oos:documentName>Извещение о получении</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>elActUnstructuredSupplierTitle</oos:documentType>
+         <oos:documentName>Документ о приемке в неструктурированной форме (информация поставщика)</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsCustomerReportContractExecution</oos:documentType>
+         <oos:documentName>Отчет об исполнении контракта (результатах отдельного этапа исполнения контракта)</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>eventResult</oos:documentType>
+         <oos:documentName>Результат контроля</oos:documentName>
+         <oos:subsystemType>RRK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epClarificationDocRequest</oos:documentType>
+         <oos:documentName>Запрос о даче разъяснений положений документации</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615QualifiedContractorExcludeCancel</oos:documentType>
+         <oos:documentName>Сведения об отмене исключения квалифицированной подрядной организации из РКПО по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>RKPO</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsNotificationCancelFailure</oos:documentType>
+         <oos:documentName>Отмена извещения об отмене определения поставщика (подрядчика, исполнителя) (в части лота);</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsCustomerReportSingleContractor</oos:documentType>
+         <oos:documentName>Отчет с обоснованием закупки у единственного поставщика (подрядчика, исполнителя)</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>control99NotificationExtract</oos:documentType>
+         <oos:documentName>Информация из извещения (конкурсной документации) (ПРИЗ), направляемая на контроль по 99 статье в орган контроля</oos:documentName>
+         <oos:subsystemType>LKOK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>parElectronicComplaintAccept</oos:documentType>
+         <oos:documentName>Информация о принятии к рассмотрению электронной жалобы, сформированной в ЛКП</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>eventResultCancel</oos:documentType>
+         <oos:documentName>Информация об отмене результата контроля</oos:documentName>
+         <oos:subsystemType>RRK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615ProtocolPO</oos:documentType>
+         <oos:documentName>Протокол предварительного отбора в ПО по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>contract</oos:documentType>
+         <oos:documentName>Информация о заключенном контракте</oos:documentName>
+         <oos:subsystemType>RGK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>contractCancel</oos:documentType>
+         <oos:documentName>Информация об анулировании контракта</oos:documentName>
+         <oos:subsystemType>RGK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>contractProcedureUnilateralRefusalCancel</oos:documentType>
+         <oos:documentName>Извещение об отмене решения об одностороннем отказе от исполнения контракта, сформированное заказчиком</oos:documentName>
+         <oos:subsystemType>UR</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>unfairSupplierIKZ</oos:documentType>
+         <oos:documentName>Запись Реестра недобросовестных поставщиков (РНП) с 01.04.2022 (Запись РНПО по ПП РФ № 615) со сведениями об ИКЗ</oos:documentName>
+         <oos:subsystemType>RNP</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>control99RefusalMessage</oos:documentType>
+         <oos:documentName>Сообщение об отказе в принятии на контроль</oos:documentName>
+         <oos:subsystemType>LKOK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsCustomerReportContractExecutionInvalid</oos:documentType>
+         <oos:documentName>Информация о недействительности сведений отчета об исполнении контракта (результатах отдельного этапа исполнения контракта)</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>contractProcedure</oos:documentType>
+         <oos:documentName>Информация об исполнении (расторжении) контракта</oos:documentName>
+         <oos:subsystemType>RGK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpNoticeEvasion</oos:documentType>
+         <oos:documentName>Уведомление об отказе от заключения контракта</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>control99BeginMessage</oos:documentType>
+         <oos:documentName>Сообщение о начале контроля</oos:documentName>
+         <oos:subsystemType>LKOK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>parContractProcedureUnilateralRefusal</oos:documentType>
+         <oos:documentName>Решение об одностороннем отказе от исполнения контракта, сформированное поставщиком</oos:documentName>
+         <oos:subsystemType>UR</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>control99ProtocolMismatch</oos:documentType>
+         <oos:documentName>Протокол о несоответствии контролируемой информации</oos:documentName>
+         <oos:subsystemType>LKOK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>DP_UVUTOCH</oos:documentType>
+         <oos:documentName>Уведомление об уточнении</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>DP_KVITIZMSTATUS</oos:documentType>
+         <oos:documentName>Квитанция об изменении статуса документа</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615NotificationCancel</oos:documentType>
+         <oos:documentName>Извещение об отказе от проведения закупки</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>ON_NKORSCHFDOPPR</oos:documentType>
+         <oos:documentName>Универсальный корректировочный документ (титул продавца)</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsAddInfoInvalid</oos:documentType>
+         <oos:documentName>Информация о недействительности дополнительной информации о закупках, контрактах</oos:documentName>
+         <oos:subsystemType>RDI</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEvDevCancel</oos:documentType>
+         <oos:documentName>Информация об отмене протокола ПОК/ППУ с 01.04.2021</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>ON_NSCHFDOPPOK</oos:documentType>
+         <oos:documentName>Унивесальный предаточный документ (титул покупателя)</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epNotificationCancelFailure</oos:documentType>
+         <oos:documentName>Отмена извещения об отмене определения поставщика (подрядчика, исполнителя) в электронной форме</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsCustomerReportBigProjectMonitoring</oos:documentType>
+         <oos:documentName>Отчет по мониторингу реализации крупных проектов с государственным участие</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>ON_AKTREZRABP</oos:documentType>
+         <oos:documentName>Акт по стройке (титул продавца)</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpProcedureCancelFailure</oos:documentType>
+         <oos:documentName>Отмена извещения об отмене процедуры заключения контракта</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615ClarificationRequest</oos:documentType>
+         <oos:documentName>Запрос ЭП о даче разъяснений положений документации по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>DP_PDOTPR</oos:documentType>
+         <oos:documentName>Подтверждение даты отправки документа</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>DP_PDPOL</oos:documentType>
+         <oos:documentName>Подтверждение даты получения документа</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsCustomerReportBigProjectMonitoringInvalid</oos:documentType>
+         <oos:documentName>Информация о недействительности сведений отчета об исполнении контракта (результатах отдельного этапа исполнения контракта)</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615ContractProcedure</oos:documentType>
+         <oos:documentName>Сведения об исполнении/расторжении договора о проведении капитального ремонта по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>RD615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epNoticeApplicationsAbsence</oos:documentType>
+         <oos:documentName>Уведомление об отсутствии заявок</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615QualifiedContractor</oos:documentType>
+         <oos:documentName>Сведения о квалифицированной подрядной организации для включения в РКПО по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>RKPO</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEF2020SubmitOffers</oos:documentType>
+         <oos:documentName>Протокол подачи ценовых предложений ЭА20 (аукцион в электронной форме c даты начала действия оптимизационного законопроекта 44-ФЗ)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615ContractProcedureCancel</oos:documentType>
+         <oos:documentName>Отмена информации об исполнении/расторжении договора о проведении капитального ремонта по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>RD615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epNotificationEZK2020</oos:documentType>
+         <oos:documentName>Извещение о проведении ЭЗК20 (запрос котировок в электронной форме c 01.04.2021 года)</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsNotification111</oos:documentType>
+         <oos:documentName>Извещение о проведении закупки способом определения поставщика (подрядчика, исполнителя), установленным Правительством Российской Федерации в соответствии со ст. 111 Федерального закона № 44-ФЗ</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>unplannedEventCancel</oos:documentType>
+         <oos:documentName>Информация об отмене проведения внепланового контрольного мероприятия</oos:documentName>
+         <oos:subsystemType>RVP</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>complaintTransfer</oos:documentType>
+         <oos:documentName>Информация о передаче жалобы по подведомственности / ведомственной принадлежности</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpmContractCRK</oos:documentType>
+         <oos:documentName>Информация о заключенном электронном контракте</oos:documentName>
+         <oos:subsystemType>REC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2026-04-12T11:46:08.108157</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cemContractExecutionDocAcceptance</oos:documentType>
+         <oos:documentName>Сведения об исполнении контракта по документу о приемке</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2026-04-12T11:46:08.147655</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cemClosedContractExecutionDocAcceptance</oos:documentType>
+         <oos:documentName>Сведения об исполнении контракта по документу о приемке (непубличные данные)</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>false</oos:isDistributedPublicly>
+         <oos:updateDate>2026-04-12T11:46:08.158655</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpProtocolDelta</oos:documentType>
+         <oos:documentName>Протокол изменений электронного контракта</oos:documentName>
+         <oos:subsystemType>REC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2026-04-12T11:46:08.13638</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615ProtocolEF1</oos:documentType>
+         <oos:documentName>Протокол рассмотрения заявок на участие в электронном аукционе по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615ProtocolEF2</oos:documentType>
+         <oos:documentName>Протокол проведения электронного аукциона по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>DP_PROTZ</oos:documentType>
+         <oos:documentName>Запрос на отзыв предложения об аннулировании документа</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epNoticeApplicationCancel</oos:documentType>
+         <oos:documentName>Уведомление об отзыве заявки участником</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>unplannedCheckCancel</oos:documentType>
+         <oos:documentName>Информация об отмене проведения внеплановой проверки</oos:documentName>
+         <oos:subsystemType>RVP</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>parContractProcedureUnilateralRefusalCancel</oos:documentType>
+         <oos:documentName>Извещение об отмене решения об одностороннем отказе от исполнения контракта, сформированное поставщиком</oos:documentName>
+         <oos:subsystemType>UR</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615QualifiedContractorExclude</oos:documentType>
+         <oos:documentName>Сведения об исключении квалифицированной подрядной организации из РКПО по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>RKPO</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsCustomerReportSingleContractorInvalid</oos:documentType>
+         <oos:documentName>Информация о недействительности сведений отчета с обоснованием закупки у единственного поставщика (подрядчика, исполнителя)</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>unplannedCheckTenderSusp</oos:documentType>
+         <oos:documentName>Информация о приостановке определения поставщика (подрядчика, исполнителя) в части заключения контракта по внеплановой проверке</oos:documentName>
+         <oos:subsystemType>RVP</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEZT2020Final</oos:documentType>
+         <oos:documentName>Протокол подведения итогов определения поставщика ЭЗТ (Закупка товаров согласно ч.12 ст. 93 № 44-ФЗ). Применяется для извещений, первая версия которых размещена после даты начала действия оптимизационного законопроекта 44-ФЗ</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>DP_UVOBZH</oos:documentType>
+         <oos:documentName>Уведомление о намерении обжаловать мотивированный отказ</oos:documentName>
+         <oos:subsystemType>EA</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>cpProcedureCancel</oos:documentType>
+         <oos:documentName>Извещение об отмене процедуры заключения контракта</oos:documentName>
+         <oos:subsystemType>RPEC</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>epProtocolEZK2020Final</oos:documentType>
+         <oos:documentName>Протокол подведения итогов определения поставщика (подрядчика, исполнителя) ЭЗК20 (запрос котировок в электронной форме c 01.04.2021 года). Применяется для извещений, первая версия которых размещена после даты начала действия оптимизационного законопроекта 44-ФЗ</oos:documentName>
+         <oos:subsystemType>PRIZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615NotificationPO</oos:documentType>
+         <oos:documentName>Извещение о проведении ПО (предварительный отбор) по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>pprf615ActDeviation</oos:documentType>
+         <oos:documentName>Акт признания участника уклонившимся от заключения контракта по ПП РФ № 615</oos:documentName>
+         <oos:subsystemType>PPRF615</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>fcsCustomerReportRusProductsPurchasesVolumeInvalid</oos:documentType>
+         <oos:documentName>Информация о недействительности сведений отчета об объеме закупок у субъектов малого предпринимательства, социально ориентированных некоммерческих организаций</oos:documentName>
+         <oos:subsystemType>OZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>checkResultCancel</oos:documentType>
+         <oos:documentName>Информация об отмене результата контроля</oos:documentName>
+         <oos:subsystemType>RRK</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>tenderPlan2020</oos:documentType>
+         <oos:documentName>План-график закупок с 01.01.2020</oos:documentName>
+         <oos:subsystemType>RPGZ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>complaint</oos:documentType>
+         <oos:documentName>Информация по жалобе</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+      <nsiDocumentTypes>
+         <oos:documentType>complaintCancel</oos:documentType>
+         <oos:documentName>Информация об отзыве жалобы</oos:documentName>
+         <oos:subsystemType>RJ</oos:subsystemType>
+         <oos:isDistributedPublicly>true</oos:isDistributedPublicly>
+         <oos:updateDate>2024-10-01T00:00:00</oos:updateDate>
+         <oos:isActual>true</oos:isActual>
+      </nsiDocumentTypes>
+   </nsiDocumentTypesList>
+</export>

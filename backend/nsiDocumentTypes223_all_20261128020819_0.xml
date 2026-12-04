@@ -1,0 +1,1029 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ns2:nsiDocumentTypes223 xmlns="http://zakupki.gov.ru/223fz/types/1"
+                         xmlns:ns2="http://zakupki.gov.ru/223fz/reference/1"
+                         xmlns:ns4="http://zakupki.gov.ru/223fz/webRequest/1"
+                         xmlns:ns3="http://zakupki.gov.ru/223fz/contract/1"
+                         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                         xmlns:ns6="http://zakupki.gov.ru/223fz/dishonestSupplier/1"
+                         xmlns:ns5="http://zakupki.gov.ru/223fz/typalOrderClauseList/1"
+                         xmlns:ns8="http://zakupki.gov.ru/223fz/agencyRelation/1"
+                         xmlns:ns7="http://zakupki.gov.ru/223fz/integration/1"
+                         xmlns:ns13="http://zakupki.gov.ru/223fz/disagreementProtocol/1"
+                         xmlns:ns9="http://zakupki.gov.ru/223fz/complaint/1"
+                         xmlns:ns12="http://zakupki.gov.ru/223fz/decisionSuspension/1"
+                         xmlns:ns11="http://zakupki.gov.ru/223fz/customerRegistry/1"
+                         xmlns:ns10="http://zakupki.gov.ru/223fz/customerAccredited/1"
+                         xmlns:ns17="http://zakupki.gov.ru/223fz/missedNotice/1"
+                         xmlns:ns16="http://zakupki.gov.ru/223fz/machineryListInfo/1"
+                         xmlns:ns15="http://zakupki.gov.ru/223fz/exclusion/1"
+                         xmlns:ns14="http://zakupki.gov.ru/223fz/purchase/1"
+                         xmlns:ns19="http://zakupki.gov.ru/223fz/orderClauseList/1"
+                         xmlns:ns18="http://zakupki.gov.ru/223fz/notificationIssue/1"
+                         xmlns:ns20="http://zakupki.gov.ru/223fz/purchasePlan/1"
+                         xmlns:ns24="http://zakupki.gov.ru/223fz/purchasePlanProjectAdditionalPosition/1"
+                         xmlns:ns23="http://zakupki.gov.ru/223fz/purchasePlanProject/1"
+                         xmlns:ns22="http://zakupki.gov.ru/223fz/purchasePlanAdditionalPosition/1"
+                         xmlns:ns21="http://zakupki.gov.ru/223fz/purchasePlanUpdatePositionDataType/1"
+                         xmlns:ns28="http://zakupki.gov.ru/223fz/ecp-packetSpec/1"
+                         xmlns:ns27="http://zakupki.gov.ru/223fz/guarantee/1"
+                         xmlns:ns26="http://zakupki.gov.ru/223fz/stopCommodity/1"
+                         xmlns:ns25="http://zakupki.gov.ru/223fz/revenue/1"
+                         xmlns:ns29="http://zakupki.gov.ru/223fz/ecp-packet/1"
+                         xsi:schemaLocation="https://zakupki.gov.ru/223/integration/schema/TFF-14.3 https://zakupki.gov.ru/223/integration/schema/TFF-14.3/reference.xsd">
+   <header>
+      <guid>a38ee9c7-f2fb-45bd-8b87-64f73d264aae</guid>
+      <createDateTime>2026-11-28T02:08:19</createDateTime>
+   </header>
+   <ns2:body>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolEvasionAESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол признания участника уклонившимся от заключения договора для аукциона в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseContractAccount</ns2:documentType>
+         <ns2:subsystem>OD223</ns2:subsystem>
+         <ns2:documentName>Отчетность по договорам</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>contractCancellationInformation</ns2:documentType>
+         <ns2:subsystem>RD223</ns2:subsystem>
+         <ns2:documentName>Сведения о факте расторжения договора</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZZKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения заявок для запроса котировок в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>dishonestSupplierReject</ns2:documentType>
+         <ns2:subsystem>RNP223</ns2:subsystem>
+         <ns2:documentName>Отказ в размещении сведений в Реестре</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>explanation</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Разъяснения положений документации закупки</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>missedNotice</ns2:documentType>
+         <ns2:subsystem>POM223</ns2:subsystem>
+         <ns2:documentName>Извещения об отсутствии необходимости проведения</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRejectionZKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол отказа от заключения договора для запроса котировок в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>nsiCustomer</ns2:documentType>
+         <ns2:subsystem>RZ223</ns2:subsystem>
+         <ns2:documentName>Организация в реестре заказчиков</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNoticeEP</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Закупка у единственного поставщика (подрядчика, исполнителя) (до 01.07.18)»</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>disagreementProtocol</ns2:documentType>
+         <ns2:subsystem>POM223</ns2:subsystem>
+         <ns2:documentName>Протокол разногласий, отказ в учете разногласий</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZOA</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения заявок для открытого аукциона</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>contract</ns2:documentType>
+         <ns2:subsystem>RD223</ns2:subsystem>
+         <ns2:documentName>Договор</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolCollationAESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол подачи ценовых предложений аукциона в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolSummingupZPESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Итоговый протокол запроса предложений в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZOK</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения заявок для открытого конкурса</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>ListInnov</ns2:documentType>
+         <ns2:subsystem>TRU223</ns2:subsystem>
+         <ns2:documentName>Перечень товаров, работ, услуг, удовлетворяющих критериям отнесения к инновационной продукции, высокотехнологичной продукции</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseLotCancellation</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Отмена лотов закупки</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>dishonestSupplier</ns2:documentType>
+         <ns2:subsystem>RNP223</ns2:subsystem>
+         <ns2:documentName>Сведения о недобросовестном поставщике</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>orderClause</ns2:documentType>
+         <ns2:subsystem>POZ223</ns2:subsystem>
+         <ns2:documentName>Положение о закупке</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>dishonestApplication</ns2:documentType>
+         <ns2:subsystem>RNP223</ns2:subsystem>
+         <ns2:documentName>Сведения о заявке на включение в РНП</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>nsiCustomerCutted</ns2:documentType>
+         <ns2:subsystem>RZ223</ns2:subsystem>
+         <ns2:documentName>Организация в реестре заказчиков(сокращенная информация)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZ2AE94FZ</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения вторых частей заявок для открытого аукциона в ЭФ (по 94-ФЗ)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>protocolLotAllocation</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Сведения по выделению лотов в отдельный протокол</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>changeRequirements</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Уточненные требования</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolEvasionZKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол признания участника уклонившимся от заключения договора для запроса котировок в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>dishonestSupplierIncludeType</ns2:documentType>
+         <ns2:subsystem>RNP223</ns2:subsystem>
+         <ns2:documentName>Включение сведений в Реестр</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>complaintDecision</ns2:documentType>
+         <ns2:subsystem>RJ223</ns2:subsystem>
+         <ns2:documentName>Сведения о решении по жалобе</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolVK</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол вскрытия конвертов для открытого конкурса</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolZRPZZPESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол запроса разъяснений положений заявки для запроса предложений в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolSummingupKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Итоговый протокол конкурса в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseContract</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Сведения о договорах</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZ1AESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения первых частей заявок для аукциона в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolFCDZPESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол обсуждения функциональных характеристик запроса предложений в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>subcontractorInfo</ns2:documentType>
+         <ns2:subsystem>RD223</ns2:subsystem>
+         <ns2:documentName>Сведения о договоре с субподрядчиками</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolCCZKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол изменений условий договора для запроса котировок в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolPAAE</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол проведения аукциона для открытого аукциона в ЭФ</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>contractCancellation</ns2:documentType>
+         <ns2:subsystem>RD223</ns2:subsystem>
+         <ns2:documentName>Сведения о расторжении договора</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZ1AE94FZ</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения первых частей заявок для открытого аукциона в ЭФ (по 94-ФЗ)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNoticeOK</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Открытый конкурс (до 01.07.18)»</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNoticeZKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Запрос котировок в ЭФ, участниками которого могут являться только субъекты МСП»</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>revenueCancel</ns2:documentType>
+         <ns2:subsystem>OV223</ns2:subsystem>
+         <ns2:documentName>Сведения о переводе сведений о выручке в статус Неактуально</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZ2AESMBO </ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения вторых частей заявок для аукциона в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolFCODZPESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол обсуждения предложений о функциональных характеристиках запроса предложений в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolAdditionalCollationKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол подачи дополнительных ценовых предложений конкурса в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZ1ZPESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения первых частей заявок для запроса предложений в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>dishonestSupplierIncludeTypeCutted</ns2:documentType>
+         <ns2:subsystem>RNP223</ns2:subsystem>
+         <ns2:documentName>Включение сведений в РНП (сокращенная информация)</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>subcontractorInfoCutted</ns2:documentType>
+         <ns2:subsystem>RD223</ns2:subsystem>
+         <ns2:documentName>Сведений о договоре с субподрядчиком (сокращенная информация)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNoticeOA</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Открытый Аукцион (до 01.07.18)»</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNoticeKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Конкурс в ЭФ, участниками которого могут являться только субъекты МСП»</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>decisionSuspension</ns2:documentType>
+         <ns2:subsystem>POM223</ns2:subsystem>
+         <ns2:documentName>Решение о приостановке реализации утвержденного плана закупки</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocol</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол закупки («Иной способ»)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolFKVOKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения и оценки окончательных предложений о функциональных характеристиках конкурса в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolSummingupAESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Итоговый протокол аукциона в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRejectionKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол отказа от заключения договора для конкурса в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZ1KESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения первых частей заявок для конкурса в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolFCDKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол обсуждения функциональных характеристик конкурса в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolSummingupZKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Итоговый протокол запроса котировок в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolCCKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол изменений условий договора для конкурса в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>revenue</ns2:documentType>
+         <ns2:subsystem>OV223</ns2:subsystem>
+         <ns2:documentName>Сведения о выручке</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNoticeZK</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Запрос котировок (до 01.07.18)»</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNotice</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Иной способ» (приглашение к проведению закупки)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolCCAESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол изменений условий договора для аукциона в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>volumeInnovPurchase</ns2:documentType>
+         <ns2:subsystem>IPVP223</ns2:subsystem>
+         <ns2:documentName>Годовой отчет о закупке инновационной продукции, высокотехнологичной продукции</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchasePlanProject</ns2:documentType>
+         <ns2:subsystem>RPZ223</ns2:subsystem>
+         <ns2:documentName>Проект плана закупки</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNoticeAE94FZ</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Открытый аукцион в электронной форме (по 94-ФЗ) (до 01.07.18)»</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRejectionZPESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол отказа от заключения договора для запроса предложений в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>machineryListInfo</ns2:documentType>
+         <ns2:subsystem>PPM223</ns2:subsystem>
+         <ns2:documentName>Перечень перспективного машиностроения</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNoticeAE</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Открытый аукцион в электронной форме (до 01.07.18)»</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolPAAE94FZ</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол проведения аукциона для открытого аукциона в ЭФ (по 94-ФЗ)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>volumePurchase</ns2:documentType>
+         <ns2:subsystem>MSP223 </ns2:subsystem>
+         <ns2:documentName>Годовой отчет о закупке у МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNoticeAESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Аукцион в ЭФ, участниками которого могут являться только субъекты МСП»</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>notificationIssue</ns2:documentType>
+         <ns2:subsystem>POM223</ns2:subsystem>
+         <ns2:documentName>Уведомление о выдаче отрицательного заключения</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZ2ZPESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения вторых частей заявок для запроса предложений в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolCCZPESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол изменений условий договора для запроса предложений в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolFCODKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол обсуждения предложений о функциональных характеристиках конкурса в ЭФ, участниками которого могут являться только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolZRPZZKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол запроса разъяснений положений заявки для запроса котировок в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>complaintVerificationPlan</ns2:documentType>
+         <ns2:subsystem>RPP223</ns2:subsystem>
+         <ns2:documentName>Сведения о плане проверки</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>typalOrderClause</ns2:documentType>
+         <ns2:subsystem>TPOZ223</ns2:subsystem>
+         <ns2:documentName>Типовое положение о закупке</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseRejection</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Отмена закупки</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>biddingTimeInfo</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Сведения о времени проведения торгов</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolZRPZKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол запроса разъяснений положений заявки для конкурса в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolOSZ</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол оценки и сопоставления заявок для открытого конкурса</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>stopCommodity</ns2:documentType>
+         <ns2:subsystem>POM223</ns2:subsystem>
+         <ns2:documentName>Перечень товаров, работ, услуг для приостановки</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>complaintVerificationResult</ns2:documentType>
+         <ns2:subsystem>RPP223</ns2:subsystem>
+         <ns2:documentName>Сведения о результате контроля</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZ2KESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения вторых частей заявок для конкурса в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRejectionAESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол отказа от заключения договора для аукциона в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolPAOA</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол проведения аукциона для открытого аукциона</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>contractCutted</ns2:documentType>
+         <ns2:subsystem>RD223</ns2:subsystem>
+         <ns2:documentName>Договор (сокращенная информация)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolZK</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол запроса котировок</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolRZAE</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол рассмотрения заявок для открытого аукциона в ЭФ</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>protocolCancellation</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Отмена протокола</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchasePlan</ns2:documentType>
+         <ns2:subsystem>RPZ223</ns2:subsystem>
+         <ns2:documentName>План закупки</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>performanceContractInformation</ns2:documentType>
+         <ns2:subsystem>RD223</ns2:subsystem>
+         <ns2:documentName>Сведения о факте исполнения договора</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>explanationRequest</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Запрос заказчика о разъяснении положений заявки</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchasePlanCutted</ns2:documentType>
+         <ns2:subsystem>RPZ223</ns2:subsystem>
+         <ns2:documentName>План закупки (сокращенная информация)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolZRPZAESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол запроса разъяснений положений заявки для аукциона в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolEvasionZPESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол признания участника уклонившимся от заключения договора для запроса предложений в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>dishonestApplicationRejectType</ns2:documentType>
+         <ns2:subsystem>RNP223</ns2:subsystem>
+         <ns2:documentName>Отклоненная заявка</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolEvasionKESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол признания участника уклонившимся от заключения договора для конкурса в ЭФ, участниками которого могут быть только МСП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseContractAccountCutted</ns2:documentType>
+         <ns2:subsystem>OD223</ns2:subsystem>
+         <ns2:documentName>Отчетность о договорах (сокращенная информация)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseNoticeZPESMBO</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Извещение о закупке «Запрос предложений в ЭФ, участниками которого могут являться только субъекты МСП»</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>planMonitoringConclusion</ns2:documentType>
+         <ns2:subsystem>POM223</ns2:subsystem>
+         <ns2:documentName>Сведения о заключении/уведомлении по оценке/мониторингу плана</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>dishonestSupplierExcludeType</ns2:documentType>
+         <ns2:subsystem>RNP223</ns2:subsystem>
+         <ns2:documentName>Исключение сведений из Реестра</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>complaint</ns2:documentType>
+         <ns2:subsystem>RJ223</ns2:subsystem>
+         <ns2:documentName>Сведения о жалобе</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>ListGWS</ns2:documentType>
+         <ns2:subsystem>TRU223</ns2:subsystem>
+         <ns2:documentName>Перечень ТРУ/ИПВП</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>performanceContract</ns2:documentType>
+         <ns2:subsystem>RD223</ns2:subsystem>
+         <ns2:documentName>Сведения об исполнении договора</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>purchaseProtocolPAEP</ns2:documentType>
+         <ns2:subsystem>RI223</ns2:subsystem>
+         <ns2:documentName>Протокол проведения закупки у единственного поставщика (подрядчика, исполнителя)</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>complaintWithdraw</ns2:documentType>
+         <ns2:subsystem>RJ223</ns2:subsystem>
+         <ns2:documentName>Сведения об отзыве жалобы</ns2:documentName>
+         <ns2:distributedPublicly>true</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-03-30T02:56:43</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+      <ns2:item>
+         <ns2:documentType>dishonestSupplierExclude</ns2:documentType>
+         <ns2:subsystem>RNP223</ns2:subsystem>
+         <ns2:documentName>Исключение сведений из Реестра</ns2:documentName>
+         <ns2:distributedPublicly>false</ns2:distributedPublicly>
+         <ns2:actual>true</ns2:actual>
+         <ns2:createDate>2024-12-20T20:22:57</ns2:createDate>
+         <ns2:lastUpdateDate>2025-01-01T00:00:00</ns2:lastUpdateDate>
+      </ns2:item>
+   </ns2:body>
+</ns2:nsiDocumentTypes223>
