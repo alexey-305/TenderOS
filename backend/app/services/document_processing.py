@@ -80,7 +80,8 @@ async def process_document(session: AsyncSession, document: TenderDocument) -> b
                 value = conditions.get(field)
                 if value is not None and getattr(tender, field, None) is None:
                     if field == "payment_terms" and conditions.get("payment_days_type"):
-                        value = f"{value} (срок указан в {conditions['payment_days_type']} днях)"
+                        day_type = "рабочих" if conditions["payment_days_type"] == "working" else "календарных"
+                        value = f"{value} (срок указан в {day_type} днях)"
                     setattr(tender, field, value)
 
     content_hash = hashlib.sha256(content).hexdigest()
