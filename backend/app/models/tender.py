@@ -217,6 +217,10 @@ class TenderDocument(UUIDPrimaryKeyMixin, Base):
     # Отдельный флаг повторного извлечения: старый текст остаётся доступен
     # для поиска, пока новая версия алгоритма не обработает файл успешно.
     needs_reprocessing: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # Версия извлечения структурированных условий из уже полученного текста.
+    # False позволяет безопасно заполнить новые поля из ранее индексированных
+    # документов без повторного скачивания и OCR.
+    conditions_extracted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     # Причина, по которой файл не удалось обработать (например, неподдерживаемый формат).
     # Такие файлы не гоняются по кругу; повторная обработка очищает ошибку.
     processing_error: Mapped[str | None] = mapped_column(Text, nullable=True)
