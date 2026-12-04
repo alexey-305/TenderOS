@@ -118,3 +118,20 @@ def test_requirement_section_preserves_source_text_and_evidence():
     )
     assert "participant_requirements" in result
     assert result["extraction_evidence"]["participant_requirements"].startswith("[стр. 8]")
+
+
+def test_participant_must_have_experience_and_license():
+    result = extract_document_conditions(
+        "Участник закупки должен иметь опыт выполнения аналогичных работ. "
+        "Участник должен иметь действующую лицензию."
+    )
+    assert result["experience_required"] is True
+    assert result["license_required"] is True
+
+
+def test_experience_not_mandatory_when_only_used_for_scoring():
+    result = extract_document_conditions(
+        "Опыт исполнения аналогичных договоров не является обязательным условием допуска. "
+        "Опыт оценивается по критерию квалификации."
+    )
+    assert result["experience_required"] is False
