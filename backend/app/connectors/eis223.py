@@ -547,19 +547,28 @@ def _parse_223_protocol_xml(raw: bytes, *, source_document_type: str | None = No
     else:
         protocol_type = f"223:{type_code or root_name}"
 
-    protocol_date = (
+    zone_offset = _protocol_int(_text(_child(data, "customer", "mainInfo", "timeZone", "offset")))
+
+    def with_customer_timezone(value: str | None) -> str | None:
+        if value and len(value) > 10 and not any(mark in value[10:] for mark in ("+", "-", "Z")):
+            # В публичных XML 223-ФЗ дата-время обычно без offset. Берём
+            # смещение из фактического timeZone заказчика (offset от МСК).
+            if zone_offset is not None and -12 <= zone_offset <= 12:
+                total_offset = 3 + zone_offset
+                sign = "+" if total_offset >= 0 else "-"
+                return f"{value}{sign}{abs(total_offset):02d}:00"
+        return value
+
+    protocol_date = with_customer_timezone(
         _text(_child(data, "publicationDateTime"))
         or _text(_child(data, "protocolSignDate"))
         or _text(_child(data, "cancellationDate"))
     )
-    if protocol_date and len(protocol_date) > 10 and not any(mark in protocol_date[10:] for mark in ("+", "-", "Z")):
-        # В публичных XML 223-ФЗ дата-время обычно без offset. Берём смещение
-        # из реального timeZone заказчика (offset относительно МСК), если оно есть.
-        zone_offset = _protocol_int(_text(_child(data, "customer", "mainInfo", "timeZone", "offset")))
-        if zone_offset is not None and -12 <= zone_offset <= 12:
-            total_offset = 3 + zone_offset
-            sign = "+" if total_offset >= 0 else "-"
-            protocol_date += f"{sign}{abs(total_offset):02d}:00"
+    # В purchaseProtocol поле procedureDate — фактическая дата проведения
+    # процедуры. Это не дата публикации итогового протокола и не summingupDateTime.
+    # Сохраняем отдельно, чтобы график дат и напоминания об аукционе по 223-ФЗ
+    # использовали первичный источник, а не подменяли её датой итогов.
+    procedure_date = with_customer_timezone(_text(_child(data, "procedureDate")))
 
     cancellation_date = _text(_child(data, "cancellationDate")) if is_cancellation else None
     if cancellation_date and len(cancellation_date) > 10 and not any(
@@ -709,6 +718,7 @@ def _parse_223_protocol_xml(raw: bytes, *, source_document_type: str | None = No
         "purchase_number": purchase_number,
         "protocol_number": protocol_number,
         "protocol_date": protocol_date,
+        "procedure_date": procedure_date,
         "final_price": final_price if protocol_type == "final" else None,
         "participants_count": participants_count,
         "commission_members": [],
