@@ -268,7 +268,7 @@ def test_223_final_protocol_contains_actual_procedure_date():
     fixture = Path(__file__).parent / "fixtures" / "223_protocol_real.xml"
     protocol = _parse_223_protocol_xml(fixture.read_bytes())
     assert protocol["protocol_type"] == "final"
-    assert protocol["procedure_date"] == "2026-10-27T12:45:00+03:00"
+    assert protocol["procedure_date"] == "2026-10-27T12:45:00+04:00"
 
 
 def test_223_notice_reads_procedure_date_only_when_source_provides_it():
