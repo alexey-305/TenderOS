@@ -298,6 +298,7 @@ export default function TenderDetailPanel({
 }) {
   const [tender, setTender] = useState(null);
   const [documents, setDocuments] = useState([]);
+  const [consistencyFindings, setConsistencyFindings] = useState([]);
   const [protocols, setProtocols] = useState([]);
   const [changes, setChanges] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -315,13 +316,15 @@ export default function TenderDetailPanel({
     Promise.all([
       api.getTender(tenderId),
       api.listTenderDocuments(tenderId).catch(() => []),
+      api.listTenderConsistency(tenderId).catch(() => []),
       api.listTenderProtocols(tenderId).catch(() => []),
       api.listTenderChanges(tenderId).catch(() => []),
     ])
-      .then(([t, docs, protocolRows, changeRows]) => {
+      .then(([t, docs, consistencyRows, protocolRows, changeRows]) => {
         if (cancelled) return;
         setTender(t);
         setDocuments(docs);
+        setConsistencyFindings(consistencyRows);
         setProtocols(protocolRows);
         setChanges(changeRows);
       })
@@ -981,6 +984,30 @@ function renderOrderedBlocks(tender, documents, protocols, isFz44, changes = [])
     documents: documents.length > 0 && (
       <div className="detail-section" key="documents">
         <SectionTitle>Документы ({documents.length})</SectionTitle>
+        {consistencyFindings.length > 0 && (
+          <div className="document-consistency">
+            <div className="document-consistency__heading">
+              <strong>Противоречия в документации</strong>
+              <span>{consistencyFindings.length}</span>
+            </div>
+            {consistencyFindings.map((finding, index) => (
+              <article className="document-consistency__finding" key={finding.code + "-" + index}>
+                <strong>{finding.title}</strong>
+                <p>{finding.message}</p>
+                <div className="document-consistency__sources">
+                  {finding.sources.map((source, sourceIndex) => (
+                    <div key={source.role + "-" + sourceIndex}>
+                      <b>{source.label}</b>
+                      <small>{source.document}</small>
+                      <blockquote>{source.excerpt}</blockquote>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
         <ul className="detail-documents">
           {documents.map((doc) => (
             <li key={doc.id} className={doc.is_current === false ? "detail-document--old" : ""}>

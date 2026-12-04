@@ -17,6 +17,7 @@ from app.models import ChangeKind, Organization, ProcedureType, Tender, TenderCh
 from app.schemas import TenderChangeOut, TenderExportRequest, TenderListResponse, TenderOut, TenderProtocolOut, TenderUpdate
 from app.services.search_index import IndexUnavailableError, search_tenders
 from app.services.document_matches import build_document_matches
+from app.services.document_consistency import analyze_document_consistency
 
 DOCUMENT_PREVIEW_LEN = 500
 
@@ -514,6 +515,28 @@ async def list_tender_documents(tender_id: uuid.UUID, db: AsyncSession = Depends
         }
         for doc in documents
     ]
+
+
+@router.get("/{tender_id}/consistency", response_model=list[dict])
+async def get_tender_document_consistency(tender_id: uuid.UUID, db: AsyncSession = Depends(get_db)):
+    """Evidence-backed contradictions between current procurement documents."""
+    tender = await db.get(Tender, tender_id)
+    if tender is None:
+        raise HTTPException(status_code=404, detail="Тендер не найден")
+    documents = (
+        (await db.execute(select(TenderDocument).where(
+            TenderDocument.tender_id == tender_id,
+            TenderDocument.is_current.is_(True),
+            TenderDocument.is_indexed.is_(True),
+        ))).scalars().all()
+    )
+    return analyze_document_consistency([{
+        "file_name": doc.file_name,
+        "document_type": doc.document_type,
+        "source_description": doc.source_description,
+        "is_current": doc.is_current,
+        "extracted_text": doc.extracted_text,
+    } for doc in documents])
 
 
 @router.get("/{tender_id}/protocols", response_model=list[TenderProtocolOut])

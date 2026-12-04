@@ -2568,3 +2568,38 @@ body {
     position: static;
   }
 }
+
+
+/* Evidence-backed procurement document consistency findings. */
+.document-consistency {
+  margin: 12px 0 16px;
+  padding: 12px;
+  border: 1px solid var(--color-danger, #b42318);
+  border-left-width: 3px;
+  border-radius: 8px;
+  background: var(--card-bg);
+}
+.document-consistency__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.document-consistency__heading > span {
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 12px;
+  background: var(--color-danger, #b42318);
+  color: white;
+  text-align: center;
+  font-size: 11px;
+}
+.document-consistency__finding > strong { font-size: 13px; }
+.document-consistency__finding > p { margin: 5px 0 10px; font-size: 12px; line-height: 1.45; }
+.document-consistency__sources { display: grid; gap: 9px; }
+.document-consistency__sources > div { padding: 8px; border-radius: 6px; background: var(--surface, #f8f9fc); }
+.document-consistency__sources b, .document-consistency__sources small { display: block; }
+.document-consistency__sources b { font-size: 11px; }
+.document-consistency__sources small { margin-top: 2px; color: var(--text-muted); font-size: 10px; }
+.document-consistency__sources blockquote { margin: 6px 0 0; font-size: 11px; line-height: 1.45; overflow-wrap: anywhere; }
