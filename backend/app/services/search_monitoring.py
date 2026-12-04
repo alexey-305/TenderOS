@@ -294,10 +294,14 @@ def apply_search_template_filters(stmt: Select, filters: dict) -> Select:
         ("license_required", Tender.license_required),
         ("additional_participant_requirements", Tender.additional_participant_requirements),
     ):
-        if filters.get(filter_name) is True:
-            # A positive filter accepts only source-verified True; False and
-            # NULL (unknown) are not silently treated as a match.
+        required = filters.get(filter_name)
+        if required is True:
+            # NULL (unknown) is never treated as a confirmed positive.
             stmt = stmt.where(column.is_(True))
+        elif required is False:
+            # Explicitly filter only documents that confirm absence.
+            # NULL (unknown) is not equivalent to False.
+            stmt = stmt.where(column.is_(False))
 
     participant_requirements_contains = filters.get("participant_requirements_contains")
     if participant_requirements_contains:
