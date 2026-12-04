@@ -44,3 +44,8 @@ def test_extract_explicit_no_advance_and_participant_section():
 def test_explicit_no_experience_requirement_is_false():
     result = extract_document_conditions("Опыт исполнения аналогичных договоров не требуется.")
     assert result["experience_required"] is False
+
+
+def test_explicit_absence_of_additional_requirements_is_false():
+    result = extract_document_conditions("Дополнительные требования к участникам не установлены.")
+    assert result["additional_participant_requirements"] is False
