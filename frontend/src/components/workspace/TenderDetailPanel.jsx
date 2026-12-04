@@ -5,6 +5,20 @@ import LabelChips from "../LabelChips.jsx";
 import { formatMoney, formatDate, formatDateTime, daysLeftLabel } from "../../utils/format.js";
 import CustomerAnalytics from "./CustomerAnalytics.jsx";
 
+const CONDITION_EVIDENCE_LABELS = {
+  advance_percent: "Размер аванса",
+  advance_condition: "Условия авансирования",
+  payment_terms: "Условия оплаты",
+  payment_after_delivery_days: "Срок оплаты после поставки",
+  payment_days_type: "Тип срока оплаты",
+  experience_required: "Требование об опыте",
+  license_required: "Требование о лицензии или допуске",
+  additional_participant_requirements: "Дополнительные требования к участнику",
+  participant_requirements: "Требования к участникам",
+  sme_only: "Ограничение по СМП",
+  sme_participation_mode: "Режим участия СМП",
+};
+
 // Правая колонка — ровно половина ширины экрана (workspace__detail в
 // styles.css), карточка закупки, вдохновлённая Тендерпланом, но не копия
 // 1:1 — порядок блоков построен по значимости информации сверху вниз, и
@@ -935,6 +949,19 @@ function renderOrderedBlocks(tender, documents, protocols, isFz44, changes = [])
                 <span className="detail-document__processing-error" title={doc.processing_error}>
                   {doc.processing_error}
                 </span>
+              )}
+              {Object.keys(doc.conditions_evidence || {}).length > 0 && (
+                <details className="detail-document__evidence">
+                  <summary>Основания извлечённых условий ({Object.keys(doc.conditions_evidence).length})</summary>
+                  <ul>
+                    {Object.entries(doc.conditions_evidence).map(([field, excerpt]) => (
+                      <li key={field}>
+                        <strong>{CONDITION_EVIDENCE_LABELS[field] || field}</strong>
+                        <span>{excerpt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               )}
             </li>
           ))}
