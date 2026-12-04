@@ -445,12 +445,11 @@ def analyze_document_consistency(documents: list[dict[str, Any]]) -> list[dict[s
             security = actual["performance_security"]
             if not security or not security["blank"]:
                 continue
-            requirement = re.search(
+            requirement_pattern = re.compile(
                 r"(?is)обеспечени[ея]\s+исполнени[яе]\s+(?:договора|контракта)"
-                r".{0,220}(?:осуществляетс|предоставлен|установлен|требовани[ея])",
-                expected["text"],
+                r".{0,220}(?:осуществляетс|предоставлен|установлен|требовани[ея])"
             )
-            if not requirement:
+            if not requirement_pattern.search(expected["text"]):
                 continue
             findings.append(_finding(
                 "PERFORMANCE_SECURITY_AMOUNT_UNFILLED", "high",
@@ -460,7 +459,7 @@ def analyze_document_consistency(documents: list[dict[str, Any]]) -> list[dict[s
                 "Размер нельзя определить из обработанного текста.",
                 [
                     _source("procurement", "Требование об обеспечении исполнения договора",
-                            expected["document"], _excerpt(expected["text"], requirement, 80, 140)),
+                            expected["document"], _excerpt(expected["text"], requirement_pattern, 80, 140)),
                     _source("contract", "Сумма обеспечения в проекте договора",
                             actual["document"], security["excerpt"]),
                 ],
