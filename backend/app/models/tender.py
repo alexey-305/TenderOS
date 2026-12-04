@@ -136,6 +136,9 @@ class Tender(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     delivery_region: Mapped[str | None] = mapped_column(String(255), nullable=True)
     payment_terms: Mapped[str | None] = mapped_column(Text, nullable=True)
     payment_after_delivery_days: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Тип срока оплаты: working (рабочие) / calendar (календарные).
+    # NULL означает, что тип срока не установлен или не распознан.
+    payment_days_type: Mapped[str | None] = mapped_column(String(16), nullable=True)
 
     winner_organization_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("organizations.id"), nullable=True
