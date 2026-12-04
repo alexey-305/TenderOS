@@ -139,6 +139,17 @@ function contractSigningInfo(tender, protocols) {
   }
 
   if (tender.law === "44-ФЗ") {
+    const supportedElectronicProcedure = [
+      "электронный аукцион",
+      "открытый конкурс",
+      "запрос котировок",
+    ].includes(tender.procedure_type);
+    if (!supportedElectronicProcedure) {
+      return {
+        text: "Статья 51 Закона № 44-ФЗ применяется к электронной процедуре. По указанному способу закупки автоматический расчёт не выполняется: необходимо проверить специальный порядок заключения контракта.",
+        dates: [],
+      };
+    }
     const isQuotation = tender.procedure_type === "запрос котировок";
     const projectDays = isQuotation ? 1 : 2;
     const participantDays = isQuotation ? 1 : 5;
