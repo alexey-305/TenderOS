@@ -1196,7 +1196,9 @@ body {
 
 .workspace__grid {
   display: grid;
-  grid-template-columns: minmax(480px, 52%) minmax(0, 48%);
+  /* Список получает приоритет по ширине; карточка справа сохраняет
+     достаточно места для содержимого и рабочей панели быстрых действий. */
+  grid-template-columns: minmax(560px, 58%) minmax(0, 42%);
   flex: 1;
   min-height: 0;
 }
@@ -1209,7 +1211,7 @@ body {
 /* Средняя (теперь первая) колонка — список закупок по активному ключу */
 .workspace-list {
   border-right: 1px solid var(--border);
-  padding: 12px 8px;
+  padding: 12px 10px 12px 14px;
 }
 
 .workspace-list__header {
@@ -1257,11 +1259,12 @@ body {
 .workspace-list__card {
   display: block;
   width: 100%;
+  min-width: 0;
   text-align: left;
   border: 1px solid var(--border);
   background: var(--card-bg);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 10px;
   cursor: pointer;
 }
 
@@ -1324,7 +1327,7 @@ body {
 
 /* Правая колонка — карточка закупки */
 .workspace-detail {
-  padding: 14px 8px 14px 14px;
+  padding: 12px 8px 12px 12px;
 }
 
 /* Внутри карточки: основной контент + узкая правая "полка" (быстрые
@@ -1332,8 +1335,8 @@ body {
    своя структура блоков и честные заглушки вместо выдуманных цифр. */
 .detail-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 184px;
+  gap: 8px;
   align-items: start;
 }
 
@@ -2481,4 +2484,47 @@ body {
   color: var(--color-danger, #b42318);
   font-size: 12px;
   line-height: 1.4;
+}
+
+
+/* Адаптация рабочего пространства на узких desktop-экранах и планшетах. */
+@media (max-width: 1200px) and (min-width: 901px) {
+  .workspace__grid {
+    grid-template-columns: minmax(500px, 56%) minmax(0, 44%);
+  }
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr) 164px;
+    gap: 7px;
+  }
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    height: auto;
+    min-height: calc(100vh - 64px);
+    overflow: visible;
+  }
+  .workspace__grid {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+  .workspace__grid > * {
+    overflow: visible;
+  }
+  .workspace-list {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .workspace-detail {
+    padding: 12px 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail-rail {
+    position: static;
+  }
 }
