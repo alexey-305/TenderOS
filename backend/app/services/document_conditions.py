@@ -33,14 +33,17 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
 
     result: dict[str, Any] = {}
 
-    advance = _first_match((
-        rf"(?:аванс(?:овый)?|предоплат\w*)[^.;]{{0,100}}?{_NUMBER}\s*%",
-        rf"{_NUMBER}\s*%[^.;]{{0,60}}?(?:аванс|предоплат)",
-    ), source)
-    if advance:
-        value = float(advance.group(1).replace(",", "."))
-        if 0 < value <= 100:
-            result["advance_percent"] = value
+    if re.search(r"(?:аванс|предоплат\w*)[^.;]{0,80}не предусмотрен\w*", source, re.IGNORECASE):
+        result["advance_percent"] = 0.0
+    else:
+        advance = _first_match((
+            rf"(?:аванс(?:овый)?|предоплат\w*)[^.;]{{0,100}}?{_NUMBER}\s*(?:%|процент\w*)",
+            rf"{_NUMBER}\s*(?:%|процент\w*)[^.;]{{0,60}}?(?:аванс|предоплат)",
+        ), source)
+        if advance:
+            value = float(advance.group(1).replace(",", "."))
+            if 0 < value <= 100:
+                result["advance_percent"] = value
 
     payment_sentence = _first_match((
         r"[^.]{0,100}(?:оплат\w*|расч[её]т\w*)[^.]{0,220}",
@@ -81,6 +84,24 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         result["license_required"] = True
     elif no_license:
         result["license_required"] = False
+
+    participant_heading = re.search(
+        r"требован\w* к участник\w* закупк\w*",
+        source,
+        flags=re.IGNORECASE,
+    )
+    if participant_heading:
+        # Храним фрагмент для полнотекстового поиска и фильтра
+        # participant_requirements_contains. Это не подмена юридической
+        # экспертизы: текст остаётся цитатой из документа.
+        result["participant_requirements"] = source[participant_heading.start():participant_heading.start() + 1800]
+
+    if re.search(
+        r"(?:дополнительн\w* требован\w* к участник\w*|част\w* 2 стать\w* 31)",
+        source,
+        flags=re.IGNORECASE,
+    ):
+        result["additional_participant_requirements"] = True
 
     # Сохраняем короткие подтверждающие фрагменты для аудита распознавания.
     evidence = []
