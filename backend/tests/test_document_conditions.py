@@ -49,3 +49,16 @@ def test_explicit_no_experience_requirement_is_false():
 def test_explicit_absence_of_additional_requirements_is_false():
     result = extract_document_conditions("Дополнительные требования к участникам не установлены.")
     assert result["additional_participant_requirements"] is False
+
+
+def test_negative_requirements_are_not_misclassified_as_positive():
+    result = extract_document_conditions(
+        "Не требуется наличие лицензии. "
+        "Не требуется подтверждение опыта работы. "
+        "Не установлены дополнительные требования к участникам закупки. "
+        "Авансирование не предусмотрено."
+    )
+    assert result["license_required"] is False
+    assert result["experience_required"] is False
+    assert result["additional_participant_requirements"] is False
+    assert result["advance_percent"] == 0
