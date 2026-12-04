@@ -741,10 +741,54 @@ function renderOrderedBlocks(tender, documents, protocols, isFz44, changes = [])
       </div>
     ),
 
-    requirements: tender.participant_requirements && (
+    requirements: (
+      tender.participant_requirements
+      || tender.payment_terms
+      || tender.advance_percent != null
+      || tender.payment_after_delivery_days != null
+      || tender.sme_only != null
+      || tender.experience_required != null
+      || tender.license_required != null
+      || tender.additional_participant_requirements != null
+    ) && (
       <div className="detail-section" key="requirements">
-        <SectionTitle>Требования к участникам</SectionTitle>
-        <p className="detail-text">{tender.participant_requirements}</p>
+        <SectionTitle>Условия оплаты и требования к участникам</SectionTitle>
+        {tender.payment_terms && <Row label="Условия оплаты" value={tender.payment_terms} />}
+        <Row
+          label="Срок оплаты после поставки"
+          value={tender.payment_after_delivery_days == null
+            ? "Не определено"
+            : `${tender.payment_after_delivery_days} ${tender.payment_days_type === "working" ? "рабочих" : tender.payment_days_type === "calendar" ? "календарных" : ""} дней`}
+        />
+        <Row
+          label="Аванс"
+          value={tender.advance_percent == null
+            ? "Не определено"
+            : Number(tender.advance_percent) === 0 ? "Не предусмотрен" : `${tender.advance_percent}%`}
+        />
+        <Row
+          label="Участие СМП"
+          value={({ exclusive: "Только для СМП", required_involvement: "Требуется привлечение СМП", unrestricted: "Не ограничено участием только СМП" })[tender.sme_participation_mode]
+            || (tender.sme_only === true ? "Только для СМП" : tender.sme_only === false ? "Не ограничено" : "Не определено")}
+        />
+        <Row
+          label="Требование об опыте"
+          value={tender.experience_required == null ? "Не определено" : tender.experience_required ? "Обязательно" : "Не требуется"}
+        />
+        <Row
+          label="Требование о лицензии или допуске"
+          value={tender.license_required == null ? "Не определено" : tender.license_required ? "Обязательно" : "Не требуется"}
+        />
+        <Row
+          label="Дополнительные требования"
+          value={tender.additional_participant_requirements == null ? "Не определено" : tender.additional_participant_requirements ? "Установлены" : "Не установлены"}
+        />
+        {tender.participant_requirements && (
+          <>
+            <SectionTitle>Требования к участникам по документации</SectionTitle>
+            <p className="detail-text">{tender.participant_requirements}</p>
+          </>
+        )}
       </div>
     ),
 
