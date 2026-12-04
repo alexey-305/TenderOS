@@ -262,6 +262,19 @@ def test_parse_223_notification_xml_extracts_core_fields():
     assert card.data["procedure_type"] == ProcedureType.SINGLE_SUPPLIER
 
 
+def test_223_notice_reads_procedure_date_only_when_source_provides_it():
+    xml = _SAMPLE_NOTICE_223_XML.replace(
+        "<ns2:submissionCloseDateTime>",
+        "<ns2:procedureDate>2026-12-03T10:30:00</ns2:procedureDate>\n                <ns2:submissionCloseDateTime>",
+        1,
+    )
+    card = _parse_223_notification_xml(xml.encode("utf-8"))
+    assert card.data["procedure_date_raw"] == "2026-12-03T10:30:00"
+
+    without_date = _parse_223_notification_xml(_SAMPLE_NOTICE_223_XML.encode("utf-8"))
+    assert without_date.data["procedure_date_raw"] is None
+
+
 def test_parse_223_notification_xml_keeps_raw_dates_json_serializable():
     """
     card.data целиком уходит в TenderOrigin.raw_payload (JSON-колонка) —
