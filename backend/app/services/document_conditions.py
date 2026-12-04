@@ -228,8 +228,9 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     participant_section = _participant_section(source)
     if participant_section:
         result["participant_requirements"] = participant_section
-        heading_line = participant_section.splitlines()[0]
-        evidence["participant_requirements"] = _evidence(heading_line)
+        # Keep a substantive excerpt, not only the section title, so a
+        # reviewer can see the first eligibility clauses behind this field.
+        evidence["participant_requirements"] = _evidence(participant_section)
 
     requirement_sentences = _sentences(participant_section or "")
     # Explicit admission clauses outside a numbered section are still usable,
