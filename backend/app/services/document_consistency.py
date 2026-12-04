@@ -284,6 +284,55 @@ def _unfilled_contract_fields(text: str) -> list[dict[str, str]]:
         })
     return result
 
+
+_QUALIFICATION_CHECKS: tuple[tuple[str, str, re.Pattern[str], re.Pattern[str]], ...] = (
+    (
+        "experience", "Опыт аналогичных договоров",
+        re.compile(r"(?is)(?:опыт|исполнен\w*|выполнен\w*)[^.\\n]{0,180}(?:аналогичн\w*|сопоставим\w*)[^.\\n]{0,100}|(?:аналогичн\w*|сопоставим\w*)[^.\\n]{0,100}(?:договор\w*|контракт\w*)"),
+        re.compile(r"(?i)\\b\\d+\\s*(?:договор|контракт|лет|года|год|руб|тыс|млн|процент|%)"),
+    ),
+    (
+        "license", "Лицензия или разрешение",
+        re.compile(r"(?is)(?:наличи[ея]|предоставлени[ея]|обладать|облад[а-яё]*)[^.\\n]{0,100}(?:лицензи[яи]|разрешени[яе]|допуск\w*)|(?:лицензи[яи]|разрешени[яе]|допуск\w*)[^.\\n]{0,100}(?:участник|исполнитель|поставщик)"),
+        re.compile(r"(?i)(?:на осуществлени[ея]|на право|в области|вид[а-яё]* работ|конкретн\w* деятельност|\\b[0-9]{2}\\.[0-9]{2}\\.[0-9]{2})"),
+    ),
+    (
+        "sro", "Членство в СРО",
+        re.compile(r"(?is)(?:членств\w*\\s+в\\s+сро|состоять\\s+в\\s+сро|выписк\w*\\s+из\\s+сро)"),
+        re.compile(r"(?i)(?:строительн\w*|проектн\w*|изыскательн\w*|уров\w*\\s+ответственност|вид\w*\\s+работ)"),
+    ),
+    (
+        "personnel", "Квалификация персонала",
+        re.compile(r"(?is)(?:наличи[ея]|привлечени[ея]|штат\w*)[^.\\n]{0,100}(?:специалист\w*|персонал\w*|работник\w*|сотрудник\w*)|(?:квалифицированн\w*\\s+персонал\w*)"),
+        re.compile(r"(?i)(?:\\b\\d+\\s*(?:специалист|человек|работник)|образовани\w*|квалификац\w*|стаж\\s+не\\s+менее|удостоверени\w*|аттестат\w*|сертификат\w*)"),
+    ),
+    (
+        "resources", "Оборудование и материальные ресурсы",
+        re.compile(r"(?is)(?:наличи[ея]|обеспеченн\w*|материально-техническ\w*)[^.\\n]{0,120}(?:оборудовани\w*|техник\w*|ресурс\w*|баз\w*)"),
+        re.compile(r"(?i)(?:перечен\w*|список|\\b\\d+\\s*(?:единиц|шт\\.?|комплект)|характеристик\w*|собственност\w*|аренд\w*)"),
+    ),
+)
+
+
+def _qualification_requirements(text: str) -> list[dict[str, str]]:
+    """Find vague participant qualification requirements without judging legality."""
+    found: list[dict[str, str]] = []
+    for category, label, requirement_pattern, detail_pattern in _QUALIFICATION_CHECKS:
+        match = requirement_pattern.search(text)
+        if not match:
+            continue
+        start = max(0, match.start() - 180)
+        end = min(len(text), match.end() + 220)
+        context = text[start:end]
+        if detail_pattern.search(context):
+            continue
+        found.append({
+            "category": category,
+            "label": label,
+            "excerpt": re.sub(r"\\s+", " ", context).strip(),
+        })
+    return found
+
 def _finding(
     code: str,
     severity: str,
@@ -331,6 +380,7 @@ def analyze_document_consistency(documents: list[dict[str, Any]]) -> list[dict[s
                 "performance_security": _performance_security(text),
                 "bid_security": _bid_security(text),
                 "unfilled_contract_fields": _unfilled_contract_fields(text),
+                "qualification_requirements": _qualification_requirements(text),
                 "characteristics": _characteristics(text),
             })
 
@@ -590,6 +640,30 @@ def analyze_document_consistency(documents: list[dict[str, Any]]) -> list[dict[s
                     missing_characteristics_count=len(left_chars),
                 ))
             break
+
+    # 9. Participant qualification requirements. Flag only requirements whose
+    # measurable scope is not apparent in the extracted procurement text.
+    # This is a review signal, not a conclusion that the requirement is unlawful.
+    qualification_seen: set[tuple[str, str]] = set()
+    for expected in procurement_sources:
+        for requirement in expected["qualification_requirements"]:
+            identity = (requirement["category"], expected["document"])
+            if identity in qualification_seen:
+                continue
+            qualification_seen.add(identity)
+            findings.append(_finding(
+                "QUALIFICATION_REQUIREMENT_UNSPECIFIED", "medium",
+                f"Требование к участнику требует уточнения: {requirement['label'].lower()}",
+                f"В закупочной документации обнаружено требование по категории «{requirement['label']}», "
+                "но в найденном фрагменте не выявлены измеримые критерии или конкретизация объёма требования. "
+                "Проверьте полный текст документации и применимость требования к предмету закупки; "
+                "само по себе это обнаружение не означает незаконность требования.",
+                [
+                    _source("procurement", "Требование к участникам закупки",
+                            expected["document"], requirement["excerpt"]),
+                ],
+                qualification_category=requirement["category"],
+            ))
 
     # Preserve stable order and remove exact duplicates produced by multiple
     # extracted sections from the same combined file.
