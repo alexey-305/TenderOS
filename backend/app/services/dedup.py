@@ -686,6 +686,28 @@ async def apply_protocol(session: AsyncSession, protocol: dict) -> Tender | None
         changed = True
 
     protocol_date = _parse_protocol_dt(protocol.get("protocol_date"))
+    # purchaseProtocol 223-ФЗ может содержать фактическое время процедуры.
+    # Не подменяем его датой публикации протокола и не очищаем значение,
+    # если конкретная форма XML это поле не передала.
+    procedure_date_raw = protocol.get("procedure_date")
+    procedure_date = _parse_protocol_dt(procedure_date_raw) if procedure_date_raw else None
+    if procedure_date is not None:
+        procedure_date_has_time = len(str(procedure_date_raw)) > 10 and "T" in str(procedure_date_raw)
+        if (
+            tender.procedure_date != procedure_date
+            or tender.procedure_date_has_time != procedure_date_has_time
+        ):
+            old_value = tender.procedure_date.isoformat() if tender.procedure_date else None
+            tender.procedure_date = procedure_date
+            tender.procedure_date_has_time = procedure_date_has_time
+            session.add(TenderChange(
+                tender_id=tender.id, kind=ChangeKind.FIELD_UPDATED,
+                field_name="procedure_date", old_value=old_value,
+                new_value=procedure_date.isoformat(),
+            ))
+            watch_changes.append(_WATCH_FIELD_LABELS["procedure_date"])
+            changed = True
+
     source_guid = protocol.get("source_document_guid")
     if source_guid:
         existing_result = await session.execute(
