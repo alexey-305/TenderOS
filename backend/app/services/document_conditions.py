@@ -96,11 +96,19 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         # экспертизы: текст остаётся цитатой из документа.
         result["participant_requirements"] = source[participant_heading.start():participant_heading.start() + 1800]
 
-    if re.search(
+    no_additional_requirements = re.search(
+        r"дополнительн\w* требован\w*[^.]{0,100}(?:не установлен\w*|не предъявля\w*|не требу\w*)",
+        source,
+        flags=re.IGNORECASE,
+    )
+    has_additional_requirements = re.search(
         r"(?:дополнительн\w* требован\w* к участник\w*|част\w* 2 стать\w* 31)",
         source,
         flags=re.IGNORECASE,
-    ):
+    )
+    if no_additional_requirements:
+        result["additional_participant_requirements"] = False
+    elif has_additional_requirements:
         result["additional_participant_requirements"] = True
 
     # Сохраняем короткие подтверждающие фрагменты для аудита распознавания.
