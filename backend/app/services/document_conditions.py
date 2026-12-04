@@ -319,6 +319,21 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
                 _record(result, evidence, "experience_required", True, sentence)
                 break
 
+    if "experience_required" not in result:
+        # If a complete eligibility section exists and experience is mentioned
+        # only as an evaluation criterion elsewhere, it is not an admission
+        # requirement. Without that section, absence remains unknown.
+        experience_in_eligibility = bool(
+            re.search(r"опыт\w*", participant_section or "", re.I)
+        )
+        scored_experience = [
+            sentence for sentence in sentences
+            if re.search(r"опыт\w*", sentence, re.I)
+            and scoring_context.search(sentence)
+        ]
+        if participant_section and scored_experience and not experience_in_eligibility:
+            _record(result, evidence, "experience_required", False, scored_experience[0])
+
     for sentence in requirement_sentences:
         if negative_license.search(sentence):
             _record(result, evidence, "license_required", False, sentence)
