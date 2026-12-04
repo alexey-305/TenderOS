@@ -29,3 +29,13 @@ def test_unknown_conditions_are_not_converted_to_zero_or_false():
 def test_explicit_no_license_requirement_is_false():
     result = extract_document_conditions("Наличие лицензии не требуется.")
     assert result["license_required"] is False
+
+
+def test_extract_explicit_no_advance_and_participant_section():
+    result = extract_document_conditions(
+        "Аванс не предусмотрен. Требования к участникам закупки: "
+        "участник должен иметь лицензию. Дополнительные требования к участникам."
+    )
+    assert result["advance_percent"] == 0
+    assert "participant_requirements" in result
+    assert result["additional_participant_requirements"] is True
