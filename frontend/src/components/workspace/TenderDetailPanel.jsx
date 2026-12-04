@@ -376,7 +376,15 @@ export default function TenderDetailPanel({
             )}
             <div className="detail-key-fact">
               <div className="detail-key-fact__label">Площадка</div>
-              <div className="detail-key-fact__value">{tender.platform?.name || "—"}</div>
+              <div className="detail-key-fact__value">
+                {tender.platform?.name ? (
+                  tender.source_url ? (
+                    <a href={tender.source_url} target="_blank" rel="noreferrer">
+                      {tender.platform.name}
+                    </a>
+                  ) : tender.platform.name
+                ) : "—"}
+              </div>
             </div>
             {tender.source_url && (
               <div className="detail-key-fact">
