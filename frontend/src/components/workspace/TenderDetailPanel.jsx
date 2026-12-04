@@ -746,7 +746,9 @@ function renderOrderedBlocks(tender, documents, protocols, isFz44, changes = [])
       || tender.payment_terms
       || tender.advance_percent != null
       || tender.payment_after_delivery_days != null
+      || tender.payment_days_type != null
       || tender.sme_only != null
+      || tender.sme_participation_mode != null
       || tender.experience_required != null
       || tender.license_required != null
       || tender.additional_participant_requirements != null
