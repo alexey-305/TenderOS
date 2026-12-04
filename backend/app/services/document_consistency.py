@@ -245,6 +245,45 @@ def _bid_security(text: str) -> dict[str, Any] | None:
         "excerpt": _excerpt(text, pattern, 100, 120),
     }
 
+
+_CONTRACT_PLACEHOLDERS: tuple[tuple[str, str, str, re.Pattern[str]], ...] = (
+    (
+        "CONTRACT_PRICE_UNFILLED", "Цена договора",
+        "В проекте договора оставлено незаполненным поле цены. До подписания необходимо определить цену и порядок её указания.",
+        re.compile(r"(?is)(?:цена|стоимость|общая\s+сумма)\s+(?:договора|контракта)[^.\n]{0,100}?(?:_{3,}|[<\[][^>\]]{1,50}[>\]])"),
+    ),
+    (
+        "DELIVERY_PLACE_UNFILLED", "Место поставки",
+        "В проекте договора не заполнено место поставки. Необходимо определить адрес или конкретное место передачи товара.",
+        re.compile(r"(?is)(?:место|адрес)\s+(?:поставки|доставки|передачи)\s*(?:товара)?\s*[:—–-]?\s*(?:_{3,}|[<\[][^>\]]{1,70}[>\]])"),
+    ),
+    (
+        "SUPPLIER_BANK_DETAILS_UNFILLED", "Банковские реквизиты поставщика",
+        "В проекте договора банковские реквизиты поставщика оставлены незаполненными. Это поле обычно заполняется по данным победителя, но должно быть определено до подписания.",
+        re.compile(r"(?is)(?:расч[её]тн\w*\s+сч[её]т|р/с|БИК|корреспондентск\w*\s+сч[её]т|к/с)\s*[:№]?\s*(?:_{3,}|[<\[][^>\]]{1,70}[>\]])"),
+    ),
+    (
+        "CONTRACT_DATE_NUMBER_UNFILLED", "Номер или дата договора",
+        "В проекте договора оставлено поле номера или даты. Обычно оно заполняется при оформлении договора; проверьте заполнение итоговой версии.",
+        re.compile(r"(?is)(?:договор(?:а)?\s*(?:№|номер)|дата\s+договора)\s*[:№]?\s*(?:_{3,}|[<\[][^>\]]{1,50}[>\]])"),
+    ),
+)
+
+
+def _unfilled_contract_fields(text: str) -> list[dict[str, str]]:
+    result: list[dict[str, str]] = []
+    for code, label, message, pattern in _CONTRACT_PLACEHOLDERS:
+        match = pattern.search(text)
+        if not match:
+            continue
+        result.append({
+            "code": code,
+            "label": label,
+            "message": message,
+            "excerpt": _excerpt(text, pattern, 100, 140) or match.group(0),
+        })
+    return result
+
 def _finding(
     code: str,
     severity: str,
@@ -291,6 +330,7 @@ def analyze_document_consistency(documents: list[dict[str, Any]]) -> list[dict[s
                 "advance": _advance(text),
                 "performance_security": _performance_security(text),
                 "bid_security": _bid_security(text),
+                "unfilled_contract_fields": _unfilled_contract_fields(text),
                 "characteristics": _characteristics(text),
             })
 
@@ -490,7 +530,22 @@ def analyze_document_consistency(documents: list[dict[str, Any]]) -> list[dict[s
                 ))
                 break
 
-    # 7. Named technical parameters: compare overlapping values and report a
+
+    # 7. Contract template fields. Flag only explicit placeholders next to a
+    # semantic label; ordinary blanks elsewhere and winner-specific fields are
+    # not treated as missing contract terms.
+    for actual in contract_sources:
+        for field in actual["unfilled_contract_fields"]:
+            findings.append(_finding(
+                field["code"], "medium",
+                f"Не заполнено поле договора: {field['label'].lower()}",
+                field["message"],
+                [
+                    _source("contract", field["label"], actual["document"], field["excerpt"]),
+                ],
+            ))
+
+    # 8. Named technical parameters: compare overlapping values and report a
     # missing contract specification when the contract delegates all details
     # to an appendix but the processed contract contains no parameter values.
     for expected in procurement_sources:
