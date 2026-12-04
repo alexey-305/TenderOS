@@ -224,6 +224,10 @@ class TenderDocument(UUIDPrimaryKeyMixin, Base):
     # False позволяет безопасно заполнить новые поля из ранее индексированных
     # документов без повторного скачивания и OCR.
     conditions_extracted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # Цитаты из документа, на основании которых были заполнены структурированные
+    # условия. Храним отдельно по каждому файлу, чтобы можно было проверить
+    # источник значения и выявить противоречия между ТЗ и проектом договора.
+    conditions_evidence: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     # Причина, по которой файл не удалось обработать (например, неподдерживаемый формат).
     # Такие файлы не гоняются по кругу; повторная обработка очищает ошибку.
     processing_error: Mapped[str | None] = mapped_column(Text, nullable=True)
