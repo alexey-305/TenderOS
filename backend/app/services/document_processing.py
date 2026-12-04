@@ -206,7 +206,6 @@ async def process_pending_documents(session: AsyncSession) -> int:
     for document in condition_backfill:
         await _apply_document_conditions(session, document.tender_id, document.extracted_text or "")
         document.conditions_extracted = True
-        affected_tender_ids.add(document.tender_id)
 
     await session.commit()
 
