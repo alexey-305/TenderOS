@@ -10,32 +10,32 @@ import re
 from typing import Any
 
 
-_NUMBER = r"(\\d{1,3}(?:[.,]\\d+)?)"
+_NUMBER = r"(\d{1,3}(?:[.,]\d+)?)"
 
 
 def _normalize(text: str) -> str:
-    text = (text or "").replace("\\r\\n", "\\n").replace("\\r", "\\n")
-    lines = [re.sub(r"[ \\t]+", " ", line).strip() for line in text.splitlines()]
+    text = (text or "").replace("\r\n", "\n").replace("\r", "\n")
+    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.splitlines()]
     # Keep paragraph/page boundaries: collapsing the entire document to one
     # line caused unrelated clauses on adjacent pages to be combined.
-    return re.sub(r"\\n{3,}", "\\n\\n", "\\n".join(lines)).strip()
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
 def _sentences(text: str) -> list[str]:
     parts: list[str] = []
-    for paragraph in re.split(r"\\n+", text):
+    for paragraph in re.split(r"\n+", text):
         # Semicolon clauses are separate conditions in procurement templates.
         parts.extend(
             item.strip()
-            for item in re.split(r"(?<=[.!?;])\\s+", paragraph)
+            for item in re.split(r"(?<=[.!?;])\s+", paragraph)
             if item.strip()
         )
     return parts
 
 
 def _evidence(sentence: str) -> str:
-    page = re.search(r"\\[PAGE:(\\d+)\\]", sentence)
-    clean = re.sub(r"\\[PAGE:\\d+\\]\\s*", "", sentence).strip()
+    page = re.search(r"\[PAGE:(\d+)\]", sentence)
+    clean = re.sub(r"\[PAGE:\d+\]\s*", "", sentence).strip()
     clean = clean[:700]
     return f"[стр. {page.group(1)}] {clean}" if page else clean
 
@@ -58,14 +58,14 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     # Advance: do not confuse a ceiling ("до 30%") or discretionary right
     # ("заказчик вправе") with a fixed advance percentage.
     no_advance = re.compile(
-        r"(?:аванс\\w*|предоплат\\w*|авансирован\\w*)[^.!?;]{0,100}"
-        r"(?:не предусмотрен\\w*|не выплачива\\w*|не осуществля\\w*|отсутству\\w*)"
-        r"|(?:без аванс\\w*|аванс\\w* отсутству\\w*)",
+        r"(?:аванс\w*|предоплат\w*|авансирован\w*)[^.!?;]{0,100}"
+        r"(?:не предусмотрен\w*|не выплачива\w*|не осуществля\w*|отсутству\w*)"
+        r"|(?:без аванс\w*|аванс\w* отсутству\w*)",
         re.I,
     )
     advance_value = re.compile(
-        rf"(?:размер\\s+)?(?:аванс\\w*|предоплат\\w*)[^.!?;]{{0,100}}?{_NUMBER}\\s*(?:%|процент\\w*)"
-        rf"|{_NUMBER}\\s*(?:%|процент\\w*)[^.!?;]{{0,80}}?(?:аванс\\w*|предоплат\\w*)",
+        rf"(?:размер\s+)?(?:аванс\w*|предоплат\w*)[^.!?;]{{0,100}}?{_NUMBER}\s*(?:%|процент\w*)"
+        rf"|{_NUMBER}\s*(?:%|процент\w*)[^.!?;]{{0,80}}?(?:аванс\w*|предоплат\w*)",
         re.I,
     )
     for sentence in sentences:
@@ -81,8 +81,8 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
             if not 0 <= value <= 100:
                 continue
             lowered = sentence.casefold()
-            is_ceiling = bool(re.search(r"\\b(?:до|не более|не выше|максимальн\\w*)\\b", lowered))
-            discretionary = bool(re.search(r"(?:вправе|может\\s+предоставить|по решению заказчика)", lowered))
+            is_ceiling = bool(re.search(r"\b(?:до|не более|не выше|максимальн\w*)\b", lowered))
+            discretionary = bool(re.search(r"(?:вправе|может\s+предоставить|по решению заказчика)", lowered))
             # The existing scalar field means a fixed amount. Leave it unknown
             # when the clause describes only a ceiling or a discretionary right.
             if not is_ceiling and not discretionary:
@@ -95,28 +95,28 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     # Payment timing: only a period explicitly tied to delivery/acceptance is
     # mapped to payment_after_delivery_days. Invoice-only triggers stay in the
     # raw payment_terms text and do not masquerade as post-delivery periods.
-    payment_clauses = [s for s in sentences if re.search(r"(?:оплат\\w*|расч[её]т\\w*)", s, re.I)]
+    payment_clauses = [s for s in sentences if re.search(r"(?:оплат\w*|расч[её]т\w*)", s, re.I)]
     if payment_clauses:
         payment_text = " ".join(payment_clauses)[:2500]
         result["payment_terms"] = payment_text
         evidence["payment_terms"] = _evidence(payment_clauses[0])
 
     day_trigger = (
-        r"(?:поставк\\w*|при[её]мк\\w*|при[её]мк\\s+товар\\w*|"
-        r"подписан\\w*[^.!?;]{0,50}(?:документ\\w*\\s+о\\s+при[её]мк\\w*|акт\\w*|упд|"
-        r"универсальн\\w*\\s+передаточн\\w*|товарн\\w*\\s+накладн\\w*)|"
-        r"упд|универсальн\\w*\\s+передаточн\\w*|товарн\\w*\\s+накладн\\w*|"
-        r"оказан\\w* услуг\\w*|выполнен\\w* работ\\w*)"
+        r"(?:поставк\w*|при[её]мк\w*|при[её]мк\s+товар\w*|"
+        r"подписан\w*[^.!?;]{0,50}(?:документ\w*\s+о\s+при[её]мк\w*|акт\w*|упд|"
+        r"универсальн\w*\s+передаточн\w*|товарн\w*\s+накладн\w*)|"
+        r"упд|универсальн\w*\s+передаточн\w*|товарн\w*\s+накладн\w*|"
+        r"оказан\w* услуг\w*|выполнен\w* работ\w*)"
     )
-    day_period = r"(\\d{1,3})\\s+(рабоч\\w*|календарн\\w*)\\s+дн\\w*"
+    day_period = r"(\d{1,3})\s+(рабоч\w*|календарн\w*)\s+дн\w*"
     payment_period_patterns = (
         re.compile(
-            rf"(?:в течение|не позднее|в срок(?: не позднее)?)\\s*{day_period}"
-            rf"[^.!?;]{{0,140}}?(?:после|с даты|со дня|с момента)\\s*{day_trigger}",
+            rf"(?:в течение|не позднее|в срок(?: не позднее)?)\s*{day_period}"
+            rf"[^.!?;]{{0,140}}?(?:после|с даты|со дня|с момента)\s*{day_trigger}",
             re.I,
         ),
         re.compile(
-            rf"{day_trigger}[^.!?;]{{0,100}}?(?:в течение|не позднее|в срок(?: не позднее)?)?\\s*{day_period}",
+            rf"{day_trigger}[^.!?;]{{0,100}}?(?:в течение|не позднее|в срок(?: не позднее)?)?\s*{day_period}",
             re.I,
         ),
     )
@@ -138,14 +138,14 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     # description of the supplier's past performance is not a participation
     # requirement. Negative wording is checked first.
     negative_experience = re.compile(
-        r"(?:опыт\\w*[^.!?;]{0,100}(?:не требу\\w*|не установлен\\w*|не предъявля\\w*|не нужен)|"
-        r"(?:не требу\\w*|не установлен\\w*|не предъявля\\w*|не нужен)[^.!?;]{0,100}опыт\\w*)",
+        r"(?:опыт\w*[^.!?;]{0,100}(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен)|"
+        r"(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен)[^.!?;]{0,100}опыт\w*)",
         re.I,
     )
     positive_experience = re.compile(
-        r"(?:наличие|подтверждени\\w*|предоставлени\\w*)[^.!?;]{0,100}опыт\\w*[^.!?;]{0,100}"
-        r"(?:обязательн\\w*|требу\\w*|долж\\w*|в составе заявк\\w*)|"
-        r"опыт\\w*[^.!?;]{0,100}(?:обязательн\\w*|требу\\w*|долж\\w*)",
+        r"(?:наличие|подтверждени\w*|предоставлени\w*)[^.!?;]{0,100}опыт\w*[^.!?;]{0,100}"
+        r"(?:обязательн\w*|требу\w*|долж\w*|в составе заявк\w*)|"
+        r"опыт\w*[^.!?;]{0,100}(?:обязательн\w*|требу\w*|долж\w*)",
         re.I,
     )
     for sentence in sentences:
@@ -154,21 +154,21 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
             break
     if "experience_required" not in result:
         for sentence in sentences:
-            if positive_experience.search(sentence) and not re.search(r"(?:критери\\w* оценк\\w*|балл\\w*|оценк\\w*)", sentence, re.I):
+            if positive_experience.search(sentence) and not re.search(r"(?:критери\w* оценк\w*|балл\w*|оценк\w*)", sentence, re.I):
                 _record(result, evidence, "experience_required", True, sentence)
                 break
 
     # Licences, permits and SRO membership are separate wording variants of
     # regulated eligibility conditions. Keep the evidence quote for review.
-    license_term = r"(?:лицензи\\w*|разрешени\\w*|допуск\\w* СРО|членств\\w* в СРО|свидетельств\\w* СРО)"
+    license_term = r"(?:лицензи\w*|разрешени\w*|допуск\w* СРО|членств\w* в СРО|свидетельств\w* СРО)"
     negative_license = re.compile(
-        rf"{license_term}[^.!?;]{{0,100}}(?:не требу\\w*|не нужна\\w*|не обязательн\\w*|не требуется)|"
-        rf"(?:не требу\\w*|не нужна\\w*|не обязательн\\w*)[^.!?;]{{0,100}}{license_term}",
+        rf"{license_term}[^.!?;]{{0,100}}(?:не требу\w*|не нужна\w*|не обязательн\w*|не требуется)|"
+        rf"(?:не требу\w*|не нужна\w*|не обязательн\w*)[^.!?;]{{0,100}}{license_term}",
         re.I,
     )
     positive_license = re.compile(
-        rf"{license_term}[^.!?;]{{0,100}}(?:обязательн\\w*|требу\\w*|необходим\\w*)|"
-        rf"(?:обязательн\\w*|требу\\w*|необходим\\w*)[^.!?;]{{0,100}}{license_term}",
+        rf"{license_term}[^.!?;]{{0,100}}(?:обязательн\w*|требу\w*|необходим\w*)|"
+        rf"(?:обязательн\w*|требу\w*|необходим\w*)[^.!?;]{{0,100}}{license_term}",
         re.I,
     )
     for sentence in sentences:
@@ -183,20 +183,20 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
 
     # Retain the section verbatim for full-text search, but only infer the
     # boolean when the clause explicitly says additional requirements apply.
-    heading = re.search(r"требован\\w* к участник\\w* закупк\\w*", source, re.I)
+    heading = re.search(r"требован\w* к участник\w* закупк\w*", source, re.I)
     if heading:
         result["participant_requirements"] = source[heading.start():heading.start() + 4000]
-        evidence["participant_requirements"] = _evidence(source[heading.start():].split("\\n", 1)[0])
+        evidence["participant_requirements"] = _evidence(source[heading.start():].split("\n", 1)[0])
     no_additional = re.compile(
-        r"(?:дополнительн\\w* требован\\w*[^.!?;]{0,100}"
-        r"(?:не установлен\\w*|не предъявля\\w*|не требу\\w*|не предусмотрен\\w*)|"
-        r"(?:не установлен\\w*|не предъявля\\w*|не предусмотрен\\w*)[^.!?;]{0,100}"
-        r"дополнительн\\w* требован\\w*)",
+        r"(?:дополнительн\w* требован\w*[^.!?;]{0,100}"
+        r"(?:не установлен\w*|не предъявля\w*|не требу\w*|не предусмотрен\w*)|"
+        r"(?:не установлен\w*|не предъявля\w*|не предусмотрен\w*)[^.!?;]{0,100}"
+        r"дополнительн\w* требован\w*)",
         re.I,
     )
     yes_additional = re.compile(
-        r"(?:дополнительн\\w* требован\\w*[^.!?;]{0,120}(?:установлен\\w*|предусмотрен\\w*|применя\\w*)|"
-        r"част\\w* 2 стать\\w* 31)",
+        r"(?:дополнительн\w* требован\w*[^.!?;]{0,120}(?:установлен\w*|предусмотрен\w*|применя\w*)|"
+        r"част\w* 2 стать\w* 31)",
         re.I,
     )
     for sentence in sentences:
