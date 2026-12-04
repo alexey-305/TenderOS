@@ -115,7 +115,8 @@ def _participant_section(source: str) -> str | None:
         re.I,
     )
     for index, line in enumerate(lines):
-        if not fallback_re.match(line):
+        fallback_match = fallback_re.search(line)
+        if not fallback_match:
             continue
         end = next(
             (
@@ -124,7 +125,8 @@ def _participant_section(source: str) -> str | None:
             ),
             len(lines),
         )
-        section = "\n".join(lines[index:end]).strip()
+        section_lines = [line[fallback_match.start():], *lines[index + 1:end]]
+        section = "\n".join(section_lines).strip()
         return section[:8000] or None
     return None
 
