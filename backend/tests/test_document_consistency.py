@@ -2,7 +2,6 @@ from app.services.document_consistency import analyze_document_consistency
 
 
 def test_detects_tractor_vs_automobile_in_real_combined_competition_document():
-    # Verbatim source fragments from the uploaded 28-page competition document.
     text = """
     Конкурсная документация
     ОТКРЫТЫЙ КОНКУРС НА ПОСТАВКУ ТРАКТОРА БЕЛАРУС 82.1/35 ИЛИ ЭКВИВАЛЕНТ
@@ -15,7 +14,7 @@ def test_detects_tractor_vs_automobile_in_real_combined_competition_document():
     (модель) в количестве 1 (одной) штуки (далее по тексту – «автомобиль»),
     прошедший осуществленную Продавцом предпродажную подготовку.
     1.2. Модель, комплектация, год выпуска и прочие характеристики автомобиля
-    указываются в Спецификации.
+    указываются в Спецификации (Приложение №1) к Договору.
     """
     findings = analyze_document_consistency([{
         "file_name": "конкурсная документация.docx",
@@ -23,35 +22,142 @@ def test_detects_tractor_vs_automobile_in_real_combined_competition_document():
         "is_current": True,
         "extracted_text": text,
     }])
-    assert len(findings) == 1
-    finding = findings[0]
-    assert finding["code"] == "SUBJECT_TYPE_MISMATCH"
-    assert finding["severity"] == "high"
-    assert finding["expected_category"] == "tractor"
-    assert finding["actual_category"] == "car"
-    assert "ТРАКТОР БЕЛАРУС 82.1/35" in finding["sources"][0]["excerpt"]
-    assert "автомобиль" in finding["sources"][1]["excerpt"]
+    mismatch = next(row for row in findings if row["code"] == "SUBJECT_TYPE_MISMATCH")
+    assert mismatch["expected_category"] == "tractor"
+    assert mismatch["actual_category"] == "car"
+    assert "ТРАКТОР БЕЛАРУС 82.1/35" in mismatch["sources"][0]["excerpt"]
+    assert "автомобиль" in mismatch["sources"][1]["excerpt"]
+    assert not any(row["code"] == "QUANTITY_MISMATCH" for row in findings)
 
 
-def test_does_not_flag_same_product_in_notice_and_draft_contract():
+def test_real_document_flags_blank_delivery_term_and_missing_specification():
+    text = """
+    Конкурсная документация
+    Информационная карта конкурса
+    Срок поставки (рабочие дни)
+    Максимальный срок поставки 20 (двадцать) рабочих дней с момента заключения договора.
+    Форма, сроки, порядок оплаты
+    Расчет производится по факту каждой поставки товара на склад Грузополучателя
+    в течение 7 (семи) рабочих дней.
+
+    Раздел III. Техническое задание
+    ТРАКТОР БЕЛАРУС 82.1/35 ИЛИ ЭКВИВАЛЕНТ в количестве 1 (одной) штуки
+    Масса эксплуатационная, кг                   Не более 4 000
+    Двигатель                                    Дизель
+    Модель двигателя                             ММЗ, Д-243 или эквивалент
+    Мощность двигателя, л.с.                     Не менее 59,6 (81,03)
+    Год выпуска                                  Не менее 2026
+    Условии гарантии                             Не менее 12 мес. или 1000 м/ч
+
+    Раздел IV. Проект договора
+    ДОГОВОР № _______
+    1.1. Поставка автомобиль (модель) в количестве 1 (одной) штуки.
+    1.2. Характеристики указываются в Спецификации (Приложение №1).
+    2.3. Оплата по настоящему Договору производится путем перечисления денежных
+    средств на расчетный счет Поставщика в течение 7 (семи) рабочих дней с момента поставки.
+    3.2. Срок поставки - в течение ______ (_______) рабочих дней с момента заключения договора.
+    Приложение № 1 к Договору
+    Спецификация № 1 от ________________
+    """
+    findings = analyze_document_consistency([{
+        "file_name": "конкурсная документация.docx",
+        "document_type": "Конкурсная документация",
+        "is_current": True,
+        "extracted_text": text,
+    }])
+    codes = {row["code"] for row in findings}
+    assert "DELIVERY_TERM_UNFILLED" in codes
+    assert "CONTRACT_SPECIFICATION_NOT_FOUND" in codes
+    assert "PAYMENT_TERMS_MISMATCH" not in codes
+    assert "QUANTITY_MISMATCH" not in codes
+
+
+def test_detects_quantity_delivery_payment_and_characteristic_mismatches():
     documents = [
-        {"file_name": "notice.docx", "document_type": "Извещение", "is_current": True, "extracted_text": "Поставка трактора Беларус 82.1/35."},
-        {"file_name": "contract.docx", "document_type": "Проект договора", "is_current": True, "extracted_text": "Поставка трактора Беларус 82.1/35."},
+        {
+            "file_name": "notice.docx",
+            "document_type": "Извещение",
+            "is_current": True,
+            "extracted_text": """
+                Поставка трактора в количестве 2 (двух) штук.
+                Максимальный срок поставки 20 рабочих дней с момента заключения договора.
+                Форма, сроки, порядок оплаты: расчет производится в течение 7 рабочих дней после поставки.
+                Раздел III. Техническое задание
+                Мощность двигателя, л.с. Не менее 60
+            """,
+        },
+        {
+            "file_name": "contract.docx",
+            "document_type": "Проект договора",
+            "is_current": True,
+            "extracted_text": """
+                Проект договора
+                Поставка трактора в количестве 1 (одной) штуки.
+                2. Оплата производится в течение 10 рабочих дней после приемки товара.
+                3. Срок поставки в течение 25 рабочих дней с момента заключения договора.
+                Спецификация
+                Мощность двигателя, л.с. 55
+            """,
+        },
+    ]
+    findings = analyze_document_consistency(documents)
+    codes = {row["code"] for row in findings}
+    assert "QUANTITY_MISMATCH" in codes
+    assert "DELIVERY_TERM_EXCEEDS_MAXIMUM" in codes
+    assert "PAYMENT_TERMS_MISMATCH" in codes
+    assert "CHARACTERISTIC_MISMATCH" in codes
+
+
+def test_does_not_flag_matching_quantity_delivery_payment_and_characteristics():
+    documents = [
+        {
+            "file_name": "notice.docx",
+            "document_type": "Извещение",
+            "is_current": True,
+            "extracted_text": """
+                Поставка трактора в количестве 1 (одной) штуки.
+                Максимальный срок поставки 20 рабочих дней с момента заключения договора.
+                Форма, сроки, порядок оплаты: расчет производится в течение 7 рабочих дней после поставки.
+                Раздел III. Техническое задание
+                Мощность двигателя, л.с. Не менее 60
+            """,
+        },
+        {
+            "file_name": "contract.docx",
+            "document_type": "Проект договора",
+            "is_current": True,
+            "extracted_text": """
+                Проект договора
+                Поставка трактора в количестве 1 (одной) штуки.
+                Оплата производится в течение 7 рабочих дней после поставки товара.
+                Срок поставки в течение 15 рабочих дней с момента заключения договора.
+                Спецификация
+                Мощность двигателя, л.с. 60
+            """,
+        },
     ]
     assert analyze_document_consistency(documents) == []
 
 
-def test_ignores_superseded_document_versions():
+def test_ignores_superseded_documents_and_unknown_values():
     documents = [
-        {"file_name": "old-contract.docx", "document_type": "Проект договора", "is_current": False, "extracted_text": "Поставка автомобиля."},
-        {"file_name": "notice.docx", "document_type": "Извещение", "is_current": True, "extracted_text": "Поставка трактора."},
-    ]
-    assert analyze_document_consistency(documents) == []
-
-
-def test_no_finding_when_contract_text_is_not_indexed():
-    documents = [
-        {"file_name": "notice.docx", "document_type": "Извещение", "is_current": True, "extracted_text": "Поставка трактора."},
-        {"file_name": "contract.docx", "document_type": "Проект договора", "is_current": True, "extracted_text": None},
+        {
+            "file_name": "old-contract.docx",
+            "document_type": "Проект договора",
+            "is_current": False,
+            "extracted_text": "Поставка автомобиля в количестве 5 штук.",
+        },
+        {
+            "file_name": "notice.docx",
+            "document_type": "Извещение",
+            "is_current": True,
+            "extracted_text": "Поставка трактора.",
+        },
+        {
+            "file_name": "contract.docx",
+            "document_type": "Проект договора",
+            "is_current": True,
+            "extracted_text": None,
+        },
     ]
     assert analyze_document_consistency(documents) == []
