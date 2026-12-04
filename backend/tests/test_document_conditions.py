@@ -1,0 +1,31 @@
+from app.services.document_conditions import extract_document_conditions
+
+
+def test_extract_structured_conditions_from_document_text():
+    text = (
+        "Размер аванса составляет 30% от цены договора. "
+        "Оплата производится в течение 7 рабочих дней после подписания документа о приемке. "
+        "Наличие опыта исполнения аналогичных договоров обязательно. "
+        "Наличие лицензии обязательно."
+    )
+    result = extract_document_conditions(text)
+    assert result["advance_percent"] == 30
+    assert result["payment_after_delivery_days"] == 7
+    assert result["payment_days_type"] == "working"
+    assert result["experience_required"] is True
+    assert result["license_required"] is True
+
+
+def test_unknown_conditions_are_not_converted_to_zero_or_false():
+    result = extract_document_conditions(
+        "Поставка товара осуществляется в соответствии с техническим заданием."
+    )
+    assert "advance_percent" not in result
+    assert "payment_after_delivery_days" not in result
+    assert "experience_required" not in result
+    assert "license_required" not in result
+
+
+def test_explicit_no_license_requirement_is_false():
+    result = extract_document_conditions("Наличие лицензии не требуется.")
+    assert result["license_required"] is False
