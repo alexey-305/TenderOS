@@ -135,11 +135,13 @@ function contractSigningInfo(tender, protocols) {
     const projectDeadline = addRussianWorkingDays(protocol.published_at, projectDays);
     const participantDeadline = addRussianWorkingDays(projectDeadline, participantDays);
     const customerDeadline = addRussianWorkingDays(participantDeadline, customerDays);
-    const earliestContractDate = addCalendarDays(protocol.published_at, isQuotation ? 2 : 10);
+    const earliestContractDate = isQuotation
+      ? addRussianWorkingDays(protocol.published_at, 2)
+      : addCalendarDays(protocol.published_at, 10);
     const finalDeadline = customerDeadline > earliestContractDate ? customerDeadline : earliestContractDate;
     return {
       text: isQuotation
-        ? "Расчёт по электронному запросу котировок: ч. 6 ст. 50 и ст. 51 Закона № 44-ФЗ. Сроки считаются от размещения итогового протокола; календарь — пятидневная рабочая неделя РФ."
+        ? "Расчёт по электронному запросу котировок: ч. 6 ст. 50 и ст. 51 Закона № 44-ФЗ. Заказчик размещает проект в течение 1 рабочего дня; участник подписывает его в течение 1 рабочего дня; заказчик подписывает в течение 1 рабочего дня, но не ранее истечения 2 рабочих дней после итогового протокола."
         : "Расчёт по электронной процедуре: ч. 1–5 ст. 51 Закона № 44-ФЗ. Проект контракта — не позднее 2 рабочих дней; участник — до 5 рабочих дней после проекта; заказчик — до 2 рабочих дней после участника. Контракт не может быть заключён ранее 10 календарных дней от итогового протокола.",
       dates: [
         { label: "Заказчик размещает проект контракта не позднее", date: projectDeadline },
