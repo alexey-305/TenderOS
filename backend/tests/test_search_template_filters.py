@@ -650,3 +650,31 @@ async def test_explicit_negative_participant_requirements_filters(db_session):
 
     ids = await _run(db_session, {"license_required": False})
     assert str(no_license.id) in ids
+
+
+@pytest.mark.asyncio
+async def test_payment_day_type_filter_distinguishes_working_and_calendar_days(db_session):
+    working = await _make_tender(
+        db_session,
+        registry_number="TEST-KEYS-PAY-DAYS-01",
+        payment_after_delivery_days=10,
+        payment_days_type="working",
+    )
+    calendar = await _make_tender(
+        db_session,
+        registry_number="TEST-KEYS-PAY-DAYS-02",
+        payment_after_delivery_days=10,
+        payment_days_type="calendar",
+    )
+    unknown = await _make_tender(
+        db_session,
+        registry_number="TEST-KEYS-PAY-DAYS-03",
+        payment_after_delivery_days=10,
+        payment_days_type=None,
+    )
+    await db_session.commit()
+
+    ids = await _run(db_session, {"payment_days_type": "working"})
+    assert str(working.id) in ids
+    assert str(calendar.id) not in ids
+    assert str(unknown.id) not in ids
