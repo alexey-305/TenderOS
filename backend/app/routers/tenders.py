@@ -508,6 +508,7 @@ async def list_tender_documents(tender_id: uuid.UUID, db: AsyncSession = Depends
             "source_file_size": doc.source_file_size,
             "source_document_date": doc.source_document_date,
             "source_description": doc.source_description,
+            "conditions_evidence": doc.conditions_evidence or {},
             "processing_error": doc.processing_error,
             "needs_reprocessing": doc.needs_reprocessing,
         }
