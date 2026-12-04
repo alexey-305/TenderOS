@@ -278,6 +278,7 @@ class TenderOut(TenderBase):
     national_regime_basis: str | None = None
     payment_terms: str | None = None
     payment_after_delivery_days: int | None = None
+    payment_days_type: str | None = None
     # Прямая ссылка на страницу ЭТОЙ закупки в ЕИС (commonInfo/href) —
     # раньше извлекалась коннектором, но никогда не сохранялась в БД (мёртвый
     # код в RawTenderRef). Площадка — platform.url (см. ElectronicPlatformOut)
