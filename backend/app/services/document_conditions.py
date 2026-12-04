@@ -139,7 +139,7 @@ def _participant_section(source: str) -> str | None:
 
     # Fallback for unnumbered headings in other document templates.
     fallback_re = re.compile(
-        r"^\s*(?:\[PAGE:\d+\]\s*)?(?:требован\w*\s+к\s+участник\w*|квалификационн\w*\s+требован\w*)",
+        r"(?:\[PAGE:\d+\]\s*)?(?:требован\w*\s+к\s+участник\w*|квалификационн\w*\s+требован\w*)",
         re.I,
     )
     for index, line in enumerate(lines):
