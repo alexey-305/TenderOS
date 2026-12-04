@@ -233,13 +233,26 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         evidence["participant_requirements"] = _evidence(participant_section)
 
     requirement_sentences = _sentences(participant_section or "")
-    # Explicit admission clauses outside a numbered section are still usable,
-    # but scoring criteria and appendices are deliberately excluded.
+    # Explicitly mandatory/negative clauses can appear outside a numbered
+    # eligibility section. Accept those, but exclude scoring language so
+    # "experience earns points" never becomes "experience is mandatory".
+    scoring_context = re.compile(r"(?:критери\w*\s+оценк\w*|подкритери\w*|балл\w*|рейтин\w*|оценк\w* заявк)", re.I)
     explicit_admission = [
         sentence for sentence in sentences
         if re.search(r"(?:для допуска|услови\w*\s+допуска|обязательн\w*\s+требован\w*\s+к\s+участник)", sentence, re.I)
     ]
+    direct_requirement = [
+        sentence for sentence in sentences
+        if not scoring_context.search(sentence)
+        and (
+            negative_experience.search(sentence)
+            or positive_experience.search(sentence)
+            or negative_license.search(sentence)
+            or positive_license.search(sentence)
+        )
+    ]
     requirement_sentences.extend(explicit_admission)
+    requirement_sentences.extend(direct_requirement)
 
     negative_experience = re.compile(
         r"(?:опыт\w*[^.!?;]{0,100}(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен|не обязател\w*|не является обязательн\w*|не считается обязательн\w*)|"
@@ -320,12 +333,18 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         r"(?:установлен\w*|предусмотрен\w*|применя\w*)",
         re.I,
     )
-    for sentence in requirement_sentences:
+    additional_sentences = list(requirement_sentences)
+    additional_sentences.extend(
+        sentence for sentence in sentences
+        if not scoring_context.search(sentence)
+        and (no_additional.search(sentence) or yes_additional.search(sentence))
+    )
+    for sentence in additional_sentences:
         if no_additional.search(sentence):
             _record(result, evidence, "additional_participant_requirements", False, sentence)
             break
     if "additional_participant_requirements" not in result:
-        for sentence in requirement_sentences:
+        for sentence in additional_sentences:
             if yes_additional.search(sentence):
                 _record(result, evidence, "additional_participant_requirements", True, sentence)
                 break
