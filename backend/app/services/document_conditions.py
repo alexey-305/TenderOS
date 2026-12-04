@@ -83,7 +83,7 @@ def _participant_section(source: str) -> str | None:
     """Return a numbered participant-eligibility section, not a table index row."""
     lines = source.splitlines()
     heading_re = re.compile(
-        r"^\s*(?P<number>\d+(?:\.\d+)*\.?)\s*"
+        r"^\s*(?:\[PAGE:\d+\]\s*)?(?P<number>\d+(?:\.\d+)*\.?)\s*"
         r"(?:требован\w*\s+к\s+участник\w*|квалификационн\w*\s+требован\w*)",
         re.I,
     )
@@ -111,7 +111,7 @@ def _participant_section(source: str) -> str | None:
 
     # Fallback for unnumbered headings in other document templates.
     fallback_re = re.compile(
-        r"^\s*(?:требован\w*\s+к\s+участник\w*|квалификационн\w*\s+требован\w*)",
+        r"^\s*(?:\[PAGE:\d+\]\s*)?(?:требован\w*\s+к\s+участник\w*|квалификационн\w*\s+требован\w*)",
         re.I,
     )
     for index, line in enumerate(lines):
