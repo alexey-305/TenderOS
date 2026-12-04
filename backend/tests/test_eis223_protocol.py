@@ -34,6 +34,7 @@ FINAL_PROTOCOL = """<?xml version="1.0" encoding="UTF-8"?>
     <ns2:registrationNumber>32616511806-01</ns2:registrationNumber>
     <ns2:customer><mainInfo><timeZone><offset>1</offset></timeZone></mainInfo></ns2:customer>
     <ns2:publicationDateTime>2026-10-27T13:50:34</ns2:publicationDateTime>
+    <ns2:procedureDate>2026-10-27T12:45:00</ns2:procedureDate>
     <ns2:attachments><document>
       <fileName>Протокол.pdf</fileName><description>Итоговый протокол</description>
       <url>https://zakupki.gov.ru/file.pdf</url><contentUid>file-uid</contentUid>
@@ -125,6 +126,7 @@ def test_parse_223_final_protocol_extracts_result_supplier_and_attachment():
     assert result["attachments"][0]["url"] == "https://zakupki.gov.ru/file.pdf"
     assert result["lots"][0]["subject"] == "Поставка комплектующих"
     assert result["protocol_date"].endswith("+04:00")
+    assert result["procedure_date"].endswith("+04:00")
 
 
 def test_parse_223_paep_protocol_supports_flat_lot_and_last_price():
@@ -192,6 +194,8 @@ async def test_apply_223_final_protocol_saves_supplier_participant_and_attachmen
     assert tender.winner_organization_id == supplier.id
     assert tender.final_price == 80
     assert tender.participants_count is None
+    assert tender.procedure_date.isoformat().endswith("+04:00")
+    assert tender.procedure_date_has_time is True
     winner_change = (
         await db_session.execute(
             select(TenderChange).where(
