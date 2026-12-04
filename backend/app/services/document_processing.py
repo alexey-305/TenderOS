@@ -75,6 +75,8 @@ async def process_document(session: AsyncSession, document: TenderDocument) -> b
                 "payment_after_delivery_days",
                 "experience_required",
                 "license_required",
+                "additional_participant_requirements",
+                "participant_requirements",
                 "payment_terms",
             ):
                 value = conditions.get(field)
