@@ -58,6 +58,8 @@ async def _apply_document_conditions(
         "license_required",
         "additional_participant_requirements",
         "participant_requirements",
+        "sme_only",
+        "sme_participation_mode",
         "payment_terms",
     ):
         value = conditions.get(field)
