@@ -224,3 +224,59 @@ def test_does_not_infer_security_requirement_or_amount_from_unrelated_mentions()
         },
     ]
     assert analyze_document_consistency(documents) == []
+
+
+def test_detects_unfilled_contract_price_delivery_place_and_bank_details():
+    documents = [{
+        "file_name": "contract.docx",
+        "document_type": "Проект договора",
+        "is_current": True,
+        "extracted_text": """
+            Проект договора
+            2. Цена договора составляет __________ рублей.
+            3. Место поставки товара: ____________________.
+            4. Оплата производится на расчетный счет Поставщика.
+            Банковские реквизиты: р/с __________________, БИК _________.
+            ДОГОВОР № ______ от «___» __________ 20__ г.
+        """,
+    }]
+    findings = analyze_document_consistency(documents)
+    codes = {row["code"] for row in findings}
+    assert "CONTRACT_PRICE_UNFILLED" in codes
+    assert "DELIVERY_PLACE_UNFILLED" in codes
+    assert "SUPPLIER_BANK_DETAILS_UNFILLED" in codes
+    assert "CONTRACT_DATE_NUMBER_UNFILLED" in codes
+
+
+def test_does_not_flag_filled_contract_fields_or_unrelated_underscores():
+    documents = [{
+        "file_name": "contract.docx",
+        "document_type": "Проект договора",
+        "is_current": True,
+        "extracted_text": """
+            Проект договора
+            Цена договора составляет 1 250 000 рублей.
+            Место поставки товара: склад Покупателя по адресу г. Саратов, ул. Примерная, 1.
+            Расчетный счет 40702810000000000001, БИК 046311001.
+            Договор № 15 от 01.12.2026.
+            Подпись __________________
+        """,
+    }]
+    assert analyze_document_consistency(documents) == []
+
+
+def test_does_not_treat_award_specific_supplier_details_as_missing_price_or_place():
+    documents = [{
+        "file_name": "contract.docx",
+        "document_type": "Проект договора",
+        "is_current": True,
+        "extracted_text": """
+            Проект договора
+            Поставщик определяется по результатам закупки.
+            Цена договора определяется по итогам закупки.
+            Место поставки товара: склад Покупателя по адресу г. Саратов.
+        """,
+    }]
+    codes = {row["code"] for row in analyze_document_consistency(documents)}
+    assert "CONTRACT_PRICE_UNFILLED" not in codes
+    assert "DELIVERY_PLACE_UNFILLED" not in codes
