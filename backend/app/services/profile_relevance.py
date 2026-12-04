@@ -177,6 +177,13 @@ def build_profile_relevance(tenders: Iterable, filters: dict, document_matches: 
                 "Национальные меры прямо не установлены" if getattr(tender, "national_regime_known", None) is True else "Наличие национальных мер не определено",
             )
 
+        if filters.get("payment_days_type") in {"working", "calendar"}:
+            actual_type = getattr(tender, "payment_days_type", None)
+            confirm(
+                actual_type == filters["payment_days_type"],
+                "Срок оплаты: рабочие дни" if filters["payment_days_type"] == "working" else "Срок оплаты: календарные дни",
+            )
+
         if filters.get("payment_after_delivery_days_min") is not None or filters.get("payment_after_delivery_days_max") is not None:
             days = getattr(tender, "payment_after_delivery_days", None)
             lower_ok = filters.get("payment_after_delivery_days_min") is None or (
