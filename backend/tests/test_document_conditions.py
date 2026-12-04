@@ -70,3 +70,51 @@ def test_payment_period_without_delivery_or_acceptance_trigger_is_not_mapped_to_
     )
     assert "payment_terms" in result
     assert "payment_after_delivery_days" not in result
+
+
+def test_payment_clause_acceptance_date_and_page_evidence():
+    result = extract_document_conditions(
+        "[PAGE:4] Оплата производится в течение 7 рабочих дней "
+        "с даты подписания заказчиком документа о приемке."
+    )
+    assert result["payment_after_delivery_days"] == 7
+    assert result["payment_days_type"] == "working"
+    assert result["extraction_evidence"]["payment_after_delivery_days"].startswith("[стр. 4]")
+
+
+def test_invoice_deadline_is_not_misclassified_as_post_delivery_payment():
+    result = extract_document_conditions(
+        "Оплата производится в течение 10 календарных дней после получения счета."
+    )
+    assert "payment_after_delivery_days" not in result
+
+
+def test_advance_ceiling_is_not_reported_as_fixed_advance():
+    result = extract_document_conditions(
+        "Заказчик вправе предоставить аванс в размере не более 30 процентов цены договора."
+    )
+    assert "advance_percent" not in result
+    assert result["advance_condition"] in {"ceiling", "discretionary"}
+
+
+def test_exact_advance_and_discretionary_advance_are_distinguished():
+    exact = extract_document_conditions("Размер аванса составляет 30 процентов цены контракта.")
+    discretionary = extract_document_conditions("Заказчик вправе предоставить аванс в размере 30 процентов.")
+    assert exact["advance_percent"] == 30
+    assert "advance_percent" not in discretionary
+
+
+def test_scoring_experience_is_not_a_mandatory_participation_requirement():
+    result = extract_document_conditions(
+        "Опыт исполнения аналогичных договоров является критерием оценки заявок."
+    )
+    assert "experience_required" not in result
+
+
+def test_requirement_section_preserves_source_text_and_evidence():
+    result = extract_document_conditions(
+        "[PAGE:8] Требования к участникам закупки:\\n"
+        "Участник должен иметь действующую лицензию на осуществление деятельности."
+    )
+    assert "participant_requirements" in result
+    assert result["extraction_evidence"]["participant_requirements"].startswith("[стр. 8]")
