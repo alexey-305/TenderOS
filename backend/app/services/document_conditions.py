@@ -33,7 +33,12 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
 
     result: dict[str, Any] = {}
 
-    if re.search(r"(?:аванс|предоплат\w*)[^.;]{0,80}не предусмотрен\w*", source, re.IGNORECASE):
+    if re.search(
+        r"(?:аванс\w*|предоплат\w*)[^.;]{0,80}(?:не предусмотрен\w*|не выплачива\w*|не установлен\w*)"
+        r"|(?:без аванс\w*|аванс\w* отсутству\w*)",
+        source,
+        re.IGNORECASE,
+    ):
         result["advance_percent"] = 0.0
     else:
         advance = _first_match((
@@ -66,7 +71,10 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         r"опыт\w* исполнени\w*[^.]{0,100}(?:обязательн\w*|требу\w*)",
     ), source)
     no_experience = _first_match((
-        r"(?:опыт\w* исполнени\w*|наличие опыт\w*)[^.]{0,80}не требу\w*",
+        r"(?:опыт\w*(?: исполнени\w*| работ\w*)?|наличие опыт\w*)[^.]{0,100}"
+        r"(?:не требу\w*|не установлен\w*|не предъявля\w*)",
+        r"(?:не требу\w*|не установлен\w*|не предъявля\w*)[^.]{0,100}"
+        r"(?:опыт\w*|подтверждени\w* опыт\w*)",
     ), source)
     if no_experience:
         result["experience_required"] = False
@@ -78,7 +86,8 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         r"(?:обязательн\w*|требу\w*)[^.]{0,100}лицензи\w*",
     ), source)
     no_license = _first_match((
-        r"лицензи\w*[^.]{0,80}не требу\w*",
+        r"лицензи\w*[^.]{0,100}(?:не требу\w*|не нужна\w*|не обязательн\w*)",
+        r"(?:не требу\w*|не нужна\w*|не обязательн\w*)[^.]{0,100}лицензи\w*",
     ), source)
     if no_license:
         result["license_required"] = False
@@ -97,7 +106,10 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         result["participant_requirements"] = source[participant_heading.start():participant_heading.start() + 1800]
 
     no_additional_requirements = re.search(
-        r"дополнительн\w* требован\w*[^.]{0,100}(?:не установлен\w*|не предъявля\w*|не требу\w*)",
+        r"(?:дополнительн\w* требован\w*[^.]{0,100}"
+        r"(?:не установлен\w*|не предъявля\w*|не требу\w*|не предусмотрен\w*)"
+        r"|(?:не установлен\w*|не предъявля\w*|не предусмотрен\w*)"
+        r"[^.]{0,100}дополнительн\w* требован\w*)",
         source,
         flags=re.IGNORECASE,
     )
