@@ -62,3 +62,11 @@ def test_negative_requirements_are_not_misclassified_as_positive():
     assert result["experience_required"] is False
     assert result["additional_participant_requirements"] is False
     assert result["advance_percent"] == 0
+
+
+def test_payment_period_without_delivery_or_acceptance_trigger_is_not_mapped_to_delivery_days():
+    result = extract_document_conditions(
+        "Оплата производится в течение 10 календарных дней после получения счета."
+    )
+    assert "payment_terms" in result
+    assert "payment_after_delivery_days" not in result
