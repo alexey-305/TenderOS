@@ -58,8 +58,36 @@ def _normalize(text: str) -> str:
 
 
 def _sentences(text: str) -> list[str]:
+    # PDF text layers and OCR commonly wrap one sentence over several lines.
+    # Join lowercase continuation lines, but keep blank lines, page starts,
+    # headings and completed sentences as boundaries.
+    logical_lines: list[str] = []
+    current = ""
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            if current:
+                logical_lines.append(current)
+                current = ""
+            continue
+        page_start = bool(re.match(r"^\[PAGE:\d+\]", line))
+        continuation = (
+            bool(current)
+            and not page_start
+            and not re.search(r"[.!?;:]\s*$", current)
+            and line[0].islower()
+        )
+        if continuation:
+            current += " " + line
+        else:
+            if current:
+                logical_lines.append(current)
+            current = line
+    if current:
+        logical_lines.append(current)
+
     parts: list[str] = []
-    for paragraph in re.split(r"\n+", text):
+    for paragraph in logical_lines:
         parts.extend(
             item.strip()
             for item in re.split(r"(?<=[.!?;])\s+", paragraph)
