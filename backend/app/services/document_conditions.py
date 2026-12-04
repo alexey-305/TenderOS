@@ -138,14 +138,15 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     # description of the supplier's past performance is not a participation
     # requirement. Negative wording is checked first.
     negative_experience = re.compile(
-        r"(?:опыт\w*[^.!?;]{0,100}(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен)|"
-        r"(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен)[^.!?;]{0,100}опыт\w*)",
+        r"(?:опыт\w*[^.!?;]{0,100}(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен|не обязател\w*)|"
+        r"(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен|не обязател\w*)[^.!?;]{0,100}опыт\w*)",
         re.I,
     )
     positive_experience = re.compile(
         r"(?:наличие|подтверждени\w*|предоставлени\w*)[^.!?;]{0,100}опыт\w*[^.!?;]{0,100}"
         r"(?:обязательн\w*|требу\w*|долж\w*|в составе заявк\w*)|"
-        r"опыт\w*[^.!?;]{0,100}(?:обязательн\w*|требу\w*|долж\w*)",
+        r"опыт\w*[^.!?;]{0,100}(?:обязательн\w*|требу\w*|долж\w*)|"
+        r"участник\w*[^.!?;]{0,80}долж\w*[^.!?;]{0,80}опыт\w*",
         re.I,
     )
     for sentence in sentences:
@@ -168,7 +169,9 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     )
     positive_license = re.compile(
         rf"{license_term}[^.!?;]{{0,100}}(?:обязательн\w*|требу\w*|необходим\w*)|"
-        rf"(?:обязательн\w*|требу\w*|необходим\w*)[^.!?;]{{0,100}}{license_term}",
+        rf"(?:обязательн\w*|требу\w*|необходим\w*)[^.!?;]{{0,100}}{license_term}|"
+        rf"(?:участник\w*[^.!?;]{{0,80}}долж\w*[^.!?;]{{0,80}}{license_term}|"
+        rf"наличи\w*[^.!?;]{{0,80}}{license_term})",
         re.I,
     )
     for sentence in sentences:
@@ -186,7 +189,11 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     heading = re.search(r"требован\w* к участник\w* закупк\w*", source, re.I)
     if heading:
         result["participant_requirements"] = source[heading.start():heading.start() + 4000]
-        evidence["participant_requirements"] = _evidence(source[heading.start():].split("\n", 1)[0])
+        heading_line_end = source.find("\n", heading.start())
+        heading_line = source[heading.start():heading_line_end if heading_line_end >= 0 else len(source)].strip()
+        page_markers = list(re.finditer(r"\[PAGE:(\d+)\]", source[:heading.start()]))
+        page_prefix = f"[стр. {page_markers[-1].group(1)}] " if page_markers else ""
+        evidence["participant_requirements"] = page_prefix + heading_line
     no_additional = re.compile(
         r"(?:дополнительн\w* требован\w*[^.!?;]{0,100}"
         r"(?:не установлен\w*|не предъявля\w*|не требу\w*|не предусмотрен\w*)|"
