@@ -54,56 +54,107 @@ const SECTION_ICONS = {
   "Метки": "🏷️",
 };
 
+// Производственный календарь РФ на 2026 год (пятидневная неделя):
+// Постановление Правительства РФ от 24.09.2025 № 1466 и ст. 112 ТК РФ.
+// Для будущих лет учитываем федеральные праздничные даты и выходные;
+// специальные переносы будущих лет добавляются после утверждения Правительством.
+const RU_NON_WORKING_2026 = new Set([
+  "2026-01-01","2026-01-02","2026-01-03","2026-01-04","2026-01-05",
+  "2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-10","2026-01-11",
+  "2026-02-21","2026-02-22","2026-02-23",
+  "2026-03-07","2026-03-08","2026-03-09",
+  "2026-05-01","2026-05-02","2026-05-03","2026-05-09","2026-05-10","2026-05-11",
+  "2026-06-12","2026-06-13","2026-06-14","2026-11-04","2026-12-31",
+]);
+
+function moscowDateParts(value) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Moscow", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date(value));
+  return Object.fromEntries(parts.map((part) => [part.type, part.value]));
+}
+
+function dateKey(date) {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
+function isRussianWorkingDay(date) {
+  const key = dateKey(date);
+  if (date.getUTCDay() === 0 || date.getUTCDay() === 6) return false;
+  if (RU_NON_WORKING_2026.has(key)) return false;
+  const monthDay = key.slice(5);
+  return !["01-01","01-02","01-03","01-04","01-05","01-06","01-07","01-08",
+    "02-23","03-08","05-01","05-09","06-12","11-04"].includes(monthDay);
+}
+
+function addRussianWorkingDays(startValue, count) {
+  const parts = moscowDateParts(startValue);
+  const date = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
+  let added = 0;
+  while (added < count) {
+    date.setUTCDate(date.getUTCDate() + 1);
+    if (isRussianWorkingDay(date)) added += 1;
+  }
+  return date;
+}
+
+function addCalendarDays(startValue, count) {
+  const parts = moscowDateParts(startValue);
+  const date = new Date(Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)));
+  date.setUTCDate(date.getUTCDate() + count);
+  return date;
+}
+
+function formatDeadlineDate(date) {
+  return new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+  }).format(date);
+}
+
 function contractSigningInfo(tender, protocols) {
-  const protocol = protocols.find((item) => item.protocol_type === "final" && item.published_at);
+  const protocol = protocols
+    .filter((item) => item.protocol_type === "final" && item.published_at)
+    .sort((a, b) => new Date(b.published_at) - new Date(a.published_at))[0];
   if (!protocol) return null;
   const cancellation = protocols.find((item) =>
     item.protocol_type === "cancellation"
     && item.protocol_number
     && item.protocol_number === protocol.protocol_number
-    && (
-      !item.published_at
-      || new Date(item.published_at).getTime() >= new Date(protocol.published_at).getTime()
-    )
+    && (!item.published_at || new Date(item.published_at).getTime() >= new Date(protocol.published_at).getTime())
   );
   if (cancellation) {
     const cancelledAt = cancellation.cancellation_date || cancellation.published_at;
-    return `Итоговый протокол отменён${cancelledAt ? ` ${formatDateTime(cancelledAt)}` : ""}${cancellation.cancellation_reason ? `: ${cancellation.cancellation_reason}` : ""}. Срок подписания по отменённому протоколу не рассчитывается.`;
+    return { text: `Итоговый протокол отменён${cancelledAt ? ` ${formatDateTime(cancelledAt)}` : ""}${cancellation.cancellation_reason ? `: ${cancellation.cancellation_reason}` : ""}. Срок подписания по отменённому протоколу не рассчитывается.`, dates: [] };
   }
+
   if (tender.law === "44-ФЗ") {
-    const participantPeriod = tender.procedure_type === "запрос котировок"
-      ? "1 рабочий день"
-      : "5 рабочих дней";
-    return `По 44-ФЗ срок участника считается от даты размещения проекта контракта на ЭТП: ${participantPeriod}. Источник не передал дату размещения проекта, поэтому точная дата не рассчитывается.`;
+    const isQuotation = tender.procedure_type === "запрос котировок";
+    const projectDays = isQuotation ? 1 : 2;
+    const participantDays = isQuotation ? 1 : 5;
+    const customerDays = isQuotation ? 1 : 2;
+    const projectDeadline = addRussianWorkingDays(protocol.published_at, projectDays);
+    const participantDeadline = addRussianWorkingDays(projectDeadline, participantDays);
+    const customerDeadline = addRussianWorkingDays(participantDeadline, customerDays);
+    const earliestContractDate = addCalendarDays(protocol.published_at, isQuotation ? 2 : 10);
+    const finalDeadline = customerDeadline > earliestContractDate ? customerDeadline : earliestContractDate;
+    return {
+      text: isQuotation
+        ? "Расчёт по электронному запросу котировок: ч. 6 ст. 50 и ст. 51 Закона № 44-ФЗ. Сроки считаются от размещения итогового протокола; календарь — пятидневная рабочая неделя РФ."
+        : "Расчёт по электронной процедуре: ч. 1–5 ст. 51 Закона № 44-ФЗ. Проект контракта — не позднее 2 рабочих дней; участник — до 5 рабочих дней после проекта; заказчик — до 2 рабочих дней после участника. Контракт не может быть заключён ранее 10 календарных дней от итогового протокола.",
+      dates: [
+        { label: "Заказчик размещает проект контракта не позднее", date: projectDeadline },
+        { label: "Участник подписывает проект не позднее", date: participantDeadline },
+        { label: "Заказчик подписывает контракт не позднее", date: finalDeadline },
+      ],
+    };
   }
+
   if (tender.law === "223-ФЗ") {
-    const competitive = [
-      "электронный аукцион",
-      "открытый конкурс",
-      "запрос котировок",
-      "запрос предложений",
-    ].includes(tender.procedure_type);
-    if (!competitive) {
-      return "Для неконкурентного или нераспознанного способа закупки срок определяется положением о закупке заказчика и условиями извещения; универсальная дата не рассчитывается.";
-    }
-    const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: "Europe/Moscow",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).formatToParts(new Date(protocol.published_at));
-    const dateParts = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-    const deadline = new Date(Date.UTC(
-      Number(dateParts.year),
-      Number(dateParts.month) - 1,
-      Number(dateParts.day),
-    ));
-    deadline.setUTCDate(deadline.getUTCDate() + 20);
-    const dateText = new Intl.DateTimeFormat("ru-RU", {
-      dateStyle: "long",
-      timeZone: "UTC",
-    }).format(deadline);
-    return `Обычный предельный срок — ${dateText} (20 календарных дней от итогового протокола, ч. 15 ст. 3.2 223-ФЗ). При одобрении органом управления или обжаловании применяется специальное правило.`;
+    const deadline = addCalendarDays(protocol.published_at, 5);
+    return {
+      text: "Ориентировочный срок по распространённой практике: +5 календарных дней от итогового протокола. Это не универсальный срок, установленный Законом № 223-ФЗ: окончательный срок определяется положением о закупке и документацией конкретного заказчика.",
+      dates: [{ label: "Ориентир подписания контракта", date: deadline }],
+    };
   }
   return null;
 }
@@ -832,7 +883,10 @@ function renderOrderedBlocks(tender, documents, protocols, isFz44, changes = [])
     blocks.contract_deadline = (
       <div className="detail-section" key="contract_deadline">
         <SectionTitle>Срок подписания контракта</SectionTitle>
-        <p className="detail-text">{contractInfo}</p>
+        <p className="detail-text">{contractInfo.text}</p>
+        {contractInfo.dates.map((item) => (
+          <Row key={item.label} label={item.label} value={formatDeadlineDate(item.date)} />
+        ))}
       </div>
     );
   }
