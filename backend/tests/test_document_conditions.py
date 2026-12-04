@@ -135,3 +135,81 @@ def test_experience_not_mandatory_when_only_used_for_scoring():
         "Опыт оценивается по критерию квалификации."
     )
     assert result["experience_required"] is False
+
+
+def test_real_223_eis_document_32616584489_conditions():
+    # Verbatim clauses from the uploaded 28-page competition documentation
+    # of AO "Oblkommunenergo", procurement 32616584489.
+    text = """
+    Форма, сроки, порядок оплаты | Расчет производится по факту каждой поставки
+    товара на склад Грузополучателя в течение 7 (семи) рабочих дней.
+
+    1.3. Требования к участникам конкурса
+    В закупке могут принять участие только субъекты малого и среднего предпринимательства.
+    1.3.1. Участником закупки может быть любое юридическое лицо или несколько юридических лиц.
+    1.3.2. К участию в конкурсе допускаются участники, соответствующие требованиям Положения
+    об организации закупки и Федерального закона № 223-ФЗ.
+    1.3.3. Участник закупки должен соответствовать следующим требованиям:
+    1) непроведение ликвидации участника и отсутствие решения о признании банкротом;
+    2) неприостановление деятельности участника;
+    3) отсутствие недоимки по налогам и задолженности по обязательным платежам;
+    1.3.4. Участник не должен быть включен в реестр недобросовестных поставщиков,
+    предусмотренный законами № 223-ФЗ и № 44-ФЗ.
+    1.3.5. Участник должен относиться к субъектам МСП.
+    1.3.6. Заказчик вправе проверить соответствие участников установленным требованиям.
+    1.4. Предоставление национального режима при осуществлении закупок.
+
+    3. Квалификация участника - значимость критерия 20%.
+    Подкритерий 2 – опыт аналогичных поставок за последние три года,
+    максимальная оценка 30 баллов.
+    Подкритерий 3 – наличие статуса официального дилера,
+    максимальная оценка 40 баллов.
+
+    9.2. Если цена договора ниже НМЦД на 25 процентов, договор заключается
+    после предоставления обеспечения исполнения договора в размере 25%
+    начальной цены, но не менее чем в размере аванса (если договором
+    предусмотрена выплата аванса).
+
+    Оплата по настоящему Договору производится путем перечисления денежных
+    средств на расчетный счет Поставщика в течение 7 (семи) рабочих дней
+    с момента поставки.
+    """
+    result = extract_document_conditions(text)
+
+    assert result["payment_after_delivery_days"] == 7
+    assert result["payment_days_type"] == "working"
+    assert result["sme_only"] is True
+    assert result["sme_participation_mode"] == "exclusive"
+    assert "1.3.4." in result["participant_requirements"]
+    assert "реестр недобросовестных поставщиков" in result["participant_requirements"]
+    # Experience and dealer status appear only as scoring criteria, not
+    # mandatory admission conditions in section 1.3.
+    assert "experience_required" not in result
+    assert "license_required" not in result
+    assert "additional_participant_requirements" not in result
+    # The 25% in the anti-dumping clause is contract security, not advance.
+    assert "advance_percent" not in result
+
+
+def test_payment_period_accepts_digit_with_written_number_in_parentheses():
+    result = extract_document_conditions(
+        "Оплата производится в течение 7 (семи) рабочих дней с момента поставки."
+    )
+    assert result["payment_after_delivery_days"] == 7
+    assert result["payment_days_type"] == "working"
+
+
+def test_payment_period_accepts_spelled_out_russian_number():
+    result = extract_document_conditions(
+        "Оплата производится в течение семи рабочих дней с момента поставки."
+    )
+    assert result["payment_after_delivery_days"] == 7
+    assert result["payment_days_type"] == "working"
+
+
+def test_anti_dumping_security_percentage_is_not_advance_percentage():
+    result = extract_document_conditions(
+        "Обеспечение исполнения договора составляет 25% НМЦД, "
+        "но не менее чем в размере аванса (если договором предусмотрена выплата аванса)."
+    )
+    assert "advance_percent" not in result
