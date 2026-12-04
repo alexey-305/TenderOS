@@ -191,9 +191,20 @@ def build_profile_relevance(tenders: Iterable, filters: dict, document_matches: 
             )
 
         for key, field, label in (
-            ("experience_required", "experience_required", "Требуется подтверждённый опыт"),
-            ("license_required", "license_required", "Требуется лицензия/допуск"),
-            ("additional_participant_requirements", "additional_participant_requirements", "Есть дополнительные требования к участнику"),
+            ("experience_required", "experience_required", "Требование об опыте"),
+            ("license_required", "license_required", "Требование о лицензии/допуске"),
+            ("additional_participant_requirements", "additional_participant_requirements", "Дополнительные требования к участнику"),
+        ):
+            if key in filters and filters[key] is not None:
+                actual = getattr(tender, field, None)
+                expected = bool(filters[key])
+                confirm(
+                    actual is expected,
+                    f"{label}: {'требуется' if expected else 'не требуется'}"
+                    if actual is not None else f"{label}: не определено",
+                )
+
+        for key, field, label in (
             ("payment_terms_contains", "payment_terms", "Условия оплаты"),
             ("participant_requirements_contains", "participant_requirements", "Требования к участникам"),
             ("delivery_address_contains", "delivery_address", "Место поставки"),
