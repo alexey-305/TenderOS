@@ -19,7 +19,8 @@ from pathlib import Path
 from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import TenderDocument
+from app.models import Tender, TenderDocument
+from app.services.document_conditions import extract_document_conditions
 from app.services.document_fetch import DocumentFetchError, fetch_document_bytes
 from app.services.document_text import DocumentTextError, extract_text
 from app.services.search_index import (
@@ -61,6 +62,26 @@ async def process_document(session: AsyncSession, document: TenderDocument) -> b
         document.needs_reprocessing = False
         logger.warning("[doc %s] %s (%s)", document.id, document.processing_error, document.file_name)
         return False
+
+    # Условия, найденные в документации, становятся отдельными полями
+    # Tender и сразу доступны фильтрам поисковых профилей. Заполняем только
+    # пустые поля: структурированные данные ЕИС имеют приоритет над OCR/regex.
+    conditions = extract_document_conditions(text)
+    if conditions:
+        tender = await session.get(Tender, document.tender_id)
+        if tender is not None:
+            for field in (
+                "advance_percent",
+                "payment_after_delivery_days",
+                "experience_required",
+                "license_required",
+                "payment_terms",
+            ):
+                value = conditions.get(field)
+                if value is not None and getattr(tender, field, None) is None:
+                    if field == "payment_terms" and conditions.get("payment_days_type"):
+                        value = f"{value} (срок указан в {conditions['payment_days_type']} днях)"
+                    setattr(tender, field, value)
 
     content_hash = hashlib.sha256(content).hexdigest()
     if document.content_sha256 and document.content_sha256 != content_hash:
