@@ -66,6 +66,16 @@ const RU_NON_WORKING_2026 = new Set([
   "2026-05-01","2026-05-02","2026-05-03","2026-05-09","2026-05-10","2026-05-11",
   "2026-06-12","2026-06-13","2026-06-14","2026-11-04","2026-12-31",
 ]);
+const RU_NON_WORKING_2027 = new Set([
+  "2027-01-01","2027-01-02","2027-01-03","2027-01-04","2027-01-05",
+  "2027-01-06","2027-01-07","2027-01-08","2027-01-09","2027-01-10",
+  "2027-02-21","2027-02-22","2027-02-23",
+  "2027-03-06","2027-03-07","2027-03-08",
+  "2027-05-01","2027-05-02","2027-05-03","2027-05-08","2027-05-09","2027-05-10",
+  "2027-06-12","2027-06-13","2027-06-14",
+  "2027-11-04","2027-11-05","2027-11-06","2027-11-07","2027-12-31",
+]);
+const RU_WORKING_WEEKEND_2027 = new Set(["2027-02-20"]);
 
 function moscowDateParts(value) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -80,8 +90,9 @@ function dateKey(date) {
 
 function isRussianWorkingDay(date) {
   const key = dateKey(date);
+  if (RU_NON_WORKING_2026.has(key) || RU_NON_WORKING_2027.has(key)) return false;
+  if (RU_WORKING_WEEKEND_2027.has(key)) return true;
   if (date.getUTCDay() === 0 || date.getUTCDay() === 6) return false;
-  if (RU_NON_WORKING_2026.has(key)) return false;
   const monthDay = key.slice(5);
   return !["01-01","01-02","01-03","01-04","01-05","01-06","01-07","01-08",
     "02-23","03-08","05-01","05-09","06-12","11-04"].includes(monthDay);
