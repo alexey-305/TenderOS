@@ -74,7 +74,7 @@ def test_payment_period_without_delivery_or_acceptance_trigger_is_not_mapped_to_
 
 def test_payment_clause_acceptance_date_and_page_evidence():
     result = extract_document_conditions(
-        "[PAGE:4] Оплата производится в течение 7 рабочих дней "
+        "[PAGE:4]\\nОплата производится в течение 7 рабочих дней "
         "с даты подписания заказчиком документа о приемке."
     )
     assert result["payment_after_delivery_days"] == 7
