@@ -232,28 +232,6 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         # reviewer can see the first eligibility clauses behind this field.
         evidence["participant_requirements"] = _evidence(participant_section)
 
-    requirement_sentences = _sentences(participant_section or "")
-    # Explicitly mandatory/negative clauses can appear outside a numbered
-    # eligibility section. Accept those, but exclude scoring language so
-    # "experience earns points" never becomes "experience is mandatory".
-    scoring_context = re.compile(r"(?:критери\w*\s+оценк\w*|подкритери\w*|балл\w*|рейтин\w*|оценк\w* заявк)", re.I)
-    explicit_admission = [
-        sentence for sentence in sentences
-        if re.search(r"(?:для допуска|услови\w*\s+допуска|обязательн\w*\s+требован\w*\s+к\s+участник)", sentence, re.I)
-    ]
-    direct_requirement = [
-        sentence for sentence in sentences
-        if not scoring_context.search(sentence)
-        and (
-            negative_experience.search(sentence)
-            or positive_experience.search(sentence)
-            or negative_license.search(sentence)
-            or positive_license.search(sentence)
-        )
-    ]
-    requirement_sentences.extend(explicit_admission)
-    requirement_sentences.extend(direct_requirement)
-
     negative_experience = re.compile(
         r"(?:опыт\w*[^.!?;]{0,100}(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен|не обязател\w*|не является обязательн\w*|не считается обязательн\w*)|"
         r"(?:не требу\w*|не установлен\w*|не предъявля\w*|не нужен|не обязател\w*|не является обязательн\w*|не считается обязательн\w*)[^.!?;]{0,100}опыт\w*)",
@@ -288,6 +266,29 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         rf"(?:участник\w*|для допуска)[^.!?;]{{0,80}}(?:долж\w* иметь|требу\w*)[^.!?;]{{0,80}}{license_term}",
         re.I,
     )
+
+    requirement_sentences = _sentences(participant_section or "")
+    # Explicitly mandatory/negative clauses can appear outside a numbered
+    # eligibility section. Accept those, but exclude scoring language so
+    # "experience earns points" never becomes "experience is mandatory".
+    scoring_context = re.compile(r"(?:критери\w*\s+оценк\w*|подкритери\w*|балл\w*|рейтин\w*|оценк\w* заявк)", re.I)
+    explicit_admission = [
+        sentence for sentence in sentences
+        if re.search(r"(?:для допуска|услови\w*\s+допуска|обязательн\w*\s+требован\w*\s+к\s+участник)", sentence, re.I)
+    ]
+    direct_requirement = [
+        sentence for sentence in sentences
+        if not scoring_context.search(sentence)
+        and (
+            negative_experience.search(sentence)
+            or positive_experience.search(sentence)
+            or negative_license.search(sentence)
+            or positive_license.search(sentence)
+        )
+    ]
+    requirement_sentences.extend(explicit_admission)
+    requirement_sentences.extend(direct_requirement)
+
     for sentence in requirement_sentences:
         if negative_license.search(sentence):
             _record(result, evidence, "license_required", False, sentence)
