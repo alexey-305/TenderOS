@@ -68,10 +68,10 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     no_experience = _first_match((
         r"(?:опыт\w* исполнени\w*|наличие опыт\w*)[^.]{0,80}не требу\w*",
     ), source)
-    if experience:
-        result["experience_required"] = True
-    elif no_experience:
+    if no_experience:
         result["experience_required"] = False
+    elif experience:
+        result["experience_required"] = True
 
     license = _first_match((
         r"(?:наличие )?лицензи\w*[^.]{0,100}(?:обязательн\w*|требу\w*)",
@@ -80,10 +80,10 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
     no_license = _first_match((
         r"лицензи\w*[^.]{0,80}не требу\w*",
     ), source)
-    if license:
-        result["license_required"] = True
-    elif no_license:
+    if no_license:
         result["license_required"] = False
+    elif license:
+        result["license_required"] = True
 
     participant_heading = re.search(
         r"требован\w* к участник\w* закупк\w*",
