@@ -42,7 +42,7 @@ def extract_document_conditions(text: str) -> dict[str, Any]:
         ), source)
         if advance:
             value = float(advance.group(1).replace(",", "."))
-            if 0 < value <= 100:
+            if 0 <= value <= 100:
                 result["advance_percent"] = value
 
     payment_sentence = _first_match((
