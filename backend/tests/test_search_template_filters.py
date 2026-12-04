@@ -617,3 +617,36 @@ async def test_multiple_source_categories_filter_plans_and_sale_tenders_without_
     assert str(plan.id) in ids
     assert str(sale.id) in ids
     assert str(procurement.id) not in ids
+
+
+@pytest.mark.asyncio
+async def test_explicit_negative_participant_requirements_filters(db_session):
+    no_experience = await _make_tender(
+        db_session,
+        registry_number="TEST-KEYS-NEG-EXP-01",
+        experience_required=False,
+    )
+    has_experience = await _make_tender(
+        db_session,
+        registry_number="TEST-KEYS-NEG-EXP-02",
+        experience_required=True,
+    )
+    unknown_experience = await _make_tender(
+        db_session,
+        registry_number="TEST-KEYS-NEG-EXP-03",
+        experience_required=None,
+    )
+    no_license = await _make_tender(
+        db_session,
+        registry_number="TEST-KEYS-NEG-LIC-01",
+        license_required=False,
+    )
+    await db_session.commit()
+
+    ids = await _run(db_session, {"experience_required": False})
+    assert str(no_experience.id) in ids
+    assert str(has_experience.id) not in ids
+    assert str(unknown_experience.id) not in ids
+
+    ids = await _run(db_session, {"license_required": False})
+    assert str(no_license.id) in ids
