@@ -200,6 +200,7 @@ async def test_documents_endpoint_returns_truncated_preview(db_session):
         document_type="Описание объекта закупки",
         is_indexed=True,
         extracted_text=long_text,
+        conditions_evidence={"advance_percent": "Аванс составляет 30 процентов."},
         processing_error="Повторное извлечение не удалось",
         needs_reprocessing=True,
     )
@@ -225,6 +226,7 @@ async def test_documents_endpoint_returns_truncated_preview(db_session):
     assert body[0]["version_number"] == 1
     assert body[0]["is_current"] is True
     assert body[0]["processing_error"] == "Повторное извлечение не удалось"
+    assert body[0]["conditions_evidence"]["advance_percent"] == "Аванс составляет 30 процентов."
     assert body[0]["needs_reprocessing"] is True
     assert len(body[0]["extracted_text_preview"]) == 501  # 500 символов + "…"
     assert body[0]["extracted_text_preview"].endswith("…")
