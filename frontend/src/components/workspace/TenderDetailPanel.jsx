@@ -162,19 +162,49 @@ function contractSigningInfo(tender, protocols) {
       : addCalendarDays(protocol.published_at, 10);
     const finalDeadline = customerDeadline > earliestContractDate ? customerDeadline : earliestContractDate;
     const quotationYear = Number(moscowDateParts(protocol.published_at).year);
-    const quotationRule = quotationYear >= 2027
-      ? " С 01.01.2027 участник также вправе направить протокол разногласий; приведённый расчёт предполагает подписание без такого протокола."
-      : " Для протоколов до 01.01.2027 протокол разногласий по электронному запросу котировок не предусмотрен.";
-    return {
-      text: isQuotation
-        ? "Расчёт по электронному запросу котировок: ч. 6 ст. 50 и ст. 51 Закона № 44-ФЗ. Заказчик размещает проект в течение 1 рабочего дня; участник подписывает его в течение 1 рабочего дня; заказчик подписывает в течение 1 рабочего дня, но не ранее истечения 2 рабочих дней после итогового протокола." + quotationRule
-        : "Расчёт по электронной процедуре: ч. 1–5 ст. 51 Закона № 44-ФЗ. Проект контракта — не позднее 2 рабочих дней; участник — до 5 рабочих дней после проекта; заказчик — до 2 рабочих дней после участника. Контракт не может быть заключён ранее 10 календарных дней от итогового протокола. Расчёт предполагает отсутствие протокола разногласий; при его подаче последующие сроки сдвигаются по ч. 3–5 ст. 51. Переносы выходных учтены по утверждённым календарям 2026–2027 годов.",
-      dates: [
-        { label: "Заказчик размещает проект контракта не позднее", date: projectDeadline },
-        { label: "Участник подписывает проект не позднее", date: participantDeadline },
-        { label: "Заказчик подписывает контракт не позднее", date: finalDeadline },
-      ],
-    };
+    const dates = [
+      { label: "Предельная дата размещения проекта заказчиком", date: projectDeadline },
+      { label: "Предельная дата действия участника без протокола разногласий", date: participantDeadline },
+      { label: "Предельная дата подписания заказчиком без протокола разногласий", date: finalDeadline },
+    ];
+    let explanation = isQuotation
+      ? "Расчёт по электронному запросу котировок: п. 1–3 ч. 6 ст. 50 Закона № 44-ФЗ. Заказчик размещает проект в течение 1 рабочего дня; участник действует в течение следующего 1 рабочего дня; заказчик подписывает в течение следующего 1 рабочего дня, но не ранее истечения 2 рабочих дней после итогового протокола."
+      : "Расчёт по электронной процедуре: ч. 1–5 ст. 51 Закона № 44-ФЗ. Заказчик размещает проект не позднее 2 рабочих дней; участник подписывает его либо направляет протокол разногласий в течение 5 рабочих дней; заказчик подписывает контракт либо размещает исправленный проект в течение 2 рабочих дней. Заключение контракта — не ранее чем через 10 календарных дней после итогового протокола.";
+    if (isQuotation && quotationYear >= 2027) {
+      // С 01.01.2027 п. 4 ч. 6 ст. 50 утрачивает силу (ФЗ № 279-ФЗ):
+      // запрет на протокол разногласий больше не действует. Считаем
+      // отдельную ветку, если участник использует это право.
+      const disagreementDeadline = addRussianWorkingDays(projectDeadline, 1);
+      const customerReplyDeadline = addRussianWorkingDays(disagreementDeadline, 2);
+      const participantFinalDeadline = addRussianWorkingDays(customerReplyDeadline, 1);
+      const customerFinalDeadline = addRussianWorkingDays(participantFinalDeadline, 2);
+      const disagreementPathDeadline = customerFinalDeadline > earliestContractDate
+        ? customerFinalDeadline
+        : earliestContractDate;
+      dates.push(
+        { label: "Если участник направит протокол разногласий — заказчик отвечает не позднее", date: customerReplyDeadline },
+        { label: "После протокола разногласий — участник подписывает не позднее", date: participantFinalDeadline },
+        { label: "После протокола разногласий — заказчик подписывает не позднее", date: disagreementPathDeadline },
+      );
+      explanation += " С 01.01.2027 участник вправе направить протокол разногласий: для этой ветки отдельно рассчитаны сроки ответа заказчика, повторного подписания участником и финального подписания заказчиком (Федеральный закон от 04.08.2026 № 279-ФЗ).";
+    } else if (isQuotation) {
+      explanation += " До 01.01.2027 протокол разногласий при электронном запросе котировок не допускается.";
+    } else {
+      const disagreementDeadline = participantDeadline;
+      const customerReplyDeadline = addRussianWorkingDays(disagreementDeadline, 2);
+      const participantFinalDeadline = addRussianWorkingDays(customerReplyDeadline, 1);
+      const customerFinalDeadline = addRussianWorkingDays(participantFinalDeadline, 2);
+      const disagreementPathDeadline = customerFinalDeadline > earliestContractDate
+        ? customerFinalDeadline
+        : earliestContractDate;
+      dates.push(
+        { label: "Если участник направит протокол разногласий — заказчик отвечает не позднее", date: customerReplyDeadline },
+        { label: "После ответа заказчика — участник подписывает не позднее", date: participantFinalDeadline },
+        { label: "После ответа участника — заказчик подписывает не позднее", date: disagreementPathDeadline },
+      );
+    }
+    explanation += " Все даты рассчитаны по предельным срокам, исходя из того, что каждая сторона использует весь предоставленный ей законом срок. Фактическое более раннее размещение проекта или подписание сдвигает следующие даты на более ранний срок. Выходные и праздничные дни учтены по производственному календарю РФ на 2026–2027 годы.";
+    return { text: explanation, dates };
   }
 
   if (tender.law === "223-ФЗ") {
