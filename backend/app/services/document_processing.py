@@ -46,6 +46,7 @@ async def _apply_document_conditions(session: AsyncSession, tender_id, text: str
     for field in (
         "advance_percent",
         "payment_after_delivery_days",
+        "payment_days_type",
         "experience_required",
         "license_required",
         "additional_participant_requirements",
