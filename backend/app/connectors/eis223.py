@@ -204,9 +204,15 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
     publish_date_raw = _text(_child(data, "publicationDateTime"))
     submission_end_date_raw = _text(_child(data, "submissionCloseDateTime"))
     # summingupDateTime — дата подведения итогов, а не дата торгов.
-    # Отдельная дата процедуры в этом XML-фрагменте не передана.
     results_date_raw = _text(_child(data, "placingProcedure", "summingupDateTime"))
-    procedure_date_raw = None
+    # В части редакций/форм извещения дата процедуры может передаваться отдельно.
+    # Не выводим её из даты окончания подачи заявок: для 223-ФЗ нет общего
+    # правила "+2 часа", действующего для электронного аукциона по 44-ФЗ.
+    procedure_date_raw = (
+        _text(_child(data, "procedureDate"))
+        or _text(_child(data, "placingProcedure", "procedureDate"))
+        or _text(_child(data, "placingProcedure", "procedureDateTime"))
+    )
 
     platform_elem = _child(data, "electronicPlaceInfo")
     platform_name = _text(_child(platform_elem, "name")) if platform_elem is not None else None
