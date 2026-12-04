@@ -213,3 +213,12 @@ def test_anti_dumping_security_percentage_is_not_advance_percentage():
         "но не менее чем в размере аванса (если договором предусмотрена выплата аванса)."
     )
     assert "advance_percent" not in result
+
+
+def test_payment_clause_survives_pdf_line_wrap():
+    result = extract_document_conditions(
+        "Расчет производится по факту каждой поставки\n"
+        "товара на склад Грузополучателя в течение 7 (семи) рабочих дней."
+    )
+    assert result["payment_after_delivery_days"] == 7
+    assert result["payment_days_type"] == "working"
