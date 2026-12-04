@@ -280,3 +280,62 @@ def test_does_not_treat_award_specific_supplier_details_as_missing_price_or_plac
     codes = {row["code"] for row in analyze_document_consistency(documents)}
     assert "CONTRACT_PRICE_UNFILLED" not in codes
     assert "DELIVERY_PLACE_UNFILLED" not in codes
+
+
+def test_flags_vague_participant_qualification_requirements_with_evidence():
+    documents = [{
+        "file_name": "notice.docx",
+        "document_type": "Извещение",
+        "is_current": True,
+        "extracted_text": """
+            Требования к участникам закупки:
+            Участник должен иметь опыт аналогичных договоров.
+            Участник должен иметь лицензию.
+            Требуется наличие квалифицированного персонала.
+            Участник должен располагать материально-технической базой.
+        """,
+    }]
+    findings = analyze_document_consistency(documents)
+    rows = [item for item in findings if item["code"] == "QUALIFICATION_REQUIREMENT_UNSPECIFIED"]
+    categories = {item["qualification_category"] for item in rows}
+    assert {"experience", "license", "personnel", "resources"} <= categories
+    assert all(item["sources"][0]["excerpt"] for item in rows)
+    assert all("не означает незаконность" in item["message"] for item in rows)
+
+
+def test_does_not_flag_qualification_requirements_with_measurable_details():
+    documents = [{
+        "file_name": "notice.docx",
+        "document_type": "Извещение",
+        "is_current": True,
+        "extracted_text": """
+            Участник должен подтвердить опыт исполнения не менее 3 аналогичных договоров
+            за последние 5 лет на общую сумму не менее 10 млн рублей.
+            Участник предоставляет лицензию на осуществление конкретного вида деятельности.
+            В штате должны быть не менее 2 специалистов с профильным образованием
+            и стажем не менее 3 лет.
+            Наличие не менее 4 единиц техники подтверждается документами о собственности или аренде.
+            Членство в СРО в области строительства с уровнем ответственности не ниже второго.
+        """,
+    }]
+    assert not any(
+        item["code"] == "QUALIFICATION_REQUIREMENT_UNSPECIFIED"
+        for item in analyze_document_consistency(documents)
+    )
+
+
+def test_does_not_infer_qualification_requirements_from_incidental_mentions():
+    documents = [{
+        "file_name": "notice.docx",
+        "document_type": "Извещение",
+        "is_current": True,
+        "extracted_text": """
+            Предмет закупки: поставка оборудования.
+            Поставщик передает паспорт и сертификат качества на товар.
+            Заказчик вправе проверить квалификацию работников при приемке.
+        """,
+    }]
+    assert not any(
+        item["code"] == "QUALIFICATION_REQUIREMENT_UNSPECIFIED"
+        for item in analyze_document_consistency(documents)
+    )
