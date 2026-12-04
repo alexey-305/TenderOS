@@ -15,7 +15,7 @@ from sqlalchemy import select
 
 from app.connectors.base import RawTenderCard
 from app.models import Account, AccountMember, AccountRole, ChangeKind, ElectronicPlatform, Notification, Tender, TenderChange, TenderDocument, TenderFavorite, TenderLaw, TenderLot, TenderOrigin, TenderVersion, User
-from app.services.dedup import upsert_tender_from_card
+from app.services.dedup import apply_protocol, upsert_tender_from_card
 
 REGISTRY_NUMBER = "TEST-0000000000000001"
 
@@ -337,3 +337,34 @@ async def test_favorite_watchers_receive_notifications_when_tender_changes(db_se
     assert len(notifications) == 1
     assert notifications[0].title == "Обновление закупки в наблюдении"
     assert "название закупки" in notifications[0].body
+
+
+@pytest.mark.asyncio
+async def test_223_protocol_procedure_date_updates_tender_schedule(db_session):
+    defaults = {
+        "title": "Поставка оборудования",
+        "subject": "Поставка оборудования",
+        "law": TenderLaw.FZ_223,
+    }
+    created = await upsert_tender_from_card(
+        db_session,
+        source_code="eis223",
+        card=_card("eis223-procedure-date", "223"),
+        defaults=defaults,
+    )
+
+    applied = await apply_protocol(db_session, {
+        "purchase_number": REGISTRY_NUMBER,
+        "protocol_type": "final",
+        "protocol_number": "PROTO-223-1",
+        "protocol_date": "2026-12-03T14:00:00+03:00",
+        "procedure_date": "2026-12-02T10:30:00+03:00",
+        "source_document_guid": "223-procedure-date-guid",
+        "applications": [],
+        "lots": [],
+    })
+
+    assert applied is created.tender
+    assert applied.procedure_date is not None
+    assert applied.procedure_date.isoformat().startswith("2026-12-02T10:30:00")
+    assert applied.procedure_date_has_time is True
