@@ -293,7 +293,7 @@ _QUALIFICATION_CHECKS: tuple[tuple[str, str, re.Pattern[str], re.Pattern[str]], 
     ),
     (
         "license", "Лицензия или разрешение",
-        re.compile(r"(?is)(?:наличи[ея]|предоставлени[ея]|обладать|облад[а-яё]*)[^.\n]{0,100}(?:лицензи[яи]|разрешени[яе]|допуск\w*)|(?:лицензи[яи]|разрешени[яе]|допуск\w*)[^.\n]{0,100}(?:участник|исполнитель|поставщик)"),
+        re.compile(r"(?is)(?:(?:наличи[ея]|предоставлени[ея]|обладать|облад[а-яё]*|иметь)[^.\n]{0,100}(?:лицензи[яиюи]|разрешени[яе]|допуск\w*)|(?:лицензи[яиюи]|разрешени[яе]|допуск\w*)[^.\n]{0,100}(?:участник|исполнитель|поставщик))"),
         re.compile(r"(?i)(?:на осуществлени[ея]|на право|в области|вид[а-яё]* работ|конкретн\w* деятельност|\b[0-9]{2}\.[0-9]{2}\.[0-9]{2})"),
     ),
     (
@@ -303,12 +303,12 @@ _QUALIFICATION_CHECKS: tuple[tuple[str, str, re.Pattern[str], re.Pattern[str]], 
     ),
     (
         "personnel", "Квалификация персонала",
-        re.compile(r"(?is)(?:наличи[ея]|привлечени[ея]|штат\w*)[^.\n]{0,100}(?:специалист\w*|персонал\w*|работник\w*|сотрудник\w*)|(?:квалифицированн\w*\s+персонал\w*)"),
+        re.compile(r"(?is)(?:(?:наличи[ея]|привлечени[ея]|штат\w*|иметь)[^.\n]{0,100}(?:специалист\w*|персонал\w*|работник\w*|сотрудник\w*)|квалифицированн\w*\s+персонал\w*)"),
         re.compile(r"(?i)(?:\b\d+\s*(?:специалист|человек|работник)|образовани\w*|квалификац\w*|стаж\s+не\s+менее|удостоверени\w*|аттестат\w*|сертификат\w*)"),
     ),
     (
         "resources", "Оборудование и материальные ресурсы",
-        re.compile(r"(?is)(?:наличи[ея]|обеспеченн\w*|материально-техническ\w*)[^.\n]{0,120}(?:оборудовани\w*|техник\w*|ресурс\w*|баз\w*)"),
+        re.compile(r"(?is)(?:(?:наличи[ея]|обеспеченн\w*|располагать|иметь|материально-техническ\w*)[^.\n]{0,120}(?:оборудовани\w*|техник\w*|ресурс\w*|баз\w*)|материально-техническ\w*\s+баз\w*)"),
         re.compile(r"(?i)(?:перечен\w*|список|\b\d+\s*(?:единиц|шт\.?|комплект)|характеристик\w*|собственност\w*|аренд\w*)"),
     ),
 )
@@ -321,9 +321,12 @@ def _qualification_requirements(text: str) -> list[dict[str, str]]:
         match = requirement_pattern.search(text)
         if not match:
             continue
-        start = max(0, match.start() - 180)
-        end = min(len(text), match.end() + 220)
-        context = text[start:end]
+        # Assess specificity only in the same sentence/line, never in adjacent
+        # requirements: a detailed license must not mask a vague staff clause.
+        left = max(text.rfind(".", 0, match.start()), text.rfind("\n", 0, match.start())) + 1
+        right_candidates = [pos for pos in (text.find(".", match.end()), text.find("\n", match.end())) if pos >= 0]
+        right = min(right_candidates) if right_candidates else len(text)
+        context = text[left:right].strip()
         if detail_pattern.search(context):
             continue
         found.append({
