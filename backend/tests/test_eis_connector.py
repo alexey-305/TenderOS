@@ -301,7 +301,7 @@ async def test_list_tenders_deduplicates_same_purchase_from_multiple_document_ty
         eis_document_type44="epNotificationEF2020",
     )
 
-    async def fake_fetch_archive_urls(*, exact_date, document_type44=None):
+    async def fake_fetch_archive_urls(*, exact_date, document_type44=None, region=None):
         return [f"archive:{document_type44}"]
 
     async def fake_parse_archive(url):
