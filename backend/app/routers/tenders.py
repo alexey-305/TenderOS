@@ -96,8 +96,8 @@ def _excel_datetime(value, has_time: bool = True):
 async def _build_tenders_xlsx(ids: list[uuid.UUID], columns: list[str], db: AsyncSession):
     if not ids:
         raise HTTPException(status_code=400, detail="Передайте хотя бы один id закупки")
-    if len(ids) > 10000:
-        raise HTTPException(status_code=413, detail="За один экспорт можно выгрузить не более 100 000 закупок")
+    if len(ids) > 50000:
+        raise HTTPException(status_code=413, detail="За один экспорт можно выгрузить не более 50 000 закупок")
     selected_columns = columns or list(EXPORT_COLUMNS)
     unknown = sorted(set(selected_columns) - set(EXPORT_COLUMNS))
     if unknown:
@@ -192,12 +192,12 @@ async def export_search_results_xlsx(
     if q:
         try:
             open_search_ids, total_hits, truncated = await search_tender_ids_all(
-                q=q, law=law.value if law else None, region=region, max_results=100_000,
+                q=q, law=law.value if law else None, region=region, max_results=50_000,
             )
             if truncated:
                 raise HTTPException(
                     status_code=413,
-                    detail=f"По запросу найдено {total_hits} закупок; текущий предел одного XLSX-экспорта — 100 000.",
+                    detail=f"По запросу найдено {total_hits} закупок; текущий предел одного XLSX-экспорта — 50 000.",
                 )
         except IndexUnavailableError as exc:
             logger.warning("OpenSearch недоступен при экспорте всей выборки; используется PostgreSQL: %s", exc)
@@ -263,8 +263,8 @@ async def export_search_results_xlsx(
     ids = list(id_result.scalars().all())
     if not ids:
         raise HTTPException(status_code=404, detail="По заданным фильтрам закупки не найдены")
-    if len(ids) > 100_000:
-        raise HTTPException(status_code=413, detail="За один экспорт можно выгрузить не более 100 000 закупок")
+    if len(ids) > 50_000:
+        raise HTTPException(status_code=413, detail="За один экспорт можно выгрузить не более 50 000 закупок")
     return await _build_tenders_xlsx(ids, payload.columns, db)
 
 
