@@ -40,7 +40,7 @@ async def test_document_match_returns_file_page_and_context(db_session):
     assert rows[0]["page_number"] == 2
     assert rows[0]["match_type"] == "synonym"
     assert rows[0]["match_offset"] == document.extracted_text.index("насосная")
-    assert rows[0]["match_length"] == len("насосная")
+    assert rows[0]["match_length"] == len("насосная станция")
     assert "насосная станция" in rows[0]["snippet"]
     assert "[PAGE:" not in rows[0]["snippet"]
 
