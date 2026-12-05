@@ -14,7 +14,7 @@ async def test_public_eis_attachment_follows_redirects_without_sending_token(mon
 
     def fake_run(cmd, **kwargs):
         captured["cmd"] = cmd
-        return subprocess.CompletedProcess(cmd, 0, stdout=b"document-bytes\n200", stderr=b"")
+        return subprocess.CompletedProcess(cmd, 0, stdout=b"document-bytes\\n200", stderr=b"")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     client = EisClient()
@@ -22,6 +22,7 @@ async def test_public_eis_attachment_follows_redirects_without_sending_token(mon
         eis_token="do-not-send-this-token",
         eis_curl_binary="curl",
         eis_curl_extra_args="",
+        eis_base_url="http://host.docker.internal:8443/eis-integration/services",
     )
 
     response = await client.download(
@@ -31,20 +32,19 @@ async def test_public_eis_attachment_follows_redirects_without_sending_token(mon
     command = captured["cmd"]
     assert "--location" in command
     assert "--max-redirs" in command
-    assert "-H" in command
     assert "Referer: https://zakupki.gov.ru/" in command
-    assert not any(str(arg).startswith("individualPerson_token:") for arg in command)
+    assert not any("individualPerson_token:" in str(arg) for arg in command)
     assert response.status_code == 200
     assert response.body == b"document-bytes"
 
 
 @pytest.mark.asyncio
-async def test_eis_integration_archive_keeps_token_header(monkeypatch):
+async def test_eis_integration_archive_uses_stunnel_and_keeps_token(monkeypatch):
     captured = {}
 
     def fake_run(cmd, **kwargs):
         captured["cmd"] = cmd
-        return subprocess.CompletedProcess(cmd, 0, stdout=b"archive-bytes\n200", stderr=b"")
+        return subprocess.CompletedProcess(cmd, 0, stdout=b"archive-bytes\\n200", stderr=b"")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     client = EisClient()
@@ -52,10 +52,39 @@ async def test_eis_integration_archive_keeps_token_header(monkeypatch):
         eis_token="integration-secret",
         eis_curl_binary="curl",
         eis_curl_extra_args="",
+        eis_base_url="http://host.docker.internal:8443/eis-integration/services",
     )
 
-    response = await client.download("https://int.zakupki.gov.ru/dstore/archive.zip")
+    response = await client.download(
+        "https://int.zakupki.gov.ru/dstore/archive.zip?uid=abc"
+    )
 
-    assert "individualPerson_token: integration-secret" in captured["cmd"]
+    command = captured["cmd"]
+    assert "http://host.docker.internal:8443/dstore/archive.zip?uid=abc" in command
+    assert "Host: int.zakupki.gov.ru" in command
+    assert "individualPerson_token: integration-secret" in command
+    assert "--location" not in command
     assert response.status_code == 200
     assert response.body == b"archive-bytes"
+
+
+@pytest.mark.asyncio
+async def test_unknown_download_host_does_not_receive_eis_token(monkeypatch):
+    captured = {}
+
+    def fake_run(cmd, **kwargs):
+        captured["cmd"] = cmd
+        return subprocess.CompletedProcess(cmd, 0, stdout=b"file-bytes\\n200", stderr=b"")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    client = EisClient()
+    client.settings = SimpleNamespace(
+        eis_token="do-not-send-this-token",
+        eis_curl_binary="curl",
+        eis_curl_extra_args="",
+        eis_base_url="http://host.docker.internal:8443/eis-integration/services",
+    )
+
+    await client.download("https://files.example.org/archive.zip")
+
+    assert not any("individualPerson_token:" in str(arg) for arg in captured["cmd"])
