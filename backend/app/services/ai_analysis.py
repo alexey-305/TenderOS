@@ -27,6 +27,8 @@ from __future__ import annotations
 import json
 import re
 import uuid
+
+import httpx
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -171,13 +173,69 @@ class AnthropicAIClient:
         return _ModelReply(text=text, model_version=response.model)
 
 
+class OpenAIChatCompletionsClient:
+    """OpenAI Chat Completions client; uses the existing httpx dependency."""
+
+    def __init__(self, api_key: str, model: str) -> None:
+        self._api_key = api_key
+        self._model = model
+
+    async def complete(self, *, system: str, messages: list[dict[str, str]]) -> _ModelReply:
+        payload = {
+            "model": self._model,
+            "messages": [{"role": "system", "content": system}, *messages],
+            "max_completion_tokens": 4096,
+        }
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(180.0, connect=20.0)) as client:
+                response = await client.post(
+                    "https://api.openai.com/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {self._api_key}"},
+                    json=payload,
+                )
+                response.raise_for_status()
+        except httpx.HTTPStatusError as exc:
+            detail = exc.response.text[:700]
+            raise AIServiceUnavailableError(
+                f"OpenAI API вернул HTTP {exc.response.status_code}: {detail}"
+            ) from exc
+        except httpx.HTTPError as exc:
+            raise AIServiceUnavailableError(f"Ошибка соединения с OpenAI API: {exc}") from exc
+
+        try:
+            data = response.json()
+            content = data["choices"][0]["message"]["content"]
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            raise AIServiceUnavailableError("OpenAI API вернул ответ неожиданного формата") from exc
+        if not isinstance(content, str) or not content.strip():
+            raise AIServiceUnavailableError("OpenAI API вернул пустой текстовый ответ")
+        return _ModelReply(text=content, model_version=str(data.get("model") or self._model))
+
+
 def get_ai_client() -> AIClient:
     settings = get_settings()
     if not settings.ai_api_key:
-        raise AIServiceUnavailableError(
-            "AI_API_KEY не задан — получите ключ на console.anthropic.com и укажите в .env"
+        provider_hint = (
+            "platform.openai.com/api-keys" if settings.ai_provider.lower() == "openai"
+            else "console.anthropic.com"
         )
-    return AnthropicAIClient(api_key=settings.ai_api_key, model=settings.ai_model)
+        raise AIServiceUnavailableError(
+            f"AI_API_KEY не задан — получите ключ у провайдера ({provider_hint}) и укажите в .env"
+        )
+    provider = settings.ai_provider.strip().lower()
+    if provider == "anthropic":
+        return AnthropicAIClient(
+            api_key=settings.ai_api_key,
+            model=settings.ai_model or "claude-sonnet-5",
+        )
+    if provider == "openai":
+        return OpenAIChatCompletionsClient(
+            api_key=settings.ai_api_key,
+            model=settings.ai_model or "gpt-6.2-astra",
+        )
+    raise AIServiceUnavailableError(
+        f"Неизвестный AI_PROVIDER={settings.ai_provider!r}; допустимы anthropic и openai"
+    )
 
 
 def _doc_block(doc: TenderDocument, remaining_budget: int) -> str:
