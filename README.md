@@ -87,6 +87,14 @@ pytest
 Для контейнерного запуска ЕИС нужен отдельный сетевой транспорт, настроенный
 для контейнерной/серверной среды.
 
+### Перенос на постоянно работающий сервер
+
+Подготовлен отдельный Linux production Compose с PostgreSQL, OpenSearch, Redis,
+FastAPI, Celery worker/beat, frontend и Caddy/HTTPS. Инструкция и параметры:
+[`deploy/README.md`](deploy/README.md), пример переменных — [`.env.server.example`](.env.server.example).
+Серверный стек изолирован от локальных Windows-томов; перед переносом необходимо
+отдельно подготовить и проверить GOST-TLS транспорт ЕИС.
+
 ## Структура backend
 
 ```
