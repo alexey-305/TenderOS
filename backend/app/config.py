@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     eis_protocol_lookback_days: int = 7
     # Максимум календарных дней извещений ЕИС за один цикл/транзакцию.
     eis_notice_batch_days: int = 14
+    # Начальная глубина загрузки при первом подключении источника ЕИС.
+    eis_initial_lookback_days: int = 30
     eis_subsystem_type: str = "PRIZ"  # подсистема размещения извещений (сами тендеры)
     eis_document_type44: str = "epNotificationEF2020"  # legacy fallback for older deployments
     # Все основные виды конкурентных извещений 44-ФЗ. У ЕИС разные типы
