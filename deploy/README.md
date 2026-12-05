@@ -82,6 +82,22 @@ worker and beat start only after the API healthcheck succeeds.
 `EIS_BASE_URL`, если сам туннель запущен на хосте: внутри контейнера это
 loopback самого контейнера, а не сервера.
 
+## AI analysis
+
+The document-analysis service supports two API providers:
+
+- `AI_PROVIDER=anthropic`, with `AI_API_KEY` and optional `AI_MODEL`.
+- `AI_PROVIDER=openai`, with `AI_API_KEY` and optional `AI_MODEL`.
+
+The API key is separate from a ChatGPT or Claude consumer subscription and may incur
+usage charges under the provider's API billing. Leave the key empty to keep AI
+analysis disabled; the application reports that state explicitly and does not
+send document text anywhere. When enabled, only extracted text from current
+tender documents is sent to the configured provider. The generated report
+requires verifiable source-document IDs and quotations; AI contradictions must
+cite two distinct documents and both quotations are checked against the
+stored source text before the report is accepted.
+
 ## Operations
 
 ```bash
