@@ -297,6 +297,8 @@ def test_parse_223_notification_xml_keeps_raw_dates_json_serializable():
     card = _parse_223_notification_xml(_SAMPLE_NOTICE_223_XML.encode("utf-8"))
 
     assert card.data["submission_end_date_raw"] == "2026-12-02T08:00:00"
+    assert card.data["__source_xml__"].startswith('<?xml version="1.0"')
+    assert "32616634969" in card.data["__source_xml__"]
     assert card.data["results_date_raw"] == "2026-12-02T23:59:59"
     assert card.data["publish_date_raw"] == "2026-11-30T07:21:27"
     assert isinstance(card.data["status"], str)
