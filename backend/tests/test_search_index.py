@@ -166,3 +166,49 @@ def test_index_mapping_includes_all_tender_text_fields():
         "participant_requirements", "advantages", "delivery_address", "payment_terms",
     ):
         assert properties[field]["type"] == "text"
+
+
+
+@pytest.mark.asyncio
+async def test_search_tender_ids_all_uses_scroll_past_first_batch(monkeypatch):
+    from app.services import search_index
+
+    class FakeClient:
+        def __init__(self):
+            self.scroll_calls = 0
+            self.cleared = False
+            self.closed = False
+
+        async def search(self, **kwargs):
+            assert kwargs["scroll"] == "2m"
+            return {
+                "_scroll_id": "scroll-1",
+                "hits": {"total": {"value": 3}, "hits": [{"_id": "a"}, {"_id": "b"}]},
+            }
+
+        async def scroll(self, **kwargs):
+            self.scroll_calls += 1
+            return {
+                "_scroll_id": "scroll-1",
+                "hits": {"hits": [{"_id": "c"}] if self.scroll_calls == 1 else []},
+            }
+
+        async def clear_scroll(self, **kwargs):
+            self.cleared = True
+
+        async def close(self):
+            self.closed = True
+
+    client = FakeClient()
+    monkeypatch.setattr(search_index, "_client", lambda: client)
+
+    ids, total, truncated = await search_index.search_tender_ids_all(
+        q="насосная станция", batch_size=2, max_results=10
+    )
+
+    assert ids == ["a", "b", "c"]
+    assert total == 3
+    assert truncated is False
+    assert client.scroll_calls == 2
+    assert client.cleared is True
+    assert client.closed is True
