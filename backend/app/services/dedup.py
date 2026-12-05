@@ -651,7 +651,7 @@ async def apply_protocol(
     purchase_number = str(protocol.get("purchase_number") or "").strip() or None
     raw_data = protocol.get("raw_data") or protocol
     identity_hash = hashlib.sha256(
-        json.dumps(raw_data, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+        json.dumps(protocol, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
     ).hexdigest()
 
     result = await session.execute(
@@ -675,7 +675,7 @@ async def apply_protocol(
                 protocol_type=protocol.get("protocol_type") or "unknown",
                 published_at=_parse_protocol_dt(protocol.get("protocol_date")),
                 identity_hash=identity_hash,
-                raw_data=raw_data,
+                raw_data=protocol,
             ))
             await session.flush()
         return None
