@@ -144,6 +144,8 @@ class AIClient(Protocol):
 class AnthropicAIClient:
     """Реальный клиент — тонкая обёртка над anthropic.AsyncAnthropic."""
 
+    provider_name = "anthropic"
+
     def __init__(self, api_key: str, model: str) -> None:
         self._api_key = api_key
         self._model = model
@@ -175,6 +177,8 @@ class AnthropicAIClient:
 
 class OpenAIChatCompletionsClient:
     """OpenAI Chat Completions client; uses the existing httpx dependency."""
+
+    provider_name = "openai"
 
     def __init__(self, api_key: str, model: str) -> None:
         self._api_key = api_key
@@ -513,7 +517,7 @@ async def generate_ai_report(
     report = AIReport(
         tender_id=tender_id,
         account_id=account_id,
-        model_provider="anthropic",
+        model_provider=getattr(ai_client, "provider_name", "anthropic"),
         model_version=reply.model_version,
         structured_result=structured_result,
     )
