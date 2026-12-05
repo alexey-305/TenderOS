@@ -1,4 +1,4 @@
-"""Диагностика локальной синхронизации ЕИС без вывода токенов и полного XML.
+""""Диагностика локальной синхронизации ЕИС без вывода токенов и полного XML.
 
 Запуск из backend:
     python scripts/diagnose_eis_sync.py
@@ -7,8 +7,16 @@ from __future__ import annotations
 
 import asyncio
 import re
+import sys
 from collections import Counter
+from pathlib import Path
 from urllib.parse import urlsplit
+
+# При запуске файла по пути Python добавляет в sys.path каталог scripts,
+# но не корень backend. Добавляем его, чтобы импорт app работал без PYTHONPATH.
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+if str(BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(BACKEND_ROOT))
 
 from sqlalchemy import select
 
@@ -17,7 +25,7 @@ from app.models import Tender, TenderDocument, UnmatchedProtocol
 
 
 def _digits(value: object) -> str:
-    return re.sub(r"\D", "", str(value or ""))
+    return re.sub(r"\\D", "", str(value or ""))
 
 
 def _interesting_values(value, *, prefix="", depth=0):
@@ -62,7 +70,7 @@ async def main():
                 f"{tender.registry_number} | {tender.publish_date} | {tender.title[:130]}"
             )
 
-        print("\n=== НЕСОПОСТАВЛЕННЫЕ ПРОТОКОЛЫ ===")
+        print("\\n=== НЕСОПОСТАВЛЕННЫЕ ПРОТОКОЛЫ ===")
         print(f"Всего: {len(unmatched)}")
         tender_by_exact = {str(t.registry_number).strip(): t for t in tenders}
         tender_by_digits = {_digits(t.registry_number): t for t in tenders if _digits(t.registry_number)}
@@ -72,7 +80,7 @@ async def main():
             purchase_number = str(item.purchase_number or "").strip()
             exact = tender_by_exact.get(purchase_number)
             normalized = tender_by_digits.get(_digits(purchase_number)) if purchase_number else None
-            print(f"\nID: {item.id}")
+            print(f"\\nID: {item.id}")
             print(
                 f"source={item.source_code}; purchase_number={purchase_number!r}; "
                 f"protocol={item.protocol_number!r}; type={item.protocol_type!r}; "
@@ -87,7 +95,7 @@ async def main():
             if not candidates:
                 print("  (в payload не найдено полей с названием purchase/notice/registry/reestr)")
 
-        print("\n=== ВЛОЖЕНИЯ ===")
+        print("\\n=== ВЛОЖЕНИЯ ===")
         print(f"Текущих документов: {len(documents)}")
         hosts = Counter()
         for doc in documents:
@@ -99,7 +107,7 @@ async def main():
                 f"needs_retry={doc.needs_reprocessing} | indexed={doc.is_indexed} | "
                 f"error={(doc.processing_error or '')[:220]}"
             )
-        print(f"\nДомены вложений: {dict(hosts)}")
+        print(f"\\nДомены вложений: {dict(hosts)}")
 
 
 if __name__ == "__main__":
