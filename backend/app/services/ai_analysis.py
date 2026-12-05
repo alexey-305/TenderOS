@@ -62,6 +62,15 @@ REPORT_SYSTEM_PROMPT = """\
      "page_number": 2,
      "quote": "короткая дословная цитата-подтверждение"}
   ],
+  "contradictions": [
+    {"text": "конкретное противоречие между двумя документами одной закупки",
+     "left_document_id": "<uuid первого документа>",
+     "left_page_number": 2,
+     "left_quote": "дословная цитата из первого документа",
+     "right_document_id": "<uuid второго документа>",
+     "right_page_number": 3,
+     "right_quote": "дословная цитата из второго документа"}
+  ],
   "key_dates": [
     {"text": "что за дата/срок", "value": "дата или срок как написано в \
 документе", "source_document_id": "<uuid документа>", "page_number": 2, "quote": "цитата"}
@@ -111,7 +120,10 @@ REPORT_SYSTEM_PROMPT = """\
 и quote — дословную (или близкую к дословной) цитату, которую действительно можно \
 найти в тексте этого документа. Если в тексте есть маркеры [PAGE:n], укажи page_number \
 по странице, на которой находится цитата; если маркеров страниц нет, укажи null. \
-Не придумывай требований и рисков, которых нет в тексте. Если по какой-то категории \
+Не придумывай требований и рисков, которых нет в тексте. Для contradictions обязательно \
+приведи две разные существующие source_document_id и две проверяемые цитаты; \
+не называй противоречием простое отсутствие условия в одном из документов. \
+Если прямых противоречий между документами нет — верни пустой список. Если по какой-то категории \
 в документах ничего нет — верни для неё пустой список, а не выдуманные пункты."""
 
 CHAT_SYSTEM_PROMPT = """\
@@ -289,18 +301,56 @@ def _parse_report_json(raw_text: str, known_documents: dict[uuid.UUID, str]) -> 
     if not isinstance(data, dict):
         raise AIAnalysisError(f"Ожидался JSON-объект, получено: {type(data).__name__}")
 
-    required_keys = {"summary", "procurement_items", "requirements", "risks", "key_dates", "execution_conditions", "security", "financial_conditions", "national_regime", "participant_requirements", "participant_conditions"}
+    required_keys = {"summary", "procurement_items", "requirements", "risks", "contradictions", "key_dates", "execution_conditions", "security", "financial_conditions", "national_regime", "participant_requirements", "participant_conditions"}
     missing = required_keys - data.keys()
     if missing:
         raise AIAnalysisError(f"В ответе модели отсутствуют обязательные поля: {sorted(missing)}")
 
-    for category in ("procurement_items", "requirements", "risks", "key_dates", "execution_conditions", "security", "financial_conditions", "national_regime", "participant_requirements", "participant_conditions"):
+    for category in ("procurement_items", "requirements", "risks", "contradictions", "key_dates", "execution_conditions", "security", "financial_conditions", "national_regime", "participant_requirements", "participant_conditions"):
         items = data[category]
         if not isinstance(items, list):
             raise AIAnalysisError(f"Поле '{category}' должно быть списком, получено: {type(items).__name__}")
         for item in items:
             if not isinstance(item, dict):
                 raise AIAnalysisError(f"Элемент в '{category}' должен быть JSON-объектом")
+            if category == "contradictions":
+                if not isinstance(item.get("text"), str) or not item["text"].strip():
+                    raise AIAnalysisError("Каждое противоречие должно содержать text")
+                document_ids = []
+                for side in ("left", "right"):
+                    raw_id = item.get(f"{side}_document_id")
+                    quote = item.get(f"{side}_quote")
+                    try:
+                        doc_id = uuid.UUID(str(raw_id))
+                    except (ValueError, TypeError) as exc:
+                        raise AIAnalysisError(f"{side}_document_id в contradictions должен быть UUID") from exc
+                    if doc_id not in known_documents:
+                        raise AIAnalysisError(
+                            f"Противоречие ссылается на документ {doc_id}, не входящий в переданные модели документы"
+                        )
+                    if not isinstance(quote, str) or not quote.strip():
+                        raise AIAnalysisError(f"{side}_quote в contradictions не содержит цитату")
+                    normalize = lambda value: " ".join(value.casefold().split())
+                    if normalize(quote) not in normalize(known_documents[doc_id]):
+                        raise AIAnalysisError(
+                            f"Цитата противоречия не найдена в исходном документе {doc_id}: {quote[:160]!r}"
+                        )
+                    page_key = f"{side}_page_number"
+                    page = item.get(page_key)
+                    if page is not None and (
+                        isinstance(page, bool) or not isinstance(page, int) or page < 1
+                    ):
+                        raise AIAnalysisError(f"{page_key} должен быть положительным целым числом или null")
+                    expected_page = _quote_page_number(known_documents[doc_id], quote)
+                    if page is not None and page != expected_page:
+                        raise AIAnalysisError(
+                            f"{page_key} не соответствует странице цитаты (ожидалось {expected_page})"
+                        )
+                    item[page_key] = expected_page
+                    document_ids.append(doc_id)
+                if document_ids[0] == document_ids[1]:
+                    raise AIAnalysisError("Противоречие должно сопоставлять два разных документа")
+                continue
             if "source_document_id" not in item:
                 raise AIAnalysisError(f"Элемент в '{category}' без source_document_id: {item}")
             try:
