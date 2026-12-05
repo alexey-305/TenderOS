@@ -14,7 +14,7 @@ async def test_public_eis_attachment_follows_redirects_without_sending_token(mon
 
     def fake_run(cmd, **kwargs):
         captured["cmd"] = cmd
-        return subprocess.CompletedProcess(cmd, 0, stdout=b"document-bytes\\n200", stderr=b"")
+        return subprocess.CompletedProcess(cmd, 0, stdout=b"document-bytes\n200", stderr=b"")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     client = EisClient()
@@ -44,7 +44,7 @@ async def test_eis_integration_archive_uses_stunnel_and_keeps_token(monkeypatch)
 
     def fake_run(cmd, **kwargs):
         captured["cmd"] = cmd
-        return subprocess.CompletedProcess(cmd, 0, stdout=b"archive-bytes\\n200", stderr=b"")
+        return subprocess.CompletedProcess(cmd, 0, stdout=b"archive-bytes\n200", stderr=b"")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     client = EisClient()
@@ -74,7 +74,7 @@ async def test_unknown_download_host_does_not_receive_eis_token(monkeypatch):
 
     def fake_run(cmd, **kwargs):
         captured["cmd"] = cmd
-        return subprocess.CompletedProcess(cmd, 0, stdout=b"file-bytes\\n200", stderr=b"")
+        return subprocess.CompletedProcess(cmd, 0, stdout=b"file-bytes\n200", stderr=b"")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     client = EisClient()
