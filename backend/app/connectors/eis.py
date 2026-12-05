@@ -425,6 +425,7 @@ def _parse_notification_xml(raw: bytes) -> RawTenderCard:
         "platform_name": platform_name,
         "platform_url": platform_url,
         "contract_guarantee_percent": contract_guarantee_percent_raw,
+        "__source_xml__": raw.decode("utf-8-sig", errors="replace"),
     }
 
     customer = None
@@ -665,7 +666,10 @@ def _parse_protocol_xml(raw: bytes, source_document_type: str | None = None) -> 
         "commission_members": commission_members,
         "applications": applications,
         "attachments": [],
-        "raw_data": _xml_element_to_dict(notice),
+        "raw_data": {
+            **_xml_element_to_dict(notice),
+            "__source_xml__": raw.decode("utf-8-sig", errors="replace"),
+        },
     }
 
 
