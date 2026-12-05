@@ -365,11 +365,17 @@ async def sync_protocols(
 
         await session.commit()
 
+    for type_code, stats in getattr(connector, "last_protocol_type_stats", {}).items():
+        logger.info(
+            "[%s] тип протокола %s: запросов успешно=%d, архивов=%d, XML разобрано=%d, ошибок=%d",
+            code, type_code, stats.get("requests_ok", 0), stats.get("archives", 0),
+            stats.get("xml_parsed", 0), stats.get("errors", 0),
+        )
     logger.info(
-        "[%s] протоколы: получено %d, применено %d, не связано с закупкой %d, ошибок %d",
+        "[%s] протоколы: получено %d, применено %d, сохранено несопоставленных %d, ошибок %d",
         code, fetched, applied, skipped, errors,
     )
-    return {"fetched": fetched, "applied": applied, "skipped": skipped, "errors": errors}
+    return {"fetched": fetched, "applied": applied, "skipped": skipped, "errors": errors, "by_type": getattr(connector, "last_protocol_type_stats", {})}
 
 async def sync_all() -> None:
     for code in CONNECTORS:
