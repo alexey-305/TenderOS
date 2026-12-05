@@ -271,3 +271,47 @@ async def test_empty_opensearch_result_falls_back_to_postgres_document_text(db_s
         {"include_terms": ["насосное оборудование"], "regions": [REGION]},
     )
     assert [item.id for item in results] == [tender.id]
+
+
+@pytest.mark.asyncio
+async def test_profile_monitor_deduplicates_a_change_alert_already_sent_by_direct_watch(db_session):
+    from app.services.watch_notifications import WATCH_NOTIFICATION_TITLE
+
+    account, user = await _make_account_with_member(db_session)
+    tender = await _make_tender(
+        db_session,
+        registry_number="TEST-MON-WATCH-DEDUP-0001",
+        region=REGION,
+        created_at=datetime.now(timezone.utc) - timedelta(days=1),
+    )
+    template = SearchTemplate(account_id=account.id, name="Саратов", filters={"region": REGION})
+    db_session.add(template)
+    await db_session.flush()
+
+    first = await run_template_monitoring(db_session, template)
+    assert first.notifications_created == 0
+
+    change_time = template.last_run_at + timedelta(seconds=1)
+    db_session.add(TenderChange(
+        tender_id=tender.id,
+        kind=ChangeKind.FIELD_UPDATED,
+        field_name="nmck",
+        old_value="100000",
+        new_value="120000",
+        detected_at=change_time,
+    ))
+    await db_session.flush()
+    db_session.add(Notification(
+        account_id=account.id,
+        user_id=user.id,
+        title=WATCH_NOTIFICATION_TITLE,
+        body="Обновлены сведения: начальная цена",
+        related_tender_id=tender.id,
+        created_at=change_time + timedelta(seconds=1),
+    ))
+    await db_session.flush()
+
+    second = await run_template_monitoring(db_session, template)
+
+    assert second.changed_matches == 1
+    assert second.notifications_created == 0
