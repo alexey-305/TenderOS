@@ -1,5 +1,6 @@
 .env
 backend/.env
+.env.server
 frontend/.env
 __pycache__/
 *.pyc
