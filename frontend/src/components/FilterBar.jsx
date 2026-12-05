@@ -44,6 +44,15 @@ export default function FilterBar({ filters, onChange, view, onViewChange }) {
       />
 
       <input
+        className="filter-bar__input"
+        type="text"
+        placeholder="ОКПД2: код или группа"
+        title="Префиксный поиск по полному классификатору ОКПД2"
+        value={filters.okpd2 || ""}
+        onChange={set("okpd2")}
+      />
+
+      <input
         className="filter-bar__input filter-bar__input--narrow"
         type="number"
         placeholder="НМЦК от"

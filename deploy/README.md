@@ -229,3 +229,16 @@ Do not expose a tunnel listener publicly. Keep the token and certificate
 private key out of the image, repository, XML fixtures and logs. Enable
 upstream certificate verification; the old prototype's `verify=0` setting
 must not be copied into production.
+
+
+## Общероссийский сбор и классификатор ОКПД2
+
+Для получения общероссийской выборки ЕИС укажите `EIS_ORG_REGIONS=99` в корневом `.env` (код 99 — общероссийский запрос). Не оставляйте одновременно старое ограничение `EIS_ORG_REGION` на отдельный субъект: список `EIS_ORG_REGIONS` имеет приоритет.
+
+Полный классификатор ОКПД2 загружается отдельно из официального архива Росстата: https://rosstat.gov.ru/classification. После распаковки RAR и применения миграций выполните из каталога `backend`:
+
+```bash
+python -m scripts.import_okpd2 /path/to/okpd2.csv --version "ОК 034-2014, редакция Росстата"
+```
+
+Импортёр также принимает XLS, XLSX, JSON и XML. Он проверяет, что в файле не менее 1 000 уникальных кодов, строит иерархию по родительским кодам и только после успешной проверки заменяет действующий справочник. В интерфейсе фильтр ОКПД2 поддерживает поиск по префиксу кода; API `GET /api/search-metadata/okpd2?q=...` позволяет искать коды по коду или наименованию и получать дерево по `parent_code`.

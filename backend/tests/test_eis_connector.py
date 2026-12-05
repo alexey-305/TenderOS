@@ -340,3 +340,16 @@ def test_eis_connector_accepts_multiple_configured_regions(monkeypatch):
         assert connector._regions() == ["64", "77", "78"]
     finally:
         get_settings.cache_clear()
+
+
+def test_eis_connector_defaults_to_all_russian_regions(monkeypatch):
+    from app.config import get_settings
+    from app.connectors.eis import EisConnector
+
+    monkeypatch.setenv("EIS_ORG_REGION", "")
+    monkeypatch.setenv("EIS_ORG_REGIONS", "")
+    get_settings.cache_clear()
+    try:
+        assert EisConnector()._regions() == ["99"]
+    finally:
+        get_settings.cache_clear()
