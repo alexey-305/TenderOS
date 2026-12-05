@@ -23,6 +23,7 @@ from app.database import fresh_session
 from app.services.document_processing import process_pending_documents
 from app.services.notifications import run_notification_digests
 from app.services.search_monitoring import run_all_active_templates
+from app.services.watch_notifications import run_watched_tender_change_notifications
 from app.sync import sync_all, sync_source, sync_protocols
 
 logger = logging.getLogger("tasks")
@@ -78,6 +79,20 @@ async def _run_notification_digests() -> int:
 @celery_app.task(name="app.tasks.run_notification_digests_task")
 def run_notification_digests_task() -> int:
     return asyncio.run(_run_notification_digests())
+
+
+async def _run_watched_tender_change_notifications() -> int:
+    async with fresh_session() as session:
+        created = await run_watched_tender_change_notifications(session)
+        await session.commit()
+        if created:
+            logger.info("Отслеживаемые закупки: создано уведомлений об изменениях %d", created)
+        return created
+
+
+@celery_app.task(name="app.tasks.run_watched_tender_change_notifications_task")
+def run_watched_tender_change_notifications_task() -> int:
+    return asyncio.run(_run_watched_tender_change_notifications())
 
 
 @celery_app.task(name="app.tasks.sync_223_protocols_task")
