@@ -260,6 +260,19 @@ function highlightDocumentSnippet(snippet, matchedTerm) {
   );
 }
 
+function highlightDocumentFragment(fragment) {
+  if (!fragment?.text) return null;
+  const start = Math.max(0, Math.min(fragment.match_start ?? 0, fragment.text.length));
+  const end = Math.max(start, Math.min(fragment.match_end ?? start, fragment.text.length));
+  return (
+    <>
+      {fragment.text.slice(0, start)}
+      <mark>{fragment.text.slice(start, end)}</mark>
+      {fragment.text.slice(end)}
+    </>
+  );
+}
+
 function SectionTitle({ children }) {
   // children иногда приходит не одной строкой, а массивом JSX-узлов (когда в
   // заголовке есть счётчик вида "Лоты / позиции ({count})") — склеиваем в
@@ -320,6 +333,9 @@ export default function TenderDetailPanel({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [statusBusy, setStatusBusy] = useState(false);
+  const [documentFragments, setDocumentFragments] = useState({});
+  const [fragmentLoadingId, setFragmentLoadingId] = useState(null);
+  const [fragmentError, setFragmentError] = useState(null);
 
   useEffect(() => {
     if (!tenderId) {
@@ -329,6 +345,8 @@ export default function TenderDetailPanel({
     let cancelled = false;
     setLoading(true);
     setError(null);
+    setDocumentFragments({});
+    setFragmentError(null);
     Promise.all([
       api.getTender(tenderId),
       api.listTenderDocuments(tenderId).catch(() => []),
@@ -353,6 +371,30 @@ export default function TenderDetailPanel({
       cancelled = true;
     };
   }, [tenderId]);
+
+  const openDocumentFragment = async (match) => {
+    const key = String(match.document_id);
+    if (documentFragments[key]) {
+      setDocumentFragments((current) => {
+        const next = { ...current };
+        delete next[key];
+        return next;
+      });
+      return;
+    }
+    setFragmentLoadingId(key);
+    setFragmentError(null);
+    try {
+      const fragment = await api.getTenderDocumentFragment(
+        tenderId, match.document_id, match.match_offset, match.match_length
+      );
+      setDocumentFragments((current) => ({ ...current, [key]: fragment }));
+    } catch (err) {
+      setFragmentError(err?.message || "Не удалось открыть фрагмент документа");
+    } finally {
+      setFragmentLoadingId(null);
+    }
+  };
 
   const toggleFavorite = async () => {
     if (!tender) return;
@@ -556,10 +598,38 @@ export default function TenderDetailPanel({
                     {match.match_type === "wordform" ? " · словоформа" : match.match_type === "synonym" ? " · синоним" : ""}
                   </div>
                   <p>{highlightDocumentSnippet(match.snippet, match.matched_term)}</p>
+                  <button
+                    type="button"
+                    className="detail-document-match__open"
+                    onClick={() => openDocumentFragment(match)}
+                    disabled={fragmentLoadingId === String(match.document_id)}
+                  >
+                    {fragmentLoadingId === String(match.document_id)
+                      ? "Загрузка фрагмента…"
+                      : documentFragments[String(match.document_id)]
+                        ? "Скрыть фрагмент"
+                        : "Показать точный фрагмент"}
+                  </button>
+                  {documentFragments[String(match.document_id)] && (
+                    <div className="detail-document-fragment">
+                      <div className="detail-document-fragment__meta">
+                        {documentFragments[String(match.document_id)].page_number
+                          ? `Страница ${documentFragments[String(match.document_id)].page_number}`
+                          : "Страница не определена"}
+                        {" · "}
+                        Смещение в тексте: {documentFragments[String(match.document_id)].source_offset}
+                      </div>
+                      <pre>{highlightDocumentFragment(documentFragments[String(match.document_id)])}</pre>
+                      {match.file_url && (
+                        <a href={match.file_url} target="_blank" rel="noreferrer">Открыть исходный файл</a>
+                      )}
+                    </div>
+                  )}
                 </article>
               ))}
             </section>
           )}
+          {fragmentError && <p className="detail-document-fragment__error">{fragmentError}</p>}
           {relevance && (
             <section className="detail-section detail-profile-relevance">
               <SectionTitle>Соответствие поисковому профилю: {relevance.score}%</SectionTitle>
