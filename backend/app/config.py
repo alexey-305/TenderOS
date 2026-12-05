@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     # Сколько последних дней повторно проверять при ежедневной загрузке протоколов.
     # Перекрытие окна предотвращает пропуск данных после временного простоя.
     eis_protocol_lookback_days: int = 7
+    # Максимум календарных дней извещений ЕИС за один цикл/транзакцию.
+    eis_notice_batch_days: int = 14
     eis_subsystem_type: str = "PRIZ"  # подсистема размещения извещений (сами тендеры)
     eis_document_type44: str = "epNotificationEF2020"  # legacy fallback for older deployments
     # Все основные виды конкурентных извещений 44-ФЗ. У ЕИС разные типы
