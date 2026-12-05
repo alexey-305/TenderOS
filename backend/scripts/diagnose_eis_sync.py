@@ -13,19 +13,11 @@ from urllib.parse import urlsplit
 from sqlalchemy import select
 
 from app.database import fresh_session
-from app.models import Tender, TenderDocument, TenderLaw, UnmatchedProtocol
+from app.models import Tender, TenderDocument, UnmatchedProtocol
 
 
 def _digits(value: object) -> str:
     return re.sub(r"\D", "", str(value or ""))
-
-
-def _safe_url(value: str | None) -> str:
-    if not value:
-        return "(нет URL)"
-    parsed = urlsplit(value)
-    # Query/fragment могут содержать временные токены — намеренно не выводим.
-    return f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
 
 
 def _interesting_values(value, *, prefix="", depth=0):
