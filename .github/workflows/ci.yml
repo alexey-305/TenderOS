@@ -69,6 +69,17 @@ jobs:
         run: npm run build
         working-directory: frontend
 
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate local Compose configuration
+        run: |
+          cp backend/.env.example backend/.env
+          docker compose config --quiet
+      - name: Validate production Compose configuration
+        run: docker compose --env-file .env.server.example -f deploy/compose.server.yml config --quiet
+
   powershell:
     runs-on: windows-latest
     steps:
