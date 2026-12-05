@@ -73,3 +73,13 @@ async def test_export_rejects_unknown_column(db_session):
 
     assert response.status_code == 422
     assert "Неизвестные столбцы" in response.json()["detail"]
+
+
+def test_export_request_accepts_every_available_export_column():
+    from app.routers.tenders import EXPORT_COLUMNS
+    from app.schemas import TenderExportRequest
+
+    payload = TenderExportRequest(ids=[uuid.uuid4()], columns=list(EXPORT_COLUMNS))
+
+    assert len(payload.columns) == len(EXPORT_COLUMNS)
+    assert set(payload.columns) == set(EXPORT_COLUMNS)
