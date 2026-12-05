@@ -543,7 +543,7 @@ def _parse_protocol_xml(raw: bytes, source_document_type: str | None = None) -> 
     final_types = {
         "epProtocolEF2020Final", "epProtocolEF2020FinalPart",
         "epProtocolEOK3", "epProtocolEOK2020FinalPart",
-        "epProtocolEZK2020FinalPart", "epProtocolEZP2",
+        "epProtocolEZK2", "epProtocolEZK2020FinalPart", "epProtocolEZP2",
         "epProtocolEZT2020FinalPart",
     }
     is_final = source_type in final_types or root_type in final_types
