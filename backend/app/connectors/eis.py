@@ -681,12 +681,12 @@ class EisConnector(BaseConnector):
         self.last_protocol_errors: list[str] = []
 
     def _regions(self) -> list[str]:
-        configured = [
-            value.strip() for value in self.settings.eis_org_regions.split(",") if value.strip()
-        ]
+        raw_regions = getattr(self.settings, "eis_org_regions", "") or ""
+        configured = [value.strip() for value in raw_regions.split(",") if value.strip()]
         if configured:
             return list(dict.fromkeys(configured))
-        return [self.settings.eis_org_region] if self.settings.eis_org_region else []
+        legacy_region = getattr(self.settings, "eis_org_region", "") or ""
+        return [legacy_region] if legacy_region else []
 
     def _require_config(self) -> None:
         if not self.settings.eis_token:
