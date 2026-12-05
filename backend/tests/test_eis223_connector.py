@@ -601,8 +601,8 @@ def test_eis223_connector_accepts_multiple_configured_regions(monkeypatch):
 
 def test_223_cancelled_notice_overrides_published_status():
     xml = _SAMPLE_NOTICE_223_XML.replace(
-        "<ns2:cancelled>false</ns2:cancelled>",
-        "<ns2:cancelled>true</ns2:cancelled>",
+        "<cancelled>false</cancelled>",
+        "<cancelled>true</cancelled>",
     )
     card = _parse_223_notification_xml(xml.encode("utf-8"))
     assert card.data["cancelled"] is True
@@ -611,11 +611,11 @@ def test_223_cancelled_notice_overrides_published_status():
 
 def test_223_subcontractor_sme_requirement_is_structured():
     xml = _SAMPLE_NOTICE_223_XML.replace(
-        "<ns2:forSmallOrMiddle>true</ns2:forSmallOrMiddle>",
-        "<ns2:forSmallOrMiddle>false</ns2:forSmallOrMiddle>",
+        "<forSmallOrMiddle>true</forSmallOrMiddle>",
+        "<forSmallOrMiddle>false</forSmallOrMiddle>",
     ).replace(
-        "<ns2:subcontractorsRequirement>false</ns2:subcontractorsRequirement>",
-        "<ns2:subcontractorsRequirement>true</ns2:subcontractorsRequirement>",
+        "<subcontractorsRequirement>false</subcontractorsRequirement>",
+        "<subcontractorsRequirement>true</subcontractorsRequirement>",
     )
     card = _parse_223_notification_xml(xml.encode("utf-8"))
     assert card.data["sme_participation_mode"] == "required_involvement"
