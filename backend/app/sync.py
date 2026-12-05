@@ -116,12 +116,20 @@ async def sync_source(
             moscow = ZoneInfo("Europe/Moscow")
             today = datetime.now(moscow).date()
             if source.last_success_at is None:
-                start_day = today - timedelta(days=1)
+                # Первичная загрузка не должна ограничиваться только вчерашним
+                # днём: забираем настраиваемую историю, затем догоняем её
+                # пакетами EIS_NOTICE_BATCH_DAYS.
+                initial_days = max(1, get_settings().eis_initial_lookback_days)
+                start_day = today - timedelta(days=initial_days - 1)
             else:
                 last_success = source.last_success_at
                 if last_success.tzinfo is None:
                     last_success = last_success.replace(tzinfo=timezone.utc)
                 start_day = last_success.astimezone(moscow).date()
+                # 23:59:59 — завершённая дата. Полночь зарезервирована для
+                # даты с ошибкой, которую необходимо повторить без сдвига.
+                if last_success.hour == 23 and last_success.minute == 59:
+                    start_day += timedelta(days=1)
             batch_days = max(1, get_settings().eis_notice_batch_days)
             catchup_end_day = min(today, start_day + timedelta(days=batch_days - 1))
             catchup_in_progress = catchup_end_day < today
@@ -228,8 +236,11 @@ async def sync_source(
                     "следующий запуск повторит этот день"
                 )
             elif catchup_in_progress:
+                # Маркер конца обработанного дня: следующий цикл начнётся
+                # со следующей даты. Ошибочная дата, напротив, хранится в 00:00
+                # и будет повторена.
                 source.last_success_at = datetime.combine(
-                    catchup_end_day, datetime.min.time(), tzinfo=timezone.utc
+                    catchup_end_day, datetime.max.time(), tzinfo=timezone.utc
                 )
                 source.status = SourceStatus.DEGRADED
                 source.unavailability_reason = (
