@@ -38,8 +38,9 @@ MAX_DOCUMENT_ATTEMPTS = 3
 
 def _record_document_failure(document: TenderDocument, message: str) -> None:
     document.processing_attempts = (document.processing_attempts or 0) + 1
-    document.needs_reprocessing = False
-    if document.processing_attempts >= MAX_DOCUMENT_ATTEMPTS:
+    exhausted = document.processing_attempts >= MAX_DOCUMENT_ATTEMPTS
+    document.needs_reprocessing = not exhausted
+    if exhausted:
         document.processing_error = message[:2000]
     logger.warning(
         "[doc %s] попытка %d/%d: %s",
