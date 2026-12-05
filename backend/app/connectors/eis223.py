@@ -915,6 +915,7 @@ class Eis223Connector(BaseConnector):
         """Загружает публичные протоколы 223-ФЗ и события их отмены из всех настроенных регионов."""
         self._require_config()
         self.last_protocol_errors = []
+        self.last_protocol_type_stats = {}
         exact_date = self._exact_date_for(since)
         document_types = self.settings.eis_document_types_223_protocols
         if not document_types:
@@ -925,6 +926,7 @@ class Eis223Connector(BaseConnector):
         successful_types = 0
         for region in self._regions():
             for document_type in document_types:
+                stat = self.last_protocol_type_stats.setdefault(document_type, {"requests_ok": 0, "archives": 0, "xml_parsed": 0, "errors": 0})
                 try:
                     urls = await self._fetch_archive_urls(
                         exact_date=exact_date,
@@ -932,9 +934,12 @@ class Eis223Connector(BaseConnector):
                         region=region,
                     )
                     successful_types += 1
+                    stat["requests_ok"] += 1
+                    stat["archives"] += len(urls)
                     for url in urls:
                         archives.setdefault(url, (document_type, region))
                 except (ConnectorError, EisClientError) as exc:
+                    stat["errors"] += 1
                     errors.append(f"{region}/{document_type}: {exc}")
                     logger.warning(
                         "[eis223] не удалось получить тип протокола %s для региона %s: %s",
@@ -954,6 +959,7 @@ class Eis223Connector(BaseConnector):
                 response = await self.client.download(url)
                 if response.status_code != 200:
                     message = f"{region}/{document_type} {url}: HTTP {response.status_code}"
+                    stat["errors"] += 1
                     self.last_protocol_errors.append(message)
                     logger.error("[eis223] архив протоколов %s вернул HTTP %s", url, response.status_code)
                     continue
@@ -967,10 +973,13 @@ class Eis223Connector(BaseConnector):
                             )
                             protocol["file_url"] = url
                             protocols.append(protocol)
+                            stat["xml_parsed"] += 1
                         except (ConnectorError, ET.ParseError) as exc:
+                            stat["errors"] += 1
                             self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
                             logger.warning("[eis223] пропущен протокол %s: %s", name, exc)
             except (EisClientError, zipfile.BadZipFile) as exc:
+                self.last_protocol_type_stats.setdefault(document_type, {"requests_ok": 0, "archives": 0, "xml_parsed": 0, "errors": 0})["errors"] += 1
                 self.last_protocol_errors.append(f"{region}/{document_type} {url}: {exc}")
                 logger.error("[eis223] не удалось скачать/разобрать архив протоколов %s: %s", url, exc)
 
