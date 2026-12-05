@@ -128,7 +128,7 @@ def test_ai_contradiction_requires_two_real_documents_and_verifiable_quotes():
     payload["contradictions"][0]["right_document_id"] = str(uuid.uuid4())
     with pytest.raises(AIAnalysisError, match="не входящий"):
         _parse_report_json(json.dumps(payload, ensure_ascii=False), {
-            left_id: "Срок поставки — 30 дней.",
+            left_id: "Срок поставки — 30 дней с даты заключения контракта.",
             right_id: "Срок поставки — 60 дней.",
         })
 
@@ -331,6 +331,7 @@ async def test_ai_financial_conditions_update_only_source_verified_fields(db_ses
         "execution_conditions": [],
         "requirements": [],
         "risks": [],
+        "contradictions": [],
         "key_dates": [],
         "security": [],
         "financial_conditions": [
@@ -400,6 +401,7 @@ async def test_ai_report_rejects_quote_not_present_in_source_document(db_session
             "quote": "В документе такого текста нет",
         }],
         "risks": [],
+        "contradictions": [],
         "key_dates": [],
         "security": [],
         "financial_conditions": [],
