@@ -274,6 +274,7 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
     delivery_region = None
     sme_flags: list[bool] = []
     national_regime: set[str] = set()
+    national_regime_seen = False
     lots_elem = _child(data, "lots")
     if lots_elem is not None:
         for lot_idx, lot in enumerate([c for c in lots_elem if _local(c.tag) == "lot"], start=1):
@@ -297,7 +298,10 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
             sme_flag = _parse_bool(_text(_child(lot_data, "forSmallOrMiddle")))
             if sme_flag is not None:
                 sme_flags.append(sme_flag)
-            if _parse_bool(_text(_child(lot_data, "superiorityNationalRegime"))) is True:
+            superiority_flag = _parse_bool(_text(_child(lot_data, "superiorityNationalRegime")))
+            if superiority_flag is not None:
+                national_regime_seen = True
+            if superiority_flag is True:
                 national_regime.add("preference")
             
             lot_okpd2 = None
@@ -335,6 +339,7 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
                         if flag is True:
                             national_regime.add(code)
                         if flag is not None:
+                            national_regime_seen = True
                             item_regime[code] = flag
 
                     # raw_data сохраняет и те элементы XML lotItem, для
@@ -370,6 +375,21 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
     data_dict = {
         "subject": name or "",
         "procurement_category": _classify_procurement_category(name),
+        "procurement_direction": _classify_procurement_direction(name),
+        "registration_number": registration_number,
+        "purchase_method_code": _text(_child(data, "purchaseMethodCode")),
+        "purchase_code_name": purchase_code_name,
+        "version": _text(_child(data, "version")),
+        "modification_description": _text(_child(data, "modificationDescription")),
+        "is_lot_oriented": _parse_bool(_text(_child(data, "isLotOriented"))),
+        # Полный JSON исходного purchaseNoticeData: сохраняем поля XSD,
+        # которым пока не соответствуют отдельные колонки Tender (условия
+        # оплаты, аванс, отдельные требования и т. п.). Повторяющиеся XML-
+        # элементы не теряются, подписи и base64 исключены.
+        "source_xml": _xml_to_json(data),
+        "documentation_delivery": _xml_to_json(_child(data, "documentationDelivery")),
+        "application_submission_place": _text(_child(data, "applSubmisionPlace")),
+        "summing_up_place": _text(_child(data, "placingProcedure", "summingupPlace")),
         # .value, не сам enum — card.data должен оставаться JSON-сериализуемым
         # (уходит целиком в TenderOrigin.raw_payload), тот же приём, что и в
         # eis.py.
@@ -389,11 +409,17 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
         "sme_participation_mode": (
             "exclusive" if sme_flags and len(set(sme_flags)) == 1 and all(sme_flags)
             else "unrestricted" if sme_flags and len(set(sme_flags)) == 1
+            else "mixed" if sme_flags and len(set(sme_flags)) > 1
             else None
         ),
-        "participant_requirements": "Только субъекты МСП" if sme_flags and all(sme_flags) else None,
-        "national_regime": sorted(national_regime) if national_regime else None,
-        "national_regime_known": True if national_regime else None,
+        "participant_requirements": (
+            "Только субъекты МСП" if sme_flags and all(sme_flags)
+            else "Ограничение по СМП применяется не ко всем лотам"
+            if sme_flags and len(set(sme_flags)) > 1
+            else None
+        ),
+        "national_regime": sorted(national_regime) if national_regime_seen else None,
+        "national_regime_known": True if national_regime_seen else None,
         "okpd2": okpd2_first,
         "contact_person": contact_person,
         "contact_phone": contact_phone,
