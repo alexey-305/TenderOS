@@ -187,7 +187,16 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
     procedure_type = _guess_procedure_type(purchase_code_name)
 
     status_code = _text(_child(data, "status"))
-    cancelled = _parse_bool(_text(_child(data, "cancelled")))
+    cancelled_values = [
+        _parse_bool(_text(node))
+        for node in data.iter()
+        if _local(node.tag) == "cancelled"
+    ]
+    cancelled = (
+        True if any(value is True for value in cancelled_values)
+        else False if cancelled_values and all(value is False for value in cancelled_values)
+        else None
+    )
     if cancelled is True:
         status = TenderStatus.CANCELLED
     elif status_code and status_code not in _STATUS_MAP:
@@ -394,12 +403,12 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
         "modification_description": _text(_child(data, "modificationDescription")),
         "is_lot_oriented": _parse_bool(_text(_child(data, "isLotOriented"))),
         "cancelled": cancelled,
-        "emergency": _parse_bool(_text(_child(data, "emergency"))),
-        "joint_purchase": _parse_bool(_text(_child(data, "jointPurchase"))),
-        "centralized": _parse_bool(_text(_child(data, "centralized"))),
-        "delivery_place_indication": _text(_child(data, "deliveryPlaceIndication")),
-        "change_decision_date": _text(_child(data, "changeDecisionDate")),
-        "antimonopoly_decision_taken": _parse_bool(_text(_child(data, "antimonopolyDecisionTaken"))),
+        "emergency": _parse_bool(_descendant_text(data, {"emergency"})),
+        "joint_purchase": _parse_bool(_descendant_text(data, {"jointPurchase"})),
+        "centralized": _parse_bool(_descendant_text(data, {"centralized"})),
+        "delivery_place_indication": _descendant_text(data, {"deliveryPlaceIndication"}),
+        "change_decision_date": _descendant_text(data, {"changeDecisionDate"}),
+        "antimonopoly_decision_taken": _parse_bool(_descendant_text(data, {"antimonopolyDecisionTaken"})),
         "subcontractors_requirement": (
             True if any(sme_involvement_flags) else False
             if sme_involvement_flags and len(set(sme_involvement_flags)) == 1
