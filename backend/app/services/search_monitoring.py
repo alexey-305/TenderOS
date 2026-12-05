@@ -43,6 +43,7 @@ from app.models import (
 # (например, после долгого простоя мониторинга). Сам SearchTemplate.last_found_count
 # при этом отражает честное полное количество совпадений, а не урезанное.
 from app.services.search_index import IndexUnavailableError, search_template_ids
+from app.services.watch_notifications import WATCH_NOTIFICATION_TITLE
 
 MAX_NOTIFICATIONS_PER_RUN = 50
 
@@ -483,7 +484,32 @@ async def run_template_monitoring(session: AsyncSession, template: SearchTemplat
                     notifications_created += 1
 
             matched_by_id = {tender.id: tender for tender in matched_tenders}
+            already_notified: dict[uuid.UUID, datetime] = {}
+            if changed_matches:
+                recent_alerts = (
+                    await session.execute(
+                        select(Notification).where(
+                            Notification.account_id == template.account_id,
+                            Notification.related_tender_id.in_(changed_matches),
+                            or_(
+                                Notification.title == WATCH_NOTIFICATION_TITLE,
+                                Notification.title.like("Изменена закупка по шаблону%"),
+                            ),
+                        )
+                    )
+                ).scalars().all()
+                for alert in recent_alerts:
+                    if alert.related_tender_id is None:
+                        continue
+                    previous = already_notified.get(alert.related_tender_id)
+                    if previous is None or alert.created_at > previous:
+                        already_notified[alert.related_tender_id] = alert.created_at
+
             for tender_id, changes in list(changed_matches.items())[:MAX_NOTIFICATIONS_PER_RUN]:
+                latest_change_at = max(change.detected_at for change in changes)
+                alert_at = already_notified.get(tender_id)
+                if alert_at is not None and alert_at >= latest_change_at:
+                    continue
                 tender = matched_by_id.get(tender_id)
                 if tender is None:
                     continue
