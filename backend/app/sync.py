@@ -46,7 +46,7 @@ from app.config import get_settings
 from app.connectors.base import ConnectorError, ConnectorUnavailableError
 from app.connectors.registry import CONNECTORS, get_connector
 from app.database import fresh_session
-from app.models import Organization, SourceStatus, TenderSource
+from app.models import Organization, SourceStatus, TenderSource, Tender, UnmatchedProtocol
 from app.services.dedup import apply_protocol, upsert_tender_from_card
 from app.services.search_index import (
     IndexUnavailableError,
@@ -159,7 +159,6 @@ async def sync_source(
                 source.status = SourceStatus.UNAVAILABLE
                 source.unavailability_reason = str(exc)
                 if code in {"eis", "eis223", "eis615"} and since_value is not None:
-                    # Курсор остаётся на дне сбоя; предыдущие дни уже сохранены.
                     source.last_success_at = datetime.combine(
                         since_value.date(), datetime.min.time(), tzinfo=timezone.utc
                     )
@@ -179,9 +178,6 @@ async def sync_source(
 
             total_refs += len(refs)
 
-            # Коннектор может вернуть успешно разобранные архивы и одновременно
-            # сообщить об ошибках отдельных типов/архивов. Сохраняем полезные
-            # данные, но не двигаем дневной курсор через неполную дату.
             partial_errors = getattr(connector, "last_sync_errors", [])
             if partial_errors:
                 failed_day = since_value.date() if since_value is not None else None
@@ -221,28 +217,41 @@ async def sync_source(
 
                 if opensearch_ok:
                     try:
-                        # ВАЖНО: index_tender() делает полный client.index(), который
-                        # перезаписывает документ целиком. Без явной передачи
-                        # documents_text каждый повторный sync (sync запускается
-                        # периодически — Celery beat, см. app/celery_app.py) стирал бы
-                        # уже накопленный текст вложений обратно в null — найдено при
-                        # добавлении этого поля, не живой баг на проде, но реальный
-                        # регресс, который иначе проявился бы на первом же повторном
-                        # прогоне после обработки документов.
                         documents_text = await build_documents_text(session, upsert_result.tender.id)
                         await index_tender(
                             upsert_result.tender, customer_name=customer_name, documents_text=documents_text
                         )
                     except IndexUnavailableError as exc:
-                        # Запись в Postgres успешна — индексация в OpenSearch может
-                        # догнать позже (переиндексация), это не повод откатывать запись.
-                        # Раз один ping в начале прогона прошёл, а эта конкретная
-                        # попытка всё же упала — OpenSearch мог упасть посреди
-                        # прогона; честно логируем именно эту запись, но не
-                        # возвращаемся к проверке на каждой следующей.
                         logger.warning("[%s] тендер сохранён, но не проиндексирован: %s", code, exc)
 
                 persisted += 1
+
+        # Сопоставляем отложенные протоколы после появления карточек закупок.
+        reconciled_protocols = 0
+        if code in {"eis", "eis223"}:
+            pending_protocols = (
+                await session.execute(
+                    select(UnmatchedProtocol).where(
+                        UnmatchedProtocol.source_code == code,
+                        UnmatchedProtocol.purchase_number.is_not(None),
+                    )
+                )
+            ).scalars().all()
+            for pending_protocol in pending_protocols:
+                matching_tender = await session.execute(
+                    select(Tender.id).where(
+                        Tender.registry_number == pending_protocol.purchase_number
+                    ).limit(1)
+                )
+                if matching_tender.scalar_one_or_none() is None:
+                    continue
+                await apply_protocol(session, pending_protocol.raw_data, source_code=code)
+                reconciled_protocols += 1
+            if reconciled_protocols:
+                logger.info(
+                    "[%s] повторно сопоставлено ранее полученных протоколов: %d",
+                    code, reconciled_protocols,
+                )
 
         source.records_fetched_total += persisted
         if code in {"eis", "eis223", "eis615"} and since_date is None:
@@ -306,12 +315,19 @@ async def sync_protocols(
     applied = 0
     skipped = 0
     errors = 0
+    type_stats_total: dict[str, dict[str, int]] = {}
     async with fresh_session() as session:
         for day in days:
             since_value = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
             try:
                 protocols = await connector.fetch_protocols(since=since_value)
                 fetched += len(protocols)
+                for type_code, daily_stats in getattr(connector, "last_protocol_type_stats", {}).items():
+                    total = type_stats_total.setdefault(
+                        type_code, {"requests_ok": 0, "archives": 0, "xml_parsed": 0, "errors": 0}
+                    )
+                    for metric in total:
+                        total[metric] += int(daily_stats.get(metric, 0))
                 partial_errors = getattr(connector, "last_protocol_errors", [])
                 if partial_errors:
                     errors += len(partial_errors)
@@ -326,7 +342,7 @@ async def sync_protocols(
                 continue
 
             for protocol in protocols:
-                tender = await apply_protocol(session, protocol)
+                tender = await apply_protocol(session, protocol, source_code=code)
                 if tender is None:
                     skipped += 1
                     continue
@@ -334,11 +350,17 @@ async def sync_protocols(
 
         await session.commit()
 
+    for type_code, stats in type_stats_total.items():
+        logger.info(
+            "[%s] тип протокола %s: запросов успешно=%d, архивов=%d, XML разобрано=%d, ошибок=%d",
+            code, type_code, stats.get("requests_ok", 0), stats.get("archives", 0),
+            stats.get("xml_parsed", 0), stats.get("errors", 0),
+        )
     logger.info(
-        "[%s] протоколы: получено %d, применено %d, не связано с закупкой %d, ошибок %d",
+        "[%s] протоколы: получено %d, применено %d, сохранено несопоставленных %d, ошибок %d",
         code, fetched, applied, skipped, errors,
     )
-    return {"fetched": fetched, "applied": applied, "skipped": skipped, "errors": errors}
+    return {"fetched": fetched, "applied": applied, "skipped": skipped, "errors": errors, "by_type": type_stats_total}
 
 async def sync_all() -> None:
     for code in CONNECTORS:
