@@ -760,6 +760,8 @@ class Eis223Connector(BaseConnector):
         self.settings = get_settings()
         self.client = EisClient()
         self._card_cache: dict[str, RawTenderCard] = {}
+        self.last_sync_errors: list[str] = []
+        self.last_protocol_errors: list[str] = []
 
     def _require_config(self) -> None:
         if not self.settings.eis_token:
@@ -831,6 +833,7 @@ class Eis223Connector(BaseConnector):
     async def fetch_protocols(self, *, since: datetime | None = None) -> list[dict]:
         """Загружает публичные протоколы 223-ФЗ и события их отмены из ЕИС."""
         self._require_config()
+        self.last_protocol_errors = []
         exact_date = self._exact_date_for(since)
         document_types = self.settings.eis_document_types_223_protocols
         if not document_types:
@@ -852,8 +855,10 @@ class Eis223Connector(BaseConnector):
                 logger.warning("[eis223] не удалось получить тип протокола %s: %s", document_type, exc)
 
         if errors:
-            raise ConnectorUnavailableError(
-                "Неполная загрузка типов протоколов 223-ФЗ: " + "; ".join(errors)
+            self.last_protocol_errors.extend(errors)
+            logger.warning(
+                "[eis223] частичная загрузка типов протоколов: успешно %d/%d; ошибки: %s",
+                successful_types, len(document_types), "; ".join(errors),
             )
 
         protocols: list[dict] = []
@@ -876,6 +881,7 @@ class Eis223Connector(BaseConnector):
                         except ConnectorError as exc:
                             logger.warning("[eis223] пропущен протокол %s: %s", name, exc)
             except (EisClientError, zipfile.BadZipFile) as exc:
+                self.last_protocol_errors.append(f"{url}: {exc}")
                 logger.error("[eis223] не удалось скачать/разобрать архив протоколов %s: %s", url, exc)
 
         return protocols
@@ -899,6 +905,7 @@ class Eis223Connector(BaseConnector):
 
     async def list_tenders(self, *, since: datetime | None = None) -> list[RawTenderRef]:
         self._require_config()
+        self.last_sync_errors = []
         exact_date = self._exact_date_for(since)
 
         document_types = self.settings.eis_document_types_223
@@ -928,10 +935,12 @@ class Eis223Connector(BaseConnector):
                 )
 
         if errors:
-            # Любая ошибка по одному из типов оставляет дату незавершённой.
-            # Повторный запуск переобойдёт её целиком, не теряя типы закупок.
-            raise ConnectorUnavailableError(
-                "Неполная загрузка извещений 223-ФЗ: " + "; ".join(errors)
+            # Успешные типы сохраняем, но sync.py оставляет дату незавершённой
+            # и повторяет её на следующем цикле, пока не пройдут все типы.
+            self.last_sync_errors.extend(errors)
+            logger.warning(
+                "[eis223] частичная загрузка за %s: успешно типов %d/%d; ошибки: %s",
+                exact_date, successful_types, len(document_types), "; ".join(errors),
             )
 
         # Один и тот же архив может быть возвращён несколькими типами ЕИС.
@@ -943,9 +952,10 @@ class Eis223Connector(BaseConnector):
             try:
                 cards = await self._download_and_parse_archive(url)
             except EisClientError as exc:
-                raise ConnectorUnavailableError(
-                    f"Не удалось скачать/разобрать архив извещений 223-ФЗ {url}: {exc}"
-                ) from exc
+                message = f"Не удалось скачать/разобрать архив извещений 223-ФЗ {url}: {exc}"
+                self.last_sync_errors.append(message)
+                logger.error("[eis223] %s", message)
+                continue
             for card in cards:
                 self._card_cache[card.external_id] = card
                 refs.append(
