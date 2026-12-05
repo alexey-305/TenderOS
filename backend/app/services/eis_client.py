@@ -2,19 +2,9 @@
 Клиент к SOAP-сервису ЕИС (int.zakupki.gov.ru) поверх GOST-TLS.
 
 Стандартный httpx/requests не умеет в ГОСТ-шифры, поэтому основной транспорт —
-вызов системного curl, собранного с поддержкой ГОСТ (КриптоПро CSP на Mac даёт
-/opt/cprocsp/bin/curl; на Windows — через stunnel-msspi на локальный порт,
-см. EIS_BASE_URL в .env, указывающий на 127.0.0.1:<port> при использовании
-stunnel — туннель сам терминирует ГОСТ-TLS, так что в эту сторону достаточно
-обычного system curl, EIS_CURL_BINARY=curl).
-
-Подтверждено на реальном сервере (2026-11-18, через рабочий GOST-TLS туннель):
-токен передаётся НЕ HTTP-заголовком Authorization, а внутри самого SOAP-
-конверта (<soapenv:Header><individualPerson_token>...), поэтому этот клиент
-больше не добавляет Authorization сам — конверт уже содержит токен, собранный
-в app/connectors/eis.py. Для скачивания самого архива (отдельный GET по
-ссылке archiveUrl из ответа) токен, наоборот, идёт HTTP-заголовком
-individualPerson_token — это отдельный метод download().
+системный curl. При использовании stunnel SOAP и архивы интеграционного шлюза
+идут обычным HTTP до локального туннеля; stunnel устанавливает GOST-TLS-сессию
+с ЕИС. Токен SOAP передаётся внутри конверта, токен архива — HTTP-заголовком.
 """
 
 from __future__ import annotations
@@ -22,10 +12,12 @@ from __future__ import annotations
 import asyncio
 import subprocess
 from dataclasses import dataclass
+from urllib.parse import urlsplit, urlunsplit
 
 from app.config import get_settings
 
 SOAP_ACTION_GET_DOCS_IP = "http://zakupki.gov.ru/fz44/queue/ws/get-docs-ip"
+EIS_INTEGRATION_HOST = "int.zakupki.gov.ru"
 
 
 @dataclass
@@ -58,9 +50,8 @@ class EisClient:
             )
         if not self.settings.eis_curl_binary:
             raise EisClientError(
-                "EIS_CURL_BINARY не задан: стандартные HTTP-клиенты не поддерживают GOST-TLS, "
-                "нужен ГОСТ-совместимый curl (КриптоПро) либо локальный stunnel-туннель, "
-                "терминирующий GOST-TLS (тогда достаточно обычного curl)"
+                "EIS_CURL_BINARY не задан: нужен ГОСТ-совместимый curl либо локальный "
+                "stunnel-туннель, терминирующий GOST-TLS"
             )
 
     async def get_docs_ip(self, request_xml: str) -> EisResponse:
@@ -118,31 +109,48 @@ class EisClient:
 
     async def download(self, url: str, *, timeout: int = 120) -> EisBinaryResponse:
         """
-        GET по ссылке archiveUrl или публичному URL вложения из XML ЕИС.
-
-        Архивы интеграционного шлюза требуют individualPerson_token.
-        Публичные вложения zakupki.gov.ru доступны по прямой ссылке и не
-        должны получать персональный токен в HTTP-заголовке. Для filestore
-        учитываем HTTP-редиректы: URL вида file.html может перенаправлять
-        на фактическое хранилище файла.
+        Скачивает архивы интеграционного API через настроенный stunnel, если
+        EIS_BASE_URL указывает на локальный HTTP-туннель. Публичные вложения
+        скачиваются напрямую и никогда не получают персональный токен.
         """
         self._require_transport()
-        from urllib.parse import urlsplit
-
         parsed = urlsplit(url)
         if parsed.scheme not in {"http", "https"} or not parsed.hostname:
             raise EisClientError("Некорректный URL документа ЕИС")
+
         host = parsed.hostname.lower()
-        # Не используем endswith(".zakupki.gov.ru"): интеграционный шлюз
-        # int.zakupki.gov.ru тоже является поддоменом и требует токен.
+        is_integration = host == EIS_INTEGRATION_HOST
         is_public_portal = host in {"zakupki.gov.ru", "www.zakupki.gov.ru"}
+        request_url = url
+        headers: list[str] = []
+
+        if is_integration:
+            # EIS_BASE_URL в конфигурации stunnel имеет вид
+            # http://host.docker.internal:8443/eis-integration/services.
+            # Используем только его authority, сохраняя исходный путь/query
+            # архива и оригинальный HTTP Host для виртуального хоста ЕИС.
+            tunnel = urlsplit(self.settings.eis_base_url)
+            if (
+                tunnel.scheme == "http"
+                and tunnel.hostname
+                and tunnel.hostname != EIS_INTEGRATION_HOST
+            ):
+                request_url = urlunsplit((
+                    "http",
+                    tunnel.netloc,
+                    parsed.path,
+                    parsed.query,
+                    "",
+                ))
+                headers.append(f"Host: {EIS_INTEGRATION_HOST}")
+            headers.append(f"individualPerson_token: {self.settings.eis_token}")
+        elif is_public_portal:
+            headers.append("Referer: https://zakupki.gov.ru/")
 
         cmd = [
             self.settings.eis_curl_binary,
             "-sS",
             *self._extra_args(),
-            "--location",
-            "--max-redirs", "5",
             "--connect-timeout", "20",
             "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
             "-H", "Accept: */*",
@@ -150,14 +158,14 @@ class EisClient:
             "-w",
             "\n%{http_code}",
         ]
-        if is_public_portal:
-            # Вложения на основном публичном сайте не требуют интеграционного
-            # токена. Не передаём секретный заголовок порталу/редиректам.
-            cmd.extend(["-H", "Referer: https://zakupki.gov.ru/"])
-        else:
-            # Для архивов интеграционного API сохраняем подтверждённую схему.
-            cmd.extend(["-H", f"individualPerson_token: {self.settings.eis_token}"])
-        cmd.append(url)
+        if not is_integration:
+            # Только публичные вложения могут штатно перенаправляться на
+            # файловое хранилище. Для интеграционного архива не следуем
+            # редиректу автоматически, чтобы не переслать токен другому host.
+            cmd.extend(["--location", "--max-redirs", "5"])
+        for header in headers:
+            cmd.extend(["-H", header])
+        cmd.append(request_url)
 
         def _run() -> subprocess.CompletedProcess[bytes]:
             return subprocess.run(cmd, capture_output=True, timeout=timeout)
@@ -181,4 +189,9 @@ class EisClient:
             status = int(status_code.strip())
         except ValueError as exc:
             raise EisClientError(f"Не удалось разобрать код статуса curl (download): {status_code!r}") from exc
+        if is_integration and 300 <= status < 400:
+            raise EisClientError(
+                f"ЕИС перенаправила архив (HTTP {status}); автоматический переход отключён "
+                "для защиты токена. Требуется обработать Location отдельно."
+            )
         return EisBinaryResponse(status_code=status, body=body)
