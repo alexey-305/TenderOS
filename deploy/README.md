@@ -59,6 +59,50 @@ PostgreSQL; do not treat it as the primary data store. Keep database and
 OpenSearch volumes persistent. Do not use `docker compose down -v` for routine
 maintenance.
 
+## Moving the existing local database to the server
+
+Do this only during a planned maintenance window. Keep the original local
+PostgreSQL volume intact until the server has been verified.
+
+1. On the Windows development machine, create a custom-format dump:
+
+```powershell
+docker exec tender_postgres pg_dump -U tender_app -d tender_aggregator -Fc > tenderos-local.dump
+```
+
+2. Copy `tenderos-local.dump` to the server using a secure file-transfer
+   method. Do not put the dump in Git or a public file share.
+3. On the server, start only the infrastructure:
+
+```bash
+docker compose --env-file .env.server -f deploy/compose.server.yml up -d postgres opensearch redis
+```
+
+4. Restore the dump before starting the API and Celery:
+
+```bash
+docker compose --env-file .env.server -f deploy/compose.server.yml exec -T postgres \
+  sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' < tenderos-local.dump
+```
+
+5. Start the API (its startup command applies any newer Alembic migrations and
+   registers sources), then rebuild the derived OpenSearch index:
+
+```bash
+docker compose --env-file .env.server -f deploy/compose.server.yml up -d backend
+docker compose --env-file .env.server -f deploy/compose.server.yml exec backend \
+  python -m app.reindex_search_index --batch-size 250
+docker compose --env-file .env.server -f deploy/compose.server.yml up -d celery_worker celery_beat frontend caddy
+```
+
+6. Verify login, saved search templates, workboard, tender documents and the
+   source health state before switching users to the server.
+
+The PostgreSQL dump does not contain EIS credentials or the CryptoPro private
+key. Configure those separately in the server secret environment and its
+protected certificate store. Do not copy the old public prototype token into
+the new deployment.
+
 ## EIS transport boundary
 
 The EIS SOAP client already supports an external transport executable and
