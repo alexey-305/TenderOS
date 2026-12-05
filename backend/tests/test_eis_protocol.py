@@ -96,6 +96,10 @@ def test_parse_protocol_xml_extracts_commission_and_applications():
     assert protocol["protocol_number"] == "ИЭА1"
     assert protocol["final_price"] == 86517.85  # заявка с rating=1 (минимальная цена)
     assert protocol["participants_count"] == 2
+    assert protocol["protocol_type"] == "final"
+    assert protocol["is_final"] is True
+    assert protocol["source_document_type"] == "epProtocolEF2020Final"
+    assert protocol["protocol_date"] == "2026-11-24T07:50:56+04:00"
 
     assert len(protocol["commission_members"]) == 1
     assert protocol["commission_members"][0]["last_name"] == "Гарева"
@@ -109,6 +113,39 @@ def test_parse_protocol_xml_extracts_commission_and_applications():
     assert first["admitted"] is True
     assert first["admission_by_member"][0]["last_name"] == "Гарева"
     assert first["admission_by_member"][0]["admitted"] == "true"
+
+
+def test_parse_intermediate_44_protocol_preserves_xml_without_marking_final():
+    xml = """<?xml version="1.0"?>
+    <export xmlns="http://zakupki.gov.ru/oos/export/1">
+      <epProtocolEOK1>
+        <commonInfo>
+          <purchaseNumber>0360200048126000999</purchaseNumber>
+          <docNumber>ОК1</docNumber>
+          <procedureDT>2026-11-20T10:00:00+03:00</procedureDT>
+          <publishDTInEIS>2026-11-21T12:30:00+03:00</publishDTInEIS>
+        </commonInfo>
+        <protocolInfo>
+          <applicationsInfo>
+            <applicationInfo><finalPrice>100000</finalPrice></applicationInfo>
+            <applicationInfo><finalPrice>90000</finalPrice></applicationInfo>
+          </applicationsInfo>
+        </protocolInfo>
+      </epProtocolEOK1>
+    </export>"""
+    protocol = _parse_protocol_xml(
+        xml.encode("utf-8"), source_document_type="epProtocolEOK1"
+    )
+
+    assert protocol["purchase_number"] == "0360200048126000999"
+    assert protocol["protocol_number"] == "ОК1"
+    assert protocol["protocol_type"] == "intermediate"
+    assert protocol["is_final"] is False
+    assert protocol["final_price"] is None
+    assert protocol["participants_count"] is None
+    assert protocol["protocol_date"] == "2026-11-21T12:30:00+03:00"
+    assert protocol["procedure_date"] == "2026-11-20T10:00:00+03:00"
+    assert protocol["raw_data"]["commonInfo"]["purchaseNumber"] == "0360200048126000999"
 
 
 def test_apply_protocol_updates_tender_and_creates_protocol_row():
