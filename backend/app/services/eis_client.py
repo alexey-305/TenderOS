@@ -133,7 +133,9 @@ class EisClient:
         if parsed.scheme not in {"http", "https"} or not parsed.hostname:
             raise EisClientError("Некорректный URL документа ЕИС")
         host = parsed.hostname.lower()
-        is_public_portal = host == "zakupki.gov.ru" or host.endswith(".zakupki.gov.ru")
+        # Не используем endswith(".zakupki.gov.ru"): интеграционный шлюз
+        # int.zakupki.gov.ru тоже является поддоменом и требует токен.
+        is_public_portal = host in {"zakupki.gov.ru", "www.zakupki.gov.ru"}
 
         cmd = [
             self.settings.eis_curl_binary,
