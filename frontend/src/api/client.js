@@ -97,6 +97,8 @@ export const api = {
   updateTender: (id, payload) =>
     request(`/tenders/${id}`, { method: "PATCH", body: JSON.stringify(payload) }),
   listTenderDocuments: (id) => request(`/tenders/${id}/documents`),
+  getTenderDocumentFragment: (tenderId, documentId, offset, length) =>
+    request(`/tenders/${tenderId}/documents/${documentId}/fragment?${new URLSearchParams({ offset, length })}`),
   listTenderConsistency: (id) => request(`/tenders/${id}/consistency`),
   listTenderProtocols: (id) => request(`/tenders/${id}/protocols`),
   listTenderChanges: (id) => request(`/tenders/${id}/changes`),
