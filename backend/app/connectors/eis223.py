@@ -193,7 +193,7 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
         if _local(node.tag) == "cancelled"
     ]
     cancelled = (
-        True if any(value is True for value in cancelled_values)
+        True if cancelled_values and all(value is True for value in cancelled_values)
         else False if cancelled_values and all(value is False for value in cancelled_values)
         else None
     )
