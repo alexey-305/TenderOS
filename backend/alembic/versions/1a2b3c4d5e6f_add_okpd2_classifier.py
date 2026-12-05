@@ -1,7 +1,7 @@
 """Add the full hierarchical OKPD2 classifier.
 
 Revision ID: 1a2b3c4d5e6f
-Revises: 0a1b2c3d4e5f
+Revises: 3ef4a5b6c7d9
 Create Date: 2026-12-05
 """
 from typing import Sequence, Union
