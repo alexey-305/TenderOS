@@ -100,6 +100,8 @@ def test_parse_protocol_xml_extracts_commission_and_applications():
     assert protocol["is_final"] is True
     assert protocol["source_document_type"] == "epProtocolEF2020Final"
     assert protocol["protocol_date"] == "2026-11-24T07:50:56+04:00"
+    assert protocol["raw_data"]["__source_xml__"].startswith('<?xml version="1.0"')
+    assert "0360200048126000999" in protocol["raw_data"]["__source_xml__"]
 
     assert len(protocol["commission_members"]) == 1
     assert protocol["commission_members"][0]["last_name"] == "Гарева"
