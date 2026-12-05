@@ -38,6 +38,7 @@ import asyncio
 import logging
 import sys
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
@@ -105,6 +106,24 @@ async def sync_source(
             end = until_date or since_date
             days = [since_date + timedelta(days=i) for i in range((end - since_date).days + 1)]
             since_values: list[datetime | None] = [
+                datetime(d.year, d.month, d.day, tzinfo=timezone.utc) for d in days
+            ]
+        elif code in {"eis", "eis223", "eis615"}:
+            # getDocsByOrgRegion принимает только одну exactDate, поэтому
+            # timestamp last_success_at нельзя передавать как единственный
+            # инкрементальный курсор: после простоя в несколько дней иначе
+            # пропускаются все промежуточные даты. Догоняем дни по порядку.
+            moscow = ZoneInfo("Europe/Moscow")
+            today = datetime.now(moscow).date()
+            if source.last_success_at is None:
+                start_day = today - timedelta(days=1)
+            else:
+                last_success = source.last_success_at
+                if last_success.tzinfo is None:
+                    last_success = last_success.replace(tzinfo=timezone.utc)
+                start_day = last_success.astimezone(moscow).date()
+            days = [start_day + timedelta(days=i) for i in range((today - start_day).days + 1)]
+            since_values = [
                 datetime(d.year, d.month, d.day, tzinfo=timezone.utc) for d in days
             ]
         else:
