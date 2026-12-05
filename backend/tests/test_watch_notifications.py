@@ -114,3 +114,46 @@ async def test_changes_before_watch_started_do_not_create_notifications(db_sessi
     await db_session.flush()
 
     assert await run_watched_tender_change_notifications(db_session) == 0
+
+
+@pytest.mark.asyncio
+async def test_profile_change_notification_prevents_duplicate_watch_alert(db_session):
+    account = Account(name="Тест дедупликации уведомлений")
+    user = User(email=f"watch-dedupe-{uuid.uuid4().hex[:8]}@example.test", hashed_password="hash")
+    db_session.add_all([account, user])
+    await db_session.flush()
+    db_session.add(AccountMember(account_id=account.id, user_id=user.id))
+
+    tender = Tender(
+        registry_number=f"WATCH-DEDUPE-{uuid.uuid4().hex[:8]}",
+        title="Поставка оборудования",
+        subject="Поставка оборудования",
+        law=TenderLaw.FZ_44,
+    )
+    db_session.add(tender)
+    await db_session.flush()
+
+    watch_started = datetime.now(timezone.utc) - timedelta(days=1)
+    change_time = datetime.now(timezone.utc) - timedelta(minutes=5)
+    db_session.add_all([
+        TenderFavorite(account_id=account.id, tender_id=tender.id, created_at=watch_started),
+        TenderChange(
+            tender_id=tender.id,
+            kind=ChangeKind.FIELD_UPDATED,
+            field_name="nmck",
+            old_value="100000",
+            new_value="120000",
+            detected_at=change_time,
+        ),
+        Notification(
+            account_id=account.id,
+            user_id=user.id,
+            title="Изменена закупка по шаблону «Насосы»",
+            body="Обновлены сведения: НМЦК",
+            related_tender_id=tender.id,
+            created_at=datetime.now(timezone.utc) - timedelta(minutes=1),
+        ),
+    ])
+    await db_session.flush()
+
+    assert await run_watched_tender_change_notifications(db_session) == 0
