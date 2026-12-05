@@ -20,8 +20,8 @@ SOURCES = [
         status=SourceStatus.NOT_CONNECTED,
         fetch_method="Официальный интеграционный SOAP-интерфейс ЕИС поверх GOST-TLS, по токену с pmd.zakupki.gov.ru",
         unavailability_reason=(
-            "GOST-TLS туннель настроен, но токен с pmd.zakupki.gov.ru/pmd/lk/token ещё не получен — "
-            "см. backend/app/services/eis_client.py"
+            "Подключение ещё не проверено. После настройки EIS_TOKEN, EIS_ORG_REGION "
+            "и GOST-TLS транспорта запустите синхронизацию или scripts/check_eis_connection.py."
         ),
     ),
     dict(
@@ -33,7 +33,10 @@ SOURCES = [
             "Тот же SOAP-интерфейс getDocsIP/getDocsByOrgRegion, что и для 44-ФЗ, "
             "subsystemType=RI223 — тот же токен, новый не требуется"
         ),
-        unavailability_reason="См. источник 'eis' — тот же EIS_TOKEN/EIS_ORG_REGION",
+        unavailability_reason=(
+            "Подключение ещё не проверено. Используются те же EIS_TOKEN, EIS_ORG_REGION "
+            "и GOST-TLS транспорт, что и для 44-ФЗ."
+        ),
     ),
     dict(
         code="eis615",
