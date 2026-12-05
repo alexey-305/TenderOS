@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
-CODE_RE = re.compile(r"^\d{2}(?:\.\d{1,2}){0,3}(?:\.\d{3})?$")
+CODE_RE = re.compile(r"^\d{2}(?:\.\d{1,2}){0,3}(?:\.\d{1,3})?$")
 
 
 def _normalise_key(value: Any) -> str:
