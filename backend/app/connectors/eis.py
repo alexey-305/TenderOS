@@ -827,14 +827,18 @@ class EisConnector(BaseConnector):
             if response.status_code != 200:
                 logger.error("[eis] скачивание архива протоколов вернуло HTTP %s", response.status_code)
                 continue
-            with zipfile.ZipFile(io.BytesIO(response.body)) as zf:
-                for name in zf.namelist():
-                    if not name.lower().endswith(".xml"):
-                        continue
-                    try:
-                        protocols.append(_parse_protocol_xml(zf.read(name)))
-                    except ConnectorError as exc:
-                        logger.error("[eis] не удалось разобрать протокол %s: %s", name, exc)
+            try:
+                with zipfile.ZipFile(io.BytesIO(response.body)) as zf:
+                    for name in zf.namelist():
+                        if not name.lower().endswith(".xml"):
+                            continue
+                        try:
+                            protocols.append(_parse_protocol_xml(zf.read(name)))
+                        except ConnectorError as exc:
+                            logger.error("[eis] не удалось разобрать протокол %s: %s", name, exc)
+            except zipfile.BadZipFile:
+                logger.error("[eis] сервер вернул повреждённый ZIP-архив протоколов: %s", url)
+                continue
         return protocols
 
     def _default_exact_date(self) -> str:
