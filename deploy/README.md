@@ -108,6 +108,11 @@ the new deployment.
 The EIS SOAP client already supports an external transport executable and
 base URL. On the server, install a supported CryptoPro/GOST stack or a private
 gateway, then make that transport reachable only from the backend network.
+For a private HTTP tunnel gateway, configure `EIS_BASE_URL` to its internal
+SOAP URL and set `EIS_CURL_BINARY=/usr/bin/curl` (the production backend image
+includes standard curl). If CryptoPro provides its own GOST-aware curl binary,
+set `EIS_CURL_BINARY` to that installed path instead.
+
 Do not expose a tunnel listener publicly. Keep the token and certificate
 private key out of the image, repository, XML fixtures and logs. Enable
 upstream certificate verification; the old prototype's `verify=0` setting
