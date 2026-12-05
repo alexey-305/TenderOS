@@ -14,8 +14,8 @@ from openpyxl.styles import Font
 from app.database import get_db
 from app.deps import get_optional_current_account_id
 from app.models import ChangeKind, Organization, ProcedureType, Tender, TenderChange, TenderDocument, TenderFavorite, TenderLaw, TenderProtocol, TenderStatus, TenderLot
-from app.schemas import TenderChangeOut, TenderExportRequest, TenderListResponse, TenderOut, TenderProtocolOut, TenderUpdate
-from app.services.search_index import IndexUnavailableError, search_tenders
+from app.schemas import TenderChangeOut, TenderExportRequest, TenderSearchExportRequest, TenderListResponse, TenderOut, TenderProtocolOut, TenderUpdate
+from app.services.search_index import IndexUnavailableError, search_tenders, search_tender_ids_all
 from app.services.document_matches import build_document_fragment, build_document_matches
 from app.services.document_consistency import analyze_document_consistency
 
@@ -160,6 +160,112 @@ async def export_tenders_xlsx_post(
 ):
     """Экспорт выбранных или всех найденных закупок в XLSX без длинного URL."""
     return await _build_tenders_xlsx(payload.ids, payload.columns, db)
+
+
+@router.post("/export-search.xlsx")
+async def export_search_results_xlsx(
+    payload: TenderSearchExportRequest,
+    db: AsyncSession = Depends(get_db),
+    account_id: uuid.UUID | None = Depends(get_optional_current_account_id),
+):
+    """Экспорт всей выборки по фильтрам, включая результаты OpenSearch за пределами первой страницы."""
+    filters = payload.filters or {}
+    q = str(filters.get("q") or "").strip() or None
+    law_value = filters.get("law")
+    status_value = filters.get("status")
+    procedure_value = filters.get("procedure_type")
+    region = str(filters.get("region") or "").strip() or None
+    customer = str(filters.get("customer") or "").strip() or None
+    okpd2 = str(filters.get("okpd2") or "").strip() or None
+    is_favorite = filters.get("is_favorite")
+    active_only = bool(filters.get("active_only"))
+    now = datetime.now(timezone.utc)
+
+    try:
+        law = TenderLaw(law_value) if law_value else None
+        status = TenderStatus(status_value) if status_value else None
+        procedure_type = ProcedureType(procedure_value) if procedure_value else None
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Недопустимое значение фильтра: {exc}") from exc
+
+    open_search_ids: list[str] | None = None
+    if q:
+        try:
+            open_search_ids, total_hits, truncated = await search_tender_ids_all(
+                q=q, law=law.value if law else None, region=region, max_results=100_000,
+            )
+            if truncated:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"По запросу найдено {total_hits} закупок; текущий предел одного XLSX-экспорта — 100 000.",
+                )
+        except IndexUnavailableError as exc:
+            logger.warning("OpenSearch недоступен при экспорте всей выборки; используется PostgreSQL: %s", exc)
+
+    stmt = select(Tender.id)
+    if open_search_ids is not None:
+        stmt = stmt.where(Tender.id.in_([uuid.UUID(value) for value in open_search_ids]) if open_search_ids else false())
+    elif q:
+        document_match = select(TenderDocument.tender_id).where(
+            TenderDocument.is_indexed.is_(True),
+            TenderDocument.is_current.is_(True),
+            TenderDocument.extracted_text.ilike(f"%{q}%"),
+        )
+        customer_match = select(Organization.id).where(Organization.name.ilike(f"%{q}%"))
+        pattern = f"%{q}%"
+        stmt = stmt.where(or_(
+            Tender.title.ilike(pattern),
+            Tender.subject.ilike(pattern),
+            Tender.description.ilike(pattern),
+            Tender.id.in_(document_match),
+            Tender.customer_id.in_(customer_match),
+        ))
+
+    if law:
+        stmt = stmt.where(Tender.law == law)
+    if status:
+        stmt = stmt.where(Tender.status == status)
+    if region:
+        stmt = stmt.where(Tender.region == region)
+    if filters.get("min_nmck") not in (None, ""):
+        stmt = stmt.where(Tender.nmck >= float(filters["min_nmck"]))
+    if filters.get("max_nmck") not in (None, ""):
+        stmt = stmt.where(Tender.nmck <= float(filters["max_nmck"]))
+    if procedure_type:
+        stmt = stmt.where(Tender.procedure_type == procedure_type)
+    if customer:
+        if customer.isdigit() and len(customer) in (10, 12):
+            customer_match = select(Organization.id).where(Organization.inn == customer)
+        else:
+            customer_match = select(Organization.id).where(Organization.name.ilike(f"%{customer}%"))
+        stmt = stmt.where(Tender.customer_id.in_(customer_match))
+    if okpd2:
+        lot_items_text = cast(TenderLot.items, Text)
+        lot_match = select(TenderLot.tender_id).where(or_(
+            TenderLot.okpd2.ilike(f"{okpd2}%"),
+            lot_items_text.ilike(f'%"okpd2"%"{okpd2}%'),
+        ))
+        stmt = stmt.where(or_(Tender.okpd2.ilike(f"{okpd2}%"), Tender.id.in_(lot_match)))
+    if is_favorite is not None:
+        if account_id is None:
+            stmt = stmt.where(false() if bool(is_favorite) else true())
+        else:
+            favorite_ids = select(TenderFavorite.tender_id).where(TenderFavorite.account_id == account_id)
+            condition = Tender.id.in_(favorite_ids)
+            stmt = stmt.where(condition if bool(is_favorite) else ~condition)
+    if active_only:
+        stmt = stmt.where(
+            Tender.status.not_in(_CLOSED_STATUSES)
+            & (Tender.submission_end_date.is_(None) | (Tender.submission_end_date >= now))
+        )
+
+    id_result = await db.execute(stmt.order_by(Tender.submission_end_date.asc().nulls_last(), Tender.id))
+    ids = list(id_result.scalars().all())
+    if not ids:
+        raise HTTPException(status_code=404, detail="По заданным фильтрам закупки не найдены")
+    if len(ids) > 100_000:
+        raise HTTPException(status_code=413, detail="За один экспорт можно выгрузить не более 100 000 закупок")
+    return await _build_tenders_xlsx(ids, payload.columns, db)
 
 
 @router.get("", response_model=TenderListResponse)
