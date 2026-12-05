@@ -78,7 +78,9 @@ jobs:
           cp backend/.env.example backend/.env
           docker compose config --quiet
       - name: Validate production Compose configuration
-        run: docker compose --env-file .env.server.example -f deploy/compose.server.yml config --quiet
+        run: |
+          cp .env.server.example .env.server
+          docker compose --env-file .env.server -f deploy/compose.server.yml config --quiet
 
   powershell:
     runs-on: windows-latest
