@@ -326,3 +326,17 @@ def test_submission_start_date_date_only_flag():
     parsed, has_time = _parse_date_with_time_flag("2026-12-03")
     assert parsed is not None
     assert has_time is False
+
+
+def test_eis_connector_accepts_multiple_configured_regions(monkeypatch):
+    from app.config import get_settings
+    from app.connectors.eis import EisConnector
+
+    monkeypatch.setenv("EIS_ORG_REGION", "64")
+    monkeypatch.setenv("EIS_ORG_REGIONS", "64,77,78,64")
+    get_settings.cache_clear()
+    try:
+        connector = EisConnector()
+        assert connector._regions() == ["64", "77", "78"]
+    finally:
+        get_settings.cache_clear()
