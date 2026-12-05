@@ -51,11 +51,11 @@ async def test_okpd2_directory_supports_search_and_hierarchy(db_session):
     ])
     await db_session.commit()
 
-    found = await search_okpd2_codes(uuid.uuid4(), db_session, q="пшеница", limit=10)
+    found = await search_okpd2_codes(uuid.uuid4(), db_session, q="пшеница", parent_code=None, limit=10)
     assert found["loaded"] is True
     assert found["items"][0]["code"] == "01.11.1"
     assert found["source_version"] == "test"
 
-    children = await search_okpd2_codes(uuid.uuid4(), db_session, parent_code="01", limit=10)
+    children = await search_okpd2_codes(uuid.uuid4(), db_session, q=None, parent_code="01", limit=10)
     assert [item["code"] for item in children["items"]] == ["01.11"]
     assert children["items"][0]["has_children"] is True
