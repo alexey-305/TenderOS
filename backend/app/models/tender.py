@@ -326,6 +326,28 @@ class TenderProtocol(UUIDPrimaryKeyMixin, Base):
     applications: Mapped[list | None] = mapped_column(JSON, nullable=True)
 
 
+class UnmatchedProtocol(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """Исходные протоколы ЕИС, для которых закупка пока не найдена.
+
+    Не теряем XML при несовпадении номера: после появления карточки закупки
+    запись можно повторно сопоставить и перенести в tender_protocols.
+    """
+    __tablename__ = "unmatched_protocols"
+    __table_args__ = (
+        UniqueConstraint("source_code", "identity_hash", name="uq_unmatched_protocol_source_hash"),
+    )
+
+    source_code: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    purchase_number: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
+    source_document_guid: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    source_type_code: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    protocol_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    protocol_type: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    identity_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    raw_data: Mapped[dict] = mapped_column(JSON, nullable=False)
+
+
 class Contract(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "contracts"
 
