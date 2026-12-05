@@ -30,4 +30,15 @@ async def fetch_document_bytes(url: str) -> bytes:
 
     if response.status_code != 200:
         raise DocumentFetchError(f"Скачивание файла вернуло HTTP {response.status_code}: {url}")
-    return response.body
+    body = response.body or b""
+    prefix = body[:1024].lstrip().lower()
+    if prefix.startswith((b"<!doctype html", b"<html", b"<?xml")) and (
+        b"<html" in prefix or b"<!doctype html" in prefix
+    ):
+        excerpt = prefix[:180].decode("utf-8", errors="replace").replace("\\n", " ")
+        raise DocumentFetchError(
+            f"ЕИС вернула HTML вместо файла (возможна страница ошибки/авторизации): {excerpt}"
+        )
+    if not body:
+        raise DocumentFetchError("ЕИС вернула пустой файл")
+    return body
