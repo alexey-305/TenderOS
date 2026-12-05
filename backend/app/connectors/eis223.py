@@ -46,7 +46,7 @@ from app.connectors.base import (
     RawTenderCard,
     RawTenderRef,
 )
-from app.connectors.eis import _child, _local, _text, _parse_date_with_time_flag, _classify_procurement_category, _classify_procurement_direction  # честно переиспользуем, не дублируем
+from app.connectors.eis import _child, _local, _text, _descendant_text, _parse_date_with_time_flag, _classify_procurement_category, _classify_procurement_direction  # честно переиспользуем, не дублируем
 from app.models.enums import ProcedureType, TenderLaw, TenderStatus
 from app.services.eis_client import EisClient, EisClientError
 
