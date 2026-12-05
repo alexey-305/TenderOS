@@ -102,6 +102,31 @@ export const api = {
   listTenderConsistency: (id) => request(`/tenders/${id}/consistency`),
   listTenderProtocols: (id) => request(`/tenders/${id}/protocols`),
   listTenderChanges: (id) => request(`/tenders/${id}/changes`),
+  downloadTendersBySearch: async (filters, columns) => {
+    const token = getToken();
+    const response = await fetchWithTimeout(`${BASE_URL}/tenders/export-search.xlsx`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ filters, columns }),
+    }, 300000);
+    if (!response.ok) {
+      let message = response.statusText;
+      try { message = (await response.json()).detail || message; } catch {}
+      throw new ApiError(response.status, message);
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "tenderos-search-export.xlsx";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  },
   downloadTenders: async (ids, columns) => {
     const token = getToken();
     const response = await fetchWithTimeout(`${BASE_URL}/tenders/export.xlsx`, {
