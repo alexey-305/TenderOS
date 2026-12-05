@@ -1228,6 +1228,7 @@ function TenderAIAnalysis({ tenderId, documents }) {
     ["participant_requirements", "Опыт, лицензии и дополнительные требования"],
     ["execution_conditions", "Условия исполнения"],
     ["risks", "Риски"],
+    ["contradictions", "Противоречия между документами"],
     ["key_dates", "Сроки и даты"],
     ["security", "Обеспечение"],
     ["financial_conditions", "Финансовые условия"],
@@ -1276,6 +1277,25 @@ function TenderAIAnalysis({ tenderId, documents }) {
               <div className="ai-analysis__group" key={key}>
                 <h4>{title}</h4>
                 {items.map((item, index) => {
+                  if (key === "contradictions") {
+                    const leftDoc = documents.find((row) => row.id === item.left_document_id);
+                    const rightDoc = documents.find((row) => row.id === item.right_document_id);
+                    return (
+                      <article className="ai-analysis__item" key={index}>
+                        <div>{item.text}</div>
+                        <div className="ai-analysis__citation">
+                          {leftDoc ? <a href={leftDoc.file_url} target="_blank" rel="noreferrer">{leftDoc.file_name}</a> : "Первый документ"}
+                          {item.left_page_number ? <> · стр. {item.left_page_number}</> : null}
+                          {" — «"}{item.left_quote}{"»"}
+                        </div>
+                        <div className="ai-analysis__citation">
+                          {rightDoc ? <a href={rightDoc.file_url} target="_blank" rel="noreferrer">{rightDoc.file_name}</a> : "Второй документ"}
+                          {item.right_page_number ? <> · стр. {item.right_page_number}</> : null}
+                          {" — «"}{item.right_quote}{"»"}
+                        </div>
+                      </article>
+                    );
+                  }
                   const doc = documents.find((row) => row.id === item.source_document_id);
                   return (
                     <article className="ai-analysis__item" key={index}>
