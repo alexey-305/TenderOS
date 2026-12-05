@@ -1,7 +1,7 @@
 import re
 import uuid
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -511,4 +511,9 @@ class AIChatMessageCreate(BaseModel):
 
 class TenderExportRequest(BaseModel):
     ids: list[uuid.UUID] = Field(min_length=1, max_length=10000)
+    columns: list[str] = Field(default_factory=list, max_length=60)
+
+
+class TenderSearchExportRequest(BaseModel):
+    filters: dict[str, Any] = Field(default_factory=dict)
     columns: list[str] = Field(default_factory=list, max_length=60)
