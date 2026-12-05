@@ -5,7 +5,7 @@ import uuid
 import pytest
 
 from app.models import Tender, TenderDocument, TenderLaw
-from app.services.document_matches import build_document_matches, profile_search_terms
+from app.services.document_matches import build_document_fragment, build_document_matches, profile_search_terms
 
 
 @pytest.mark.asyncio
@@ -39,6 +39,8 @@ async def test_document_match_returns_file_page_and_context(db_session):
     assert rows[0]["file_name"] == "technical-specification.pdf"
     assert rows[0]["page_number"] == 2
     assert rows[0]["match_type"] == "synonym"
+    assert rows[0]["match_offset"] == document.extracted_text.index("насосная")
+    assert rows[0]["match_length"] == len("насосная")
     assert "насосная станция" in rows[0]["snippet"]
     assert "[PAGE:" not in rows[0]["snippet"]
 
@@ -65,6 +67,16 @@ async def test_document_match_finds_inflected_word_form(db_session):
     matches = await build_document_matches(db_session, [tender.id], ["насос"])
     assert matches[str(tender.id)][0]["match_type"] == "wordform"
     assert "насосами" in matches[str(tender.id)][0]["snippet"]
+
+
+def test_document_fragment_preserves_exact_match_range_and_page():
+    text = "[PAGE:1]Вводная часть.\n[PAGE:2]Нужная формулировка о поставке насосной станции и монтаже."
+    offset = text.index("насосной")
+    fragment = build_document_fragment(text, offset, len("насосной"))
+
+    assert fragment["page_number"] == 2
+    assert "[PAGE:" not in fragment["text"]
+    assert fragment["text"][fragment["match_start"]:fragment["match_end"]] == "насосной"
 
 
 def test_profile_search_terms_supports_legacy_and_multiple_terms():
