@@ -179,6 +179,24 @@ async def sync_source(
 
             total_refs += len(refs)
 
+            # Коннектор может вернуть успешно разобранные архивы и одновременно
+            # сообщить об ошибках отдельных типов/архивов. Сохраняем полезные
+            # данные, но не двигаем дневной курсор через неполную дату.
+            partial_errors = getattr(connector, "last_sync_errors", [])
+            if partial_errors:
+                failed_day = since_value.date() if since_value is not None else None
+                if failed_day is not None and (first_failed_day is None or failed_day < first_failed_day):
+                    first_failed_day = failed_day
+                source.error_count += 1
+                source.unavailability_reason = (
+                    f"Частичная загрузка за {failed_day.isoformat() if failed_day else 'неизвестную дату'}: "
+                    + "; ".join(partial_errors[:10])
+                )[:2000]
+                logger.warning(
+                    "[%s] частичная загрузка за %s: %d ошибок; дата будет повторена",
+                    code, failed_day, len(partial_errors),
+                )
+
             for ref in refs:
                 try:
                     card = await connector.get_tender_card(ref.external_id)
@@ -289,6 +307,13 @@ async def sync_protocols(code: str, *, since_date: date, until_date: date | None
             since_value = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
             try:
                 protocols = await connector.fetch_protocols(since=since_value)
+                partial_errors = getattr(connector, "last_protocol_errors", [])
+                if partial_errors:
+                    logger.warning(
+                        "[%s] частичная загрузка протоколов за %s: %d ошибок; "
+                        "скользящее окно повторит дату при следующем запуске",
+                        code, day, len(partial_errors),
+                    )
             except ConnectorError as exc:
                 logger.error("[%s] ошибка получения протоколов (дата %s): %s", code, day, exc)
                 continue
