@@ -951,7 +951,7 @@ class EisConnector(BaseConnector):
                                     stat["xml_parsed"] += 1
                                 except (ConnectorError, ET.ParseError) as exc:
                                     stat["errors"] += 1
-                        self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
+                                    self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
                                     logger.error(
                                         "[eis] не удалось разобрать протокол %s: %s", name, exc
                                     )
