@@ -251,10 +251,12 @@ async def sync_source(
                     first_failed_day, datetime.min.time(), tzinfo=timezone.utc
                 )
                 source.status = SourceStatus.DEGRADED
+                details = source.unavailability_reason
                 source.unavailability_reason = (
                     f"Не завершена синхронизация за {first_failed_day.isoformat()}; "
                     "следующий запуск повторит этот день"
-                )
+                    + (f". Причины: {details}" if details else "")
+                )[:2000]
             elif catchup_in_progress:
                 # Маркер конца обработанного дня: следующий цикл начнётся
                 # со следующей даты. Ошибочная дата, напротив, хранится в 00:00
