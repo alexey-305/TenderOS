@@ -146,6 +146,8 @@ def test_parse_notification_xml_extracts_dates_and_contact():
     assert card.data["contact_person"] == "Усманова Алия Рифатовна"
     assert card.data["contact_email"] == "UsmanovaAR@saratov.gov.ru"
     assert card.data["contact_phone"] == "8-8452-492429"
+    assert card.data["__source_xml__"].startswith('<?xml version="1.0"')
+    assert "0163200000026000123" in card.data["__source_xml__"]
 
 
 def test_extract_tender_defaults_maps_date_only_bidding_and_summarizing_dates():
