@@ -24,6 +24,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import uuid
 from dataclasses import dataclass
@@ -49,6 +50,7 @@ from app.models import (
     TenderLot,
     TenderOrigin,
     TenderProtocol,
+    UnmatchedProtocol,
     TenderSource,
     TenderVersion,
     TenderFavorite,
@@ -642,16 +644,53 @@ async def _sync_protocol_participants(
         tender.winner_organization_id = None
 
 
-async def apply_protocol(session: AsyncSession, protocol: dict) -> Tender | None:
-    """Идемпотентно сохраняет протоколы 44-ФЗ/223-ФЗ и их приложения."""
-    purchase_number = protocol.get("purchase_number")
-    if not purchase_number:
+async def apply_protocol(
+    session: AsyncSession, protocol: dict, *, source_code: str = "eis"
+) -> Tender | None:
+    """Сохраняет протокол или его исходный payload до появления закупки."""
+    purchase_number = str(protocol.get("purchase_number") or "").strip() or None
+    raw_data = protocol.get("raw_data") or protocol
+    identity_hash = hashlib.sha256(
+        json.dumps(raw_data, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
+
+    result = await session.execute(
+        select(Tender).where(Tender.registry_number == purchase_number)
+    ) if purchase_number else None
+    tender = result.scalar_one_or_none() if result is not None else None
+    if tender is None:
+        unmatched = await session.execute(
+            select(UnmatchedProtocol).where(
+                UnmatchedProtocol.source_code == source_code,
+                UnmatchedProtocol.identity_hash == identity_hash,
+            )
+        )
+        if unmatched.scalar_one_or_none() is None:
+            session.add(UnmatchedProtocol(
+                source_code=source_code,
+                purchase_number=purchase_number,
+                source_document_guid=protocol.get("source_document_guid"),
+                source_type_code=protocol.get("source_type_code"),
+                protocol_number=protocol.get("protocol_number"),
+                protocol_type=protocol.get("protocol_type") or "unknown",
+                published_at=_parse_protocol_dt(protocol.get("protocol_date")),
+                identity_hash=identity_hash,
+                raw_data=raw_data,
+            ))
+            await session.flush()
         return None
 
-    result = await session.execute(select(Tender).where(Tender.registry_number == purchase_number))
-    tender = result.scalar_one_or_none()
-    if tender is None:
-        return None
+    # Если этот документ ранее был сохранён как несопоставленный, удаляем
+    # промежуточную запись только после успешного нахождения закупки.
+    unmatched = await session.execute(
+        select(UnmatchedProtocol).where(
+            UnmatchedProtocol.source_code == source_code,
+            UnmatchedProtocol.identity_hash == identity_hash,
+        )
+    )
+    stale_unmatched = unmatched.scalar_one_or_none()
+    if stale_unmatched is not None:
+        await session.delete(stale_unmatched)
 
     protocol_type = protocol.get("protocol_type") or "final"
     is_final = protocol.get("is_final") is True or protocol_type == "final" or "protocol_type" not in protocol
