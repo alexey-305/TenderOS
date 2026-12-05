@@ -284,39 +284,44 @@ async def sync_source(
         await session.commit()
 
 
-async def sync_protocols(code: str, *, since_date: date, until_date: date | None = None) -> None:
+async def sync_protocols(
+    code: str, *, since_date: date, until_date: date | None = None
+) -> dict[str, int]:
     """
     Отдельный поток от sync_source: забирает протоколы 44-ФЗ или 223-ФЗ
     (для 223-ФЗ — все настроенные публичные documentType223, включая PAEP
     и отмены) и дозаполняет ими существующие закупки через apply_protocol.
-    Коннектор ПП РФ № 615 на текущем этапе загружает извещения, но отдельная
-    загрузка его протоколов ещё не включена. Проход не трогает
-    TenderSource.last_success_at/records_fetched_total — это дополнение,
-    а не основная синхронизация.
+    Возвращает счётчики фактически полученных, применённых и не связанных
+    с закупкой протоколов, а также ошибок частичной/полной загрузки.
     """
     connector = get_connector(code)
     if not hasattr(connector, "fetch_protocols"):
         logger.error("[%s] коннектор не поддерживает fetch_protocols", code)
-        return
+        return {"fetched": 0, "applied": 0, "skipped": 0, "errors": 1}
 
     end = until_date or since_date
     days = [since_date + timedelta(days=i) for i in range((end - since_date).days + 1)]
 
+    fetched = 0
     applied = 0
     skipped = 0
+    errors = 0
     async with fresh_session() as session:
         for day in days:
             since_value = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
             try:
                 protocols = await connector.fetch_protocols(since=since_value)
+                fetched += len(protocols)
                 partial_errors = getattr(connector, "last_protocol_errors", [])
                 if partial_errors:
+                    errors += len(partial_errors)
                     logger.warning(
                         "[%s] частичная загрузка протоколов за %s: %d ошибок; "
                         "скользящее окно повторит дату при следующем запуске",
                         code, day, len(partial_errors),
                     )
             except ConnectorError as exc:
+                errors += 1
                 logger.error("[%s] ошибка получения протоколов (дата %s): %s", code, day, exc)
                 continue
 
@@ -329,8 +334,11 @@ async def sync_protocols(code: str, *, since_date: date, until_date: date | None
 
         await session.commit()
 
-    logger.info("[%s] протоколы: применено %d, пропущено (нет закупки) %d", code, applied, skipped)
-
+    logger.info(
+        "[%s] протоколы: получено %d, применено %d, не связано с закупкой %d, ошибок %d",
+        code, fetched, applied, skipped, errors,
+    )
+    return {"fetched": fetched, "applied": applied, "skipped": skipped, "errors": errors}
 
 async def sync_all() -> None:
     for code in CONNECTORS:
