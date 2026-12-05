@@ -50,9 +50,12 @@ celery_app.conf.update(
             "task": "app.tasks.run_search_template_monitoring_task",
             "schedule": crontab(minute="*/15"),
         },
+        # Через 5 минут после мониторинга поисковых профилей: обе задачи
+        # дедуплицируют уведомления, а сдвиг окна дополнительно снижает риск
+        # параллельной отправки двух уведомлений об одном изменении.
         "watch-favorites-and-workboard-changes-every-15-minutes": {
             "task": "app.tasks.run_watched_tender_change_notifications_task",
-            "schedule": crontab(minute="*/15"),
+            "schedule": crontab(minute="5,20,35,50"),
         },
         "process-pending-documents-every-10-minutes": {
             "task": "app.tasks.process_pending_documents_task",
