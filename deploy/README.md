@@ -45,10 +45,19 @@ docker compose --env-file .env.server -f deploy/compose.server.yml pull
 docker compose --env-file .env.server -f deploy/compose.server.yml up -d --build
 ```
 
-Back up PostgreSQL regularly and test restoration. OpenSearch is a derived
-index and can be rebuilt from PostgreSQL; do not treat it as the primary data
-store. Keep database and OpenSearch volumes persistent. Do not use
-`docker compose down -v` for routine maintenance.
+Back up PostgreSQL regularly and test restoration. A manual backup can be
+created from the repository root:
+
+```bash
+bash deploy/backup-postgres.sh
+```
+
+The script writes a timestamped custom-format dump to `backups/`; keep that
+directory outside the application host as well. Schedule it with cron or the
+server's backup system. OpenSearch is a derived index and can be rebuilt from
+PostgreSQL; do not treat it as the primary data store. Keep database and
+OpenSearch volumes persistent. Do not use `docker compose down -v` for routine
+maintenance.
 
 ## EIS transport boundary
 
