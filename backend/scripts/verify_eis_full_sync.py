@@ -190,14 +190,18 @@ async def main(since: date, until: date, max_document_batches: int) -> int:
     ):
         print(f"  {label}: {after[key] - before[key]:+d}")
 
-    protocol_incomplete = any(
-        stats["errors"] > 0 or stats["skipped"] > 0
-        for stats in protocol_results.values()
-    )
-    if protocol_incomplete:
+    protocol_errors = any(stats["errors"] > 0 for stats in protocol_results.values())
+    unmatched_count = sum(stats["skipped"] for stats in protocol_results.values())
+    if unmatched_count:
         print(
-            "\nВНИМАНИЕ: загрузка протоколов неполная. "
-            "Проверьте ошибки ЕИС и протоколы, для которых не найдена закупка."
+            f"\nНесопоставленных протоколов: {unmatched_count}. "
+            "Они сохранены отдельно вместе с исходными данными и XML; "
+            "сопоставление повторится после появления карточки закупки."
+        )
+    if protocol_errors:
+        print(
+            "\nВНИМАНИЕ: загрузка протоколов неполная из-за ошибок источника/разбора. "
+            "Проверьте ошибки ЕИС в логах."
         )
 
     duplicate_total = (
@@ -220,7 +224,7 @@ async def main(since: date, until: date, max_document_batches: int) -> int:
     if after["documents_pending"] or after["documents_failed"]:
         print("\nПроверка загрузки вложений неполная: проверьте ошибки document_processing в логах.")
         return 1
-    if protocol_incomplete:
+    if protocol_errors:
         return 1
 
     print("\nПроверка завершена. Данные сохранены в PostgreSQL; повторный запуск можно использовать для проверки идемпотентности.")
