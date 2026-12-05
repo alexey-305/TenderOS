@@ -619,4 +619,4 @@ def test_223_subcontractor_sme_requirement_is_structured():
     )
     card = _parse_223_notification_xml(xml.encode("utf-8"))
     assert card.data["sme_participation_mode"] == "required_involvement"
-    assert card.data["participant_requirements"] == "Требуется привлечение субъектов МСП"
+    assert card.data["participant_requirements"] == "Требуется привлечение субъектов МСП к исполнению договора"
