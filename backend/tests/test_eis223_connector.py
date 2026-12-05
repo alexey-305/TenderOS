@@ -580,3 +580,16 @@ async def test_list_tenders_continues_when_one_223_notice_type_fails(monkeypatch
     assert refs == []
     assert len(connector.last_sync_errors) == 1
     assert any("частичная загрузка" in record.message for record in caplog.records)
+
+
+def test_eis223_connector_accepts_multiple_configured_regions(monkeypatch):
+    from app.config import get_settings
+
+    monkeypatch.setenv("EIS_ORG_REGION", "64")
+    monkeypatch.setenv("EIS_ORG_REGIONS", "64,77,78,64")
+    get_settings.cache_clear()
+    try:
+        connector = Eis223Connector()
+        assert connector._regions() == ["64", "77", "78"]
+    finally:
+        get_settings.cache_clear()
