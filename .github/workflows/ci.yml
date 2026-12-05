@@ -81,6 +81,8 @@ jobs:
         run: |
           cp .env.server.example .env.server
           docker compose --env-file .env.server -f deploy/compose.server.yml config --quiet
+      - name: Build production backend and frontend images
+        run: docker compose --env-file .env.server -f deploy/compose.server.yml build backend frontend
 
   powershell:
     runs-on: windows-latest
