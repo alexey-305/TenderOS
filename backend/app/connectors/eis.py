@@ -95,6 +95,46 @@ def _text(elem: ET.Element | None) -> str | None:
     return text or None
 
 
+def _descendant_text(elem: ET.Element | None, names: set[str]) -> str | None:
+    if elem is None:
+        return None
+    for node in elem.iter():
+        if _local(node.tag) in names:
+            value = _text(node)
+            if value:
+                return value
+    return None
+
+
+def _xml_element_to_dict(elem: ET.Element | None):
+    """JSON-представление XML без криптографических подписей и бинарных блоков."""
+    if elem is None:
+        return None
+    if _local(elem.tag).lower() in {"cryptosigns", "signature", "signaturevalue", "sign"}:
+        return None
+    children = [
+        (_local(child.tag), _xml_element_to_dict(child))
+        for child in elem
+        if _local(child.tag).lower() not in {"cryptosigns", "signature", "signaturevalue", "sign"}
+    ]
+    if not children:
+        return _text(elem)
+    result = {}
+    if elem.attrib:
+        result["_attributes"] = dict(elem.attrib)
+    for name, value in children:
+        if name in result:
+            if not isinstance(result[name], list):
+                result[name] = [result[name]]
+            result[name].append(value)
+        else:
+            result[name] = value
+    own_text = _text(elem)
+    if own_text:
+        result["_text"] = own_text
+    return result
+
+
 def _guess_region(post_address: str | None) -> str | None:
     """Грубая эвристика: берём сегмент адреса после ведущего индекса до первой запятой."""
     if not post_address:
@@ -491,36 +531,48 @@ def _parse_attachments(notice: ET.Element) -> list[dict]:
     return documents
 
 
-def _parse_protocol_xml(raw: bytes) -> dict:
-    """
-    Разбор протокола подведения итогов (документ типа epProtocolEF2020Final,
-    подсистема PRIZ — подтверждено официальным справочником nsiDocumentTypes
-    и реальным файлом протокола, выгруженным 2026-11-25).
-
-    Это публично раздаваемая версия протокола (isDistributedPublicly=true) —
-    в отличие от версии "...Final" с припиской "с информацией об участниках"
-    (isDistributedPublicly=false), здесь НЕТ имён/ИНН участников — только
-    обезличенные applicationInfo с номером заявки, итоговой ценой и местом
-    (appRating). Поэтому честно берём только то, что реально есть: итоговую
-    цену победителя (заявка с минимальным appRating, т.е. местом №1 среди
-    допущенных) и количество участников (поданных заявок). Имя победителя
-    из этого документа узнать нельзя — это не "пробел в реализации", а
-    особенность самого документа.
-    """
+def _parse_protocol_xml(raw: bytes, source_document_type: str | None = None) -> dict:
+    """Разбирает общую часть протоколов 44-ФЗ и детальные поля итогового протокола ЭА."""
     root = ET.fromstring(raw)
     notice = next((c for c in root if _local(c.tag).startswith("epProtocol")), None)
     if notice is None:
         raise ConnectorError("В XML протокола не найден корневой элемент epProtocol*")
 
+    root_type = _local(notice.tag)
+    source_type = source_document_type or root_type
+    final_types = {
+        "epProtocolEF2020Final", "epProtocolEF2020FinalPart",
+        "epProtocolEOK3", "epProtocolEOK2020FinalPart",
+        "epProtocolEZK2020FinalPart", "epProtocolEZP2",
+        "epProtocolEZT2020FinalPart",
+    }
+    is_final = source_type in final_types or root_type in final_types
+    if "evasion" in source_type.lower() or "deviation" in source_type.lower():
+        protocol_type = "evasion"
+    elif "cancel" in source_type.lower():
+        protocol_type = "cancellation"
+    else:
+        protocol_type = "final" if is_final else "intermediate"
+
     common_info = _child(notice, "commonInfo")
-    purchase_number = _text(_child(common_info, "purchaseNumber"))
-    doc_number = _text(_child(common_info, "docNumber"))
-    protocol_date_raw = _text(_child(common_info, "procedureDT")) or _text(_child(common_info, "publishDTInEIS"))
+    purchase_number = (
+        _text(_child(common_info, "purchaseNumber"))
+        or _descendant_text(notice, {"purchaseNumber"})
+    )
+    if not purchase_number:
+        raise ConnectorError(f"В протоколе {source_type} отсутствует purchaseNumber")
+    doc_number = (
+        _text(_child(common_info, "docNumber"))
+        or _descendant_text(notice, {"docNumber", "protocolNumber"})
+    )
+    procedure_date_raw = _text(_child(common_info, "procedureDT"))
+    protocol_date_raw = (
+        procedure_date_raw
+        or _text(_child(common_info, "publishDTInEIS"))
+        or _descendant_text(notice, {"publishDTInEIS", "publishDateTime", "publicationDateTime"})
+    )
 
     protocol_info = _child(notice, "protocolInfo")
-
-    # Состав комиссии — commissionInfo/commissionMembers/commissionMember,
-    # подтверждено реальным файлом (ns4:commissionMember с nameInfo/role).
     commission_members: list[dict] = []
     commission_info = _child(protocol_info, "commissionInfo")
     members_block = _child(commission_info, "commissionMembers")
@@ -539,7 +591,6 @@ def _parse_protocol_xml(raw: bytes) -> dict:
             })
 
     applications_info = _child(protocol_info, "applicationsInfo")
-
     best_price: float | None = None
     best_rating: int | None = None
     participants_count = 0
@@ -551,10 +602,6 @@ def _parse_protocol_xml(raw: bytes) -> dict:
             common = _child(app_info, "commonInfo")
             app_number = _text(_child(common, "appNumber"))
             app_dt = _text(_child(common, "appDT"))
-
-            # Построчное решение каждого члена комиссии по этой заявке —
-            # admissionResultsInfo/admissionResultInfo (отдельно от
-            # итогового admittedInfo.appAdmittedInfo ниже).
             admission_by_member: list[dict] = []
             results_info = _child(common, "admissionResultsInfo")
             if results_info is not None:
@@ -571,7 +618,7 @@ def _parse_protocol_xml(raw: bytes) -> dict:
 
             admitted_info = _child(app_info, "admittedInfo", "appAdmittedInfo")
             admitted = _text(_child(admitted_info, "admitted")) if admitted_info is not None else None
-            rating_raw = _text(_child(app_info, "admittedInfo", "appAdmittedInfo", "appRating"))
+            rating_raw = _text(_child(admitted_info, "appRating")) if admitted_info is not None else None
             price_raw = _text(_child(app_info, "finalPrice"))
             try:
                 rating = int(rating_raw) if rating_raw else None
@@ -590,21 +637,31 @@ def _parse_protocol_xml(raw: bytes) -> dict:
                 "admitted": admitted == "true",
                 "admission_by_member": admission_by_member,
             })
-
-            if admitted == "true":
+            if is_final and admitted == "true":
                 participants_count += 1
                 if rating is not None and (best_rating is None or rating < best_rating):
                     best_rating = rating
                     best_price = price
 
+    header = _child(root, "header") or _child(notice, "header")
+    source_guid = _descendant_text(header, {"guid", "documentGuid", "documentGuidEIS"})
     return {
         "purchase_number": purchase_number,
         "protocol_number": doc_number,
         "protocol_date": protocol_date_raw,
+        "procedure_date": procedure_date_raw,
+        "protocol_type": protocol_type,
+        "is_final": is_final,
+        "source_document_type": source_type,
+        "source_document_guid": source_guid,
+        "source_type_code": root_type,
+        "source_type_name": source_type,
         "final_price": best_price,
         "participants_count": participants_count or None,
         "commission_members": commission_members,
         "applications": applications,
+        "attachments": [],
+        "raw_data": _xml_element_to_dict(notice),
     }
 
 
