@@ -331,6 +331,67 @@ async def search_tenders(
     }
 
 
+async def search_tender_ids_all(
+    *, q: str, law: str | None = None, region: str | None = None,
+    batch_size: int = 1000, max_results: int = 100_000,
+) -> tuple[list[str], int, bool]:
+    """Полная выгрузка ID через scroll, не ограниченная max_result_window=10000."""
+    client = _client()
+    must = [{
+        "multi_match": {
+            "query": q,
+            "fields": [
+                "title^2", "subject", "description", "customer_name",
+                "documents_text", "participant_requirements", "advantages",
+                "delivery_address", "payment_terms", "bid_security_form", "contract_security_form",
+            ],
+            "fuzziness": "AUTO",
+        }
+    }] if q else [{"match_all": {}}]
+    filters = []
+    if law:
+        filters.append({"term": {"law": law}})
+    if region:
+        filters.append({"term": {"region": region}})
+    body = {
+        "query": {"bool": {"must": must, "filter": filters}},
+        "size": min(max(1, batch_size), 5000),
+        "track_total_hits": True,
+    }
+    scroll_id = None
+    ids: list[str] = []
+    total = 0
+    try:
+        response = await client.search(index=INDEX_NAME, body=body, scroll="2m")
+        scroll_id = response.get("_scroll_id")
+        hits = response.get("hits", {})
+        total_info = hits.get("total", 0)
+        total = total_info.get("value", 0) if isinstance(total_info, dict) else int(total_info)
+        while True:
+            batch = hits.get("hits", [])
+            if not batch:
+                break
+            remaining = max_results - len(ids)
+            ids.extend(hit["_id"] for hit in batch[:remaining])
+            if len(ids) >= max_results:
+                break
+            if not scroll_id:
+                break
+            response = await client.scroll(scroll_id=scroll_id, scroll="2m")
+            scroll_id = response.get("_scroll_id", scroll_id)
+            hits = response.get("hits", {})
+        return ids, total, total > len(ids)
+    except _TRANSPORT_ERRORS as exc:
+        raise IndexUnavailableError(f"OpenSearch недоступен при полной выгрузке: {exc}") from exc
+    finally:
+        if scroll_id:
+            try:
+                await client.clear_scroll(scroll_id=scroll_id)
+            except _TRANSPORT_ERRORS:
+                pass
+        await client.close()
+
+
 _SEARCH_SYNONYMS: dict[str, tuple[str, ...]] = {
     "насосное оборудование": ("насосы", "насосная станция"),
     "насосы": ("насосное оборудование", "насосная станция"),
