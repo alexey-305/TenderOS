@@ -5,7 +5,7 @@ from io import BytesIO
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
-from sqlalchemy import Text, case, cast, func, or_, select
+from sqlalchemy import Text, case, cast, false, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from openpyxl import Workbook
@@ -97,7 +97,7 @@ async def _build_tenders_xlsx(ids: list[uuid.UUID], columns: list[str], db: Asyn
     if not ids:
         raise HTTPException(status_code=400, detail="Передайте хотя бы один id закупки")
     if len(ids) > 10000:
-        raise HTTPException(status_code=413, detail="За один экспорт можно выгрузить не более 10 000 закупок")
+        raise HTTPException(status_code=413, detail="За один экспорт можно выгрузить не более 100 000 закупок")
     selected_columns = columns or list(EXPORT_COLUMNS)
     unknown = sorted(set(selected_columns) - set(EXPORT_COLUMNS))
     if unknown:
