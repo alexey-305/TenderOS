@@ -858,7 +858,12 @@ class EisConnector(BaseConnector):
             document_type44=document_type44 or self.settings.eis_document_type44,
             exact_date=exact_date,
         )
-        response = await self.client.get_docs_ip(envelope)
+        try:
+            response = await self.client.get_docs_ip(envelope)
+        except EisClientError as exc:
+            # Ошибка транспорта должна пройти через контракт ConnectorError:
+            # sync_source отметит источник недоступным, а не уронит Celery-задачу.
+            raise ConnectorUnavailableError(f"Не удалось обратиться к интеграционному шлюзу ЕИС: {exc}") from exc
 
         if response.status_code != 200:
             raise ConnectorUnavailableError(
