@@ -658,8 +658,13 @@ class EisConnector(BaseConnector):
         # а не успешная пустая выдача. Если хотя бы один тип отработал,
         # продолжаем с доступными архивами.
         archive_urls = list(dict.fromkeys(archive_urls))
-        if successful_types == 0 and errors:
-            raise ConnectorUnavailableError("; ".join(errors))
+        if errors:
+            # Не отмечаем дату успешно обработанной, если хотя бы один тип
+            # документов не получен. Иначе закупки этого типа будут потеряны
+            # навсегда после сдвига дневного курсора.
+            raise ConnectorUnavailableError(
+                "Неполная загрузка извещений 44-ФЗ: " + "; ".join(errors)
+            )
 
         cards_by_id: dict[str, RawTenderCard] = {}
         self._card_cache.clear()
@@ -667,8 +672,9 @@ class EisConnector(BaseConnector):
             try:
                 cards = await self._download_and_parse_archive(url)
             except EisClientError as exc:
-                logger.error("[eis] не удалось скачать/разобрать архив %s: %s", url, exc)
-                continue
+                raise ConnectorUnavailableError(
+                    f"Не удалось скачать/разобрать архив извещений 44-ФЗ {url}: {exc}"
+                ) from exc
             for card in cards:
                 # Один номер извещения может попасть в архивы разных типов
                 # при повторной публикации. Не отдаём дубли в общий sync.
@@ -822,11 +828,13 @@ class EisConnector(BaseConnector):
             try:
                 response = await self.client.download(url)
             except EisClientError as exc:
-                logger.error("[eis] не удалось скачать архив протоколов %s: %s", url, exc)
-                continue
+                raise ConnectorUnavailableError(
+                    f"Не удалось скачать архив протоколов 44-ФЗ {url}: {exc}"
+                ) from exc
             if response.status_code != 200:
-                logger.error("[eis] скачивание архива протоколов вернуло HTTP %s", response.status_code)
-                continue
+                raise ConnectorUnavailableError(
+                    f"Скачивание архива протоколов 44-ФЗ вернуло HTTP {response.status_code}"
+                )
             try:
                 with zipfile.ZipFile(io.BytesIO(response.body)) as zf:
                     for name in zf.namelist():
@@ -836,9 +844,10 @@ class EisConnector(BaseConnector):
                             protocols.append(_parse_protocol_xml(zf.read(name)))
                         except ConnectorError as exc:
                             logger.error("[eis] не удалось разобрать протокол %s: %s", name, exc)
-            except zipfile.BadZipFile:
-                logger.error("[eis] сервер вернул повреждённый ZIP-архив протоколов: %s", url)
-                continue
+            except zipfile.BadZipFile as exc:
+                raise ConnectorUnavailableError(
+                    f"ЕИС вернула повреждённый ZIP-архив протоколов 44-ФЗ: {url}"
+                ) from exc
         return protocols
 
     def _default_exact_date(self) -> str:
