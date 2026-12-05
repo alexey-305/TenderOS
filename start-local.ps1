@@ -18,7 +18,7 @@ $Python = Join-Path $Backend ".venv\\Scripts\\python.exe"
 function Start-Console([string]$Title, [string]$Directory, [string]$Command) {
     $qDir = "'" + $Directory.Replace("'", "''") + "'"
     $qTitle = "'" + $Title.Replace("'", "''") + "'"
-    $body = "$Host.UI.RawUI.WindowTitle = $qTitle; Set-Location -LiteralPath $qDir; $Command"
+    $body = "`$Host.UI.RawUI.WindowTitle = $qTitle; Set-Location -LiteralPath $qDir; $Command"
     Start-Process powershell.exe -ArgumentList @(
         "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", $body
     ) | Out-Null
