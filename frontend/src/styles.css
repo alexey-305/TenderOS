@@ -2325,6 +2325,49 @@ body {
   border-radius: 2px;
   padding: 0 1px;
 }
+.detail-document-match__open {
+  margin-top: 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 9px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+}
+.detail-document-match__open:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+.detail-document-fragment {
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-muted, var(--surface));
+}
+.detail-document-fragment__meta {
+  margin-bottom: 7px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+.detail-document-fragment pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.detail-document-fragment a {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.detail-document-fragment__error {
+  color: var(--danger, #b42318);
+  font-size: 12px;
+}
 
 
 .workspace-list__card-meta {
