@@ -93,6 +93,7 @@ def _valid_report_json(document_id: uuid.UUID) -> str:
             "national_regime": [],
             "participant_requirements": [],
             "participant_conditions": [],
+            "contradictions": [],
         },
         ensure_ascii=False,
     )
@@ -219,6 +220,40 @@ async def test_get_ai_client_without_api_key_is_unavailable(monkeypatch):
     finally:
         get_settings.cache_clear()
 
+
+
+@pytest.mark.asyncio
+async def test_get_ai_client_selects_openai_provider(monkeypatch):
+    from app.config import get_settings
+    from app.services.ai_analysis import OpenAIChatCompletionsClient
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("AI_PROVIDER", "openai")
+    monkeypatch.setenv("AI_API_KEY", "test-openai-key")
+    monkeypatch.setenv("AI_MODEL", "gpt-6.2-astra")
+    get_settings.cache_clear()
+    try:
+        client = get_ai_client()
+        assert isinstance(client, OpenAIChatCompletionsClient)
+        assert client.provider_name == "openai"
+        assert client._model == "gpt-6.2-astra"
+    finally:
+        get_settings.cache_clear()
+
+
+@pytest.mark.asyncio
+async def test_get_ai_client_rejects_unknown_provider(monkeypatch):
+    from app.config import get_settings
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("AI_PROVIDER", "unknown")
+    monkeypatch.setenv("AI_API_KEY", "test-key")
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(AIServiceUnavailableError, match="Неизвестный AI_PROVIDER"):
+            get_ai_client()
+    finally:
+        get_settings.cache_clear()
 
 
 @pytest.mark.asyncio
