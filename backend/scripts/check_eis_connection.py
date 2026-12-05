@@ -73,11 +73,14 @@ async def main(day: date, include_protocols: bool) -> int:
     settings = get_settings()
     print("Проверка конфигурации ЕИС")
     print(f"  EIS_TOKEN: {'задан' if settings.eis_token else 'НЕ ЗАДАН'}")
-    print(f"  EIS_ORG_REGION: {settings.eis_org_region or 'НЕ ЗАДАН'}")
+    regions = [
+        value.strip() for value in settings.eis_org_regions.split(",") if value.strip()
+    ] or ([settings.eis_org_region] if settings.eis_org_region else [])
+    print(f"  EIS_ORG_REGIONS: {', '.join(regions) if regions else 'НЕ ЗАДАН'}")
     print(f"  EIS_BASE_URL: {settings.eis_base_url}")
     print(f"  EIS_CURL_BINARY: {settings.eis_curl_binary or 'НЕ ЗАДАН'}")
-    if not settings.eis_token or not settings.eis_org_region or not settings.eis_curl_binary:
-        print("\nПроверка остановлена: заполните EIS_TOKEN, EIS_ORG_REGION и EIS_CURL_BINARY.")
+    if not settings.eis_token or not regions or not settings.eis_curl_binary:
+        print("\nПроверка остановлена: заполните EIS_TOKEN, EIS_ORG_REGION или EIS_ORG_REGIONS и EIS_CURL_BINARY.")
         return 2
 
     results = []
