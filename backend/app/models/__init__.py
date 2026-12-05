@@ -25,6 +25,7 @@ from app.models.tender import (
     TenderOrigin,
     TenderParticipant,
     TenderProtocol,
+    UnmatchedProtocol,
     TenderVersion,
 )
 from app.models.workspace import Comment, Notification, SavedTender, SearchTemplate, Task, TenderFavorite
@@ -58,6 +59,7 @@ __all__ = [
     "TenderOrigin",
     "TenderParticipant",
     "TenderProtocol",
+    "UnmatchedProtocol",
     "TenderVersion",
     "Comment",
     "Notification",
