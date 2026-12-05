@@ -222,6 +222,18 @@ function contractSigningInfo(tender, protocols) {
   }
 
   if (tender.law === "223-ФЗ") {
+    const competitiveProcedure = [
+      "электронный аукцион",
+      "открытый конкурс",
+      "запрос котировок",
+      "запрос предложений",
+    ].includes(tender.procedure_type);
+    if (!competitiveProcedure) {
+      return {
+        text: "Срок по части 15 статьи 3.2 Закона № 223-ФЗ установлен для конкурентных закупок. По закупке с указанным способом автоматический расчёт не выполняется: необходимо проверить положение о закупке и документацию заказчика.",
+        dates: [],
+      };
+    }
     const earliest = addCalendarDays(protocol.published_at, 10);
     const latest = addCalendarDays(protocol.published_at, 20);
     return {
