@@ -146,7 +146,7 @@ class EisClient:
             "-H", "Accept: */*",
             "-H", "Connection: close",
             "-w",
-            "\\n%{http_code}",
+            "\n%{http_code}",
         ]
         if is_public_portal:
             # Вложения на основном публичном сайте не требуют интеграционного
@@ -171,7 +171,7 @@ class EisClient:
             raise EisClientError(f"curl (download) завершился с кодом {proc.returncode}: stderr={stderr!r}")
 
         raw = proc.stdout
-        newline_idx = raw.rfind(b"\\n")
+        newline_idx = raw.rfind(b"\n")
         if newline_idx == -1:
             raise EisClientError(f"Не удалось разобрать ответ curl (download): {raw[:200]!r}")
         body, status_code = raw[:newline_idx], raw[newline_idx + 1 :]
