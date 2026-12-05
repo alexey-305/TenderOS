@@ -6,6 +6,8 @@ WORKDIR /app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         antiword \
+        ca-certificates \
+        curl \
         poppler-utils \
         tesseract-ocr \
         tesseract-ocr-rus \
