@@ -109,7 +109,7 @@ def test_ai_contradiction_requires_two_real_documents_and_verifiable_quotes():
         "text": "Срок поставки различается",
         "left_document_id": str(left_id),
         "left_page_number": None,
-        "left_quote": "Срок поставки — 30 дней.",
+        "left_quote": "Срок поставки — 30 дней с даты заключения контракта.",
         "right_document_id": str(right_id),
         "right_page_number": None,
         "right_quote": "Срок поставки — 60 дней.",
