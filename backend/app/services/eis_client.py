@@ -118,21 +118,44 @@ class EisClient:
 
     async def download(self, url: str, *, timeout: int = 120) -> EisBinaryResponse:
         """
-        GET по ссылке archiveUrl/url из ответа getDocsIP. Токен здесь передаётся
-        HTTP-заголовком individualPerson_token (подтверждено практикой интеграторов —
-        без него архив не отдаётся), не Bearer/Authorization.
+        GET по ссылке archiveUrl или публичному URL вложения из XML ЕИС.
+
+        Архивы интеграционного шлюза требуют individualPerson_token.
+        Публичные вложения zakupki.gov.ru доступны по прямой ссылке и не
+        должны получать персональный токен в HTTP-заголовке. Для filestore
+        учитываем HTTP-редиректы: URL вида file.html может перенаправлять
+        на фактическое хранилище файла.
         """
         self._require_transport()
+        from urllib.parse import urlsplit
+
+        parsed = urlsplit(url)
+        if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            raise EisClientError("Некорректный URL документа ЕИС")
+        host = parsed.hostname.lower()
+        is_public_portal = host == "zakupki.gov.ru" or host.endswith(".zakupki.gov.ru")
+
         cmd = [
             self.settings.eis_curl_binary,
             "-sS",
             *self._extra_args(),
+            "--location",
+            "--max-redirs", "5",
+            "--connect-timeout", "20",
+            "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
+            "-H", "Accept: */*",
+            "-H", "Connection: close",
             "-w",
-            "\n%{http_code}",
-            "-H",
-            f"individualPerson_token: {self.settings.eis_token}",
-            url,
+            "\\n%{http_code}",
         ]
+        if is_public_portal:
+            # Вложения на основном публичном сайте не требуют интеграционного
+            # токена. Не передаём секретный заголовок порталу/редиректам.
+            cmd.extend(["-H", "Referer: https://zakupki.gov.ru/"])
+        else:
+            # Для архивов интеграционного API сохраняем подтверждённую схему.
+            cmd.extend(["-H", f"individualPerson_token: {self.settings.eis_token}"])
+        cmd.append(url)
 
         def _run() -> subprocess.CompletedProcess[bytes]:
             return subprocess.run(cmd, capture_output=True, timeout=timeout)
@@ -140,16 +163,15 @@ class EisClient:
         try:
             proc = await asyncio.to_thread(_run)
         except subprocess.TimeoutExpired as exc:
-            raise EisClientError(f"Тайм-аут скачивания архива ЕИС ({exc.timeout} сек.)") from exc
+            raise EisClientError(f"Тайм-аут скачивания файла ЕИС ({exc.timeout} сек.)") from exc
         except (FileNotFoundError, OSError) as exc:
-            raise EisClientError(f"Не удалось запустить curl для скачивания архива ЕИС: {exc}") from exc
+            raise EisClientError(f"Не удалось запустить curl для скачивания файла ЕИС: {exc}") from exc
         if proc.returncode != 0:
             stderr = (proc.stderr or b"").decode(errors="replace").strip()
             raise EisClientError(f"curl (download) завершился с кодом {proc.returncode}: stderr={stderr!r}")
 
-        # Последняя строка вывода — код статуса (из -w), добавленная после тела.
         raw = proc.stdout
-        newline_idx = raw.rfind(b"\n")
+        newline_idx = raw.rfind(b"\\n")
         if newline_idx == -1:
             raise EisClientError(f"Не удалось разобрать ответ curl (download): {raw[:200]!r}")
         body, status_code = raw[:newline_idx], raw[newline_idx + 1 :]
