@@ -118,7 +118,7 @@ def test_ai_contradiction_requires_two_real_documents_and_verifiable_quotes():
     result = _parse_report_json(
         json.dumps(payload, ensure_ascii=False),
         {
-            left_id: "[PAGE:1] Срок поставки — 30 дней.",
+            left_id: "[PAGE:1] Срок поставки — 30 дней с даты заключения контракта.",
             right_id: "[PAGE:2] Срок поставки — 60 дней.",
         },
     )
