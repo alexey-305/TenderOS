@@ -705,7 +705,8 @@ def analyze_document_consistency(documents: list[dict[str, Any]]) -> list[dict[s
     for finding in findings:
         identity = (
             finding["code"], finding.get("expected_category"), finding.get("actual_category"),
-            finding.get("characteristic"), finding.get("expected_quantity"), finding.get("actual_quantity"),
+            finding.get("qualification_category"), finding.get("characteristic"),
+            finding.get("expected_quantity"), finding.get("actual_quantity"),
         )
         if identity in seen:
             continue
