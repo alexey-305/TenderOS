@@ -955,6 +955,7 @@ class Eis223Connector(BaseConnector):
 
         protocols: list[dict] = []
         for url, (document_type, region) in archives.items():
+            stat = self.last_protocol_type_stats.setdefault(document_type, {"requests_ok": 0, "archives": 0, "xml_parsed": 0, "errors": 0})
             try:
                 response = await self.client.download(url)
                 if response.status_code != 200:
@@ -979,7 +980,7 @@ class Eis223Connector(BaseConnector):
                             self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
                             logger.warning("[eis223] пропущен протокол %s: %s", name, exc)
             except (EisClientError, zipfile.BadZipFile) as exc:
-                self.last_protocol_type_stats.setdefault(document_type, {"requests_ok": 0, "archives": 0, "xml_parsed": 0, "errors": 0})["errors"] += 1
+                stat["errors"] += 1
                 self.last_protocol_errors.append(f"{region}/{document_type} {url}: {exc}")
                 logger.error("[eis223] не удалось скачать/разобрать архив протоколов %s: %s", url, exc)
 
