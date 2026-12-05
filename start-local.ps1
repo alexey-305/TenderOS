@@ -51,6 +51,7 @@ function Wait-Http([string]$Url, [int]$TimeoutSeconds = 90) {
 }
 
 if (-not (Test-Path (Join-Path $Root "docker-compose.yml"))) { throw "Не найден docker-compose.yml" }
+if (-not (Test-Path (Join-Path $Backend ".env"))) { throw "Не найден backend\.env. Скопируйте backend\.env.example в backend\.env и задайте секреты." }
 if (-not (Test-Path $Python)) { throw "Не найден backend\\.venv. Сначала создайте окружение и установите backend\\requirements.txt." }
 if (-not (Test-Path (Join-Path $Frontend "package.json"))) { throw "Не найден frontend\\package.json" }
 
