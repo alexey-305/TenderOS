@@ -42,6 +42,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
+from app.config import get_settings
 from app.connectors.base import ConnectorError, ConnectorUnavailableError
 from app.connectors.registry import CONNECTORS, get_connector
 from app.database import fresh_session
@@ -109,10 +110,9 @@ async def sync_source(
                 datetime(d.year, d.month, d.day, tzinfo=timezone.utc) for d in days
             ]
         elif code in {"eis", "eis223", "eis615"}:
-            # getDocsByOrgRegion принимает только одну exactDate, поэтому
-            # timestamp last_success_at нельзя передавать как единственный
-            # инкрементальный курсор: после простоя в несколько дней иначе
-            # пропускаются все промежуточные даты. Догоняем дни по порядку.
+            # getDocsByOrgRegion принимает только одну exactDate. После
+            # простоя догоняем пропущенные дни отдельными запросами, но
+            # ограничиваем размер одной транзакции.
             moscow = ZoneInfo("Europe/Moscow")
             today = datetime.now(moscow).date()
             if source.last_success_at is None:
@@ -122,16 +122,25 @@ async def sync_source(
                 if last_success.tzinfo is None:
                     last_success = last_success.replace(tzinfo=timezone.utc)
                 start_day = last_success.astimezone(moscow).date()
-            days = [start_day + timedelta(days=i) for i in range((today - start_day).days + 1)]
+            batch_days = max(1, get_settings().eis_notice_batch_days)
+            catchup_end_day = min(today, start_day + timedelta(days=batch_days - 1))
+            catchup_in_progress = catchup_end_day < today
+            days = [
+                start_day + timedelta(days=i)
+                for i in range((catchup_end_day - start_day).days + 1)
+            ]
             since_values = [
                 datetime(d.year, d.month, d.day, tzinfo=timezone.utc) for d in days
             ]
         else:
             since_values = [source.last_success_at]
+            catchup_end_day = None
+            catchup_in_progress = False
 
         total_refs = 0
         persisted = 0
         skipped = 0
+        first_failed_day: date | None = None
 
         for since_value in since_values:
             try:
@@ -139,6 +148,12 @@ async def sync_source(
             except ConnectorUnavailableError as exc:
                 source.status = SourceStatus.UNAVAILABLE
                 source.unavailability_reason = str(exc)
+                if code in {"eis", "eis223", "eis615"} and since_value is not None:
+                    # Курсор остаётся на дне сбоя; предыдущие дни уже сохранены.
+                    source.last_success_at = datetime.combine(
+                        since_value.date(), datetime.min.time(), tzinfo=timezone.utc
+                    )
+                    source.records_fetched_total += persisted
                 logger.warning("[%s] источник недоступен: %s", code, exc)
                 await session.commit()
                 return
@@ -146,6 +161,9 @@ async def sync_source(
                 source.status = SourceStatus.DEGRADED
                 source.error_count += 1
                 source.unavailability_reason = str(exc)
+                failed_day = since_value.date() if since_value is not None else None
+                if failed_day is not None and (first_failed_day is None or failed_day < first_failed_day):
+                    first_failed_day = failed_day
                 logger.error("[%s] ошибка коннектора (дата %s): %s", code, since_value, exc)
                 continue
 
@@ -198,10 +216,33 @@ async def sync_source(
 
                 persisted += 1
 
-        source.status = SourceStatus.ACTIVE if persisted or not skipped else source.status
-        source.last_success_at = datetime.now(timezone.utc)
-        source.unavailability_reason = None
         source.records_fetched_total += persisted
+        if code in {"eis", "eis223", "eis615"} and since_date is None:
+            if first_failed_day is not None:
+                source.last_success_at = datetime.combine(
+                    first_failed_day, datetime.min.time(), tzinfo=timezone.utc
+                )
+                source.status = SourceStatus.DEGRADED
+                source.unavailability_reason = (
+                    f"Не завершена синхронизация за {first_failed_day.isoformat()}; "
+                    "следующий запуск повторит этот день"
+                )
+            elif catchup_in_progress:
+                source.last_success_at = datetime.combine(
+                    catchup_end_day, datetime.min.time(), tzinfo=timezone.utc
+                )
+                source.status = SourceStatus.DEGRADED
+                source.unavailability_reason = (
+                    f"Выполняется догрузка истории; обработано по {catchup_end_day.isoformat()}"
+                )
+            else:
+                source.status = SourceStatus.ACTIVE if persisted or not skipped else source.status
+                source.last_success_at = datetime.now(timezone.utc)
+                source.unavailability_reason = None
+        else:
+            source.status = SourceStatus.ACTIVE if persisted or not skipped else source.status
+            source.last_success_at = datetime.now(timezone.utc)
+            source.unavailability_reason = None
         logger.info(
             "[%s] найдено записей: %d, сохранено: %d, пропущено: %d", code, total_refs, persisted, skipped
         )
