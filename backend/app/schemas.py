@@ -511,4 +511,4 @@ class AIChatMessageCreate(BaseModel):
 
 class TenderExportRequest(BaseModel):
     ids: list[uuid.UUID] = Field(min_length=1, max_length=10000)
-    columns: list[str] = Field(default_factory=list, max_length=40)
+    columns: list[str] = Field(default_factory=list, max_length=60)
