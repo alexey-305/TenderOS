@@ -33,6 +33,19 @@ from app.services.search_index import (
 logger = logging.getLogger("document_processing")
 
 MAX_PENDING_PER_RUN = 50
+MAX_DOCUMENT_ATTEMPTS = 3
+
+
+def _record_document_failure(document: TenderDocument, message: str) -> None:
+    document.processing_attempts = (document.processing_attempts or 0) + 1
+    document.needs_reprocessing = False
+    if document.processing_attempts >= MAX_DOCUMENT_ATTEMPTS:
+        document.processing_error = message[:2000]
+    logger.warning(
+        "[doc %s] попытка %d/%d: %s",
+        document.id, document.processing_attempts, MAX_DOCUMENT_ATTEMPTS, message,
+    )
+
 MAX_CONDITION_BACKFILL_PER_RUN = 200
 
 
@@ -75,13 +88,13 @@ async def process_document(session: AsyncSession, document: TenderDocument) -> b
     try:
         content = await fetch_document_bytes(document.file_url)
     except DocumentFetchError as exc:
-        logger.warning("[doc %s] не удалось скачать %s: %s", document.id, document.file_name, exc)
+        _record_document_failure(document, f"Ошибка скачивания: {exc}")
         return False
 
     try:
         text = extract_text(content, document.file_name)
     except DocumentTextError as exc:
-        logger.warning("[doc %s] не удалось извлечь текст из %s: %s", document.id, document.file_name, exc)
+        _record_document_failure(document, f"Ошибка извлечения текста: {exc}")
         return False
 
     if text is None:
@@ -95,6 +108,7 @@ async def process_document(session: AsyncSession, document: TenderDocument) -> b
         else:
             document.processing_error = "Текст не обнаружен: пустой документ или OCR не распознал содержимое"
         document.needs_reprocessing = False
+        document.processing_attempts = MAX_DOCUMENT_ATTEMPTS
         logger.warning("[doc %s] %s (%s)", document.id, document.processing_error, document.file_name)
         return False
 
@@ -151,6 +165,7 @@ async def process_document(session: AsyncSession, document: TenderDocument) -> b
         old_text_available = bool(document.extracted_text)
         document.content_sha256 = content_hash
         document.extracted_text = text
+        document.processing_attempts = 0
         document.is_indexed = True
         document.needs_reprocessing = False
         document.processing_error = None
@@ -265,7 +280,7 @@ async def mark_documents_for_reprocessing(
             TenderDocument.is_current.is_(True),
             TenderDocument.needs_reprocessing.is_(False),
         )
-        .values(needs_reprocessing=True, processing_error=None)
+        .values(needs_reprocessing=True, processing_error=None, processing_attempts=0)
     )
     if tender_id is not None:
         stmt = stmt.where(TenderDocument.tender_id == tender_id)
