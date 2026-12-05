@@ -561,7 +561,7 @@ async def test_list_tenders_continues_when_one_223_notice_type_fails(monkeypatch
     downloaded_archives = []
     archive_url = "https://example.invalid/223-notices.zip"
 
-    async def fake_fetch_archive_urls(*, exact_date, document_types=None):
+    async def fake_fetch_archive_urls(*, exact_date, document_types=None, region=None):
         document_type = document_types[0]
         queried_types.append(document_type)
         if document_type == "brokenNoticeType":
