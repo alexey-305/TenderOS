@@ -1231,6 +1231,8 @@ function TenderAIAnalysis({ tenderId, documents }) {
     ["key_dates", "Сроки и даты"],
     ["security", "Обеспечение"],
     ["financial_conditions", "Финансовые условия"],
+    ["national_regime", "Национальный режим"],
+    ["participant_conditions", "Условия участия субъектов МСП"],
   ];
 
   return (
