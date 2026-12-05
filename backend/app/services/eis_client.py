@@ -96,7 +96,12 @@ class EisClient:
                 timeout=60,
             )
 
-        proc = await asyncio.to_thread(_run)
+        try:
+            proc = await asyncio.to_thread(_run)
+        except subprocess.TimeoutExpired as exc:
+            raise EisClientError(f"Тайм-аут SOAP-запроса к ЕИС ({exc.timeout} сек.)") from exc
+        except (FileNotFoundError, OSError) as exc:
+            raise EisClientError(f"Не удалось запустить GOST-TLS curl для ЕИС: {exc}") from exc
         if proc.returncode != 0:
             stderr = (proc.stderr or "").strip()
             stdout_tail = (proc.stdout or "")[:500]
@@ -132,7 +137,12 @@ class EisClient:
         def _run() -> subprocess.CompletedProcess[bytes]:
             return subprocess.run(cmd, capture_output=True, timeout=timeout)
 
-        proc = await asyncio.to_thread(_run)
+        try:
+            proc = await asyncio.to_thread(_run)
+        except subprocess.TimeoutExpired as exc:
+            raise EisClientError(f"Тайм-аут скачивания архива ЕИС ({exc.timeout} сек.)") from exc
+        except (FileNotFoundError, OSError) as exc:
+            raise EisClientError(f"Не удалось запустить curl для скачивания архива ЕИС: {exc}") from exc
         if proc.returncode != 0:
             stderr = (proc.stderr or b"").decode(errors="replace").strip()
             raise EisClientError(f"curl (download) завершился с кодом {proc.returncode}: stderr={stderr!r}")
