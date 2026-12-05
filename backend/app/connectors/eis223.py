@@ -851,8 +851,10 @@ class Eis223Connector(BaseConnector):
                 errors.append(f"{document_type}: {exc}")
                 logger.warning("[eis223] не удалось получить тип протокола %s: %s", document_type, exc)
 
-        if successful_types == 0 and errors:
-            raise ConnectorUnavailableError("; ".join(errors))
+        if errors:
+            raise ConnectorUnavailableError(
+                "Неполная загрузка типов протоколов 223-ФЗ: " + "; ".join(errors)
+            )
 
         protocols: list[dict] = []
         for url, document_type in archives.items():
@@ -925,17 +927,11 @@ class Eis223Connector(BaseConnector):
                     exc,
                 )
 
-        if successful_types == 0 and errors:
-            raise ConnectorUnavailableError(
-                "Не удалось получить ни один тип извещений 223-ФЗ: " + "; ".join(errors)
-            )
         if errors:
-            logger.warning(
-                "[eis223] частичная загрузка за %s: успешно типов %d/%d; ошибки: %s",
-                exact_date,
-                successful_types,
-                len(document_types),
-                "; ".join(errors),
+            # Любая ошибка по одному из типов оставляет дату незавершённой.
+            # Повторный запуск переобойдёт её целиком, не теряя типы закупок.
+            raise ConnectorUnavailableError(
+                "Неполная загрузка извещений 223-ФЗ: " + "; ".join(errors)
             )
 
         # Один и тот же архив может быть возвращён несколькими типами ЕИС.
@@ -947,8 +943,9 @@ class Eis223Connector(BaseConnector):
             try:
                 cards = await self._download_and_parse_archive(url)
             except EisClientError as exc:
-                logger.error("[eis223] не удалось скачать/разобрать архив %s: %s", url, exc)
-                continue
+                raise ConnectorUnavailableError(
+                    f"Не удалось скачать/разобрать архив извещений 223-ФЗ {url}: {exc}"
+                ) from exc
             for card in cards:
                 self._card_cache[card.external_id] = card
                 refs.append(
