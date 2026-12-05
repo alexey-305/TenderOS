@@ -717,12 +717,19 @@ async def apply_protocol(session: AsyncSession, protocol: dict) -> Tender | None
             )
         )
     else:
+        protocol_identity = [
+            TenderProtocol.tender_id == tender.id,
+            TenderProtocol.protocol_type == protocol_type,
+            TenderProtocol.protocol_number == protocol.get("protocol_number"),
+        ]
+        source_type_code = protocol.get("source_type_code")
+        protocol_identity.append(
+            TenderProtocol.source_type_code == source_type_code
+            if source_type_code else TenderProtocol.source_type_code.is_(None)
+        )
         existing_result = await session.execute(
-            select(TenderProtocol).where(
-                TenderProtocol.tender_id == tender.id,
-                TenderProtocol.protocol_type == protocol_type,
-                TenderProtocol.protocol_number == protocol.get("protocol_number"),
-            ).order_by(TenderProtocol.published_at.desc()).limit(1)
+            select(TenderProtocol).where(*protocol_identity)
+            .order_by(TenderProtocol.published_at.desc()).limit(1)
         )
     protocol_row = existing_result.scalar_one_or_none()
 
