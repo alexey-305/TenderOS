@@ -39,6 +39,32 @@ class Settings(BaseSettings):
         "epNotificationZK2020",
         "epNotificationEP2020",
     ]
+    # Публичные типы промежуточных и итоговых протоколов 44-ФЗ.
+    # Коннектор сохраняет типы, которые удалось получить, а ошибки отдельных
+    # типов повторяет в следующих ежедневных циклах.
+    eis_document_types44_protocols: list[str] = [
+        "epProtocolEF2020Final",
+        "epProtocolEF2020FinalPart",
+        "epProtocolEF2020SubmitOffers",
+        "epProtocolEOK1",
+        "epProtocolEOK2",
+        "epProtocolEOK3",
+        "epProtocolEOKSingleApp",
+        "epProtocolEOKSinglePart",
+        "epProtocolEOKOU1",
+        "epProtocolEOKOU2",
+        "epProtocolEOK2020FirstSections",
+        "epProtocolEOK2020SecondSectionsPart",
+        "epProtocolEOK2020FinalPart",
+        "epProtocolEZK1",
+        "epProtocolEZK2",
+        "epProtocolEZK2020FinalPart",
+        "epProtocolEZP1",
+        "epProtocolEZP2",
+        "epProtocolEZT2020FinalPart",
+        "epProtocolEvasion",
+        "epProtocolDeviation",
+    ]
 
     # 223-ФЗ — тот же сервис getDocsIP/getDocsByOrgRegion, тот же токен/регион,
     # что и выше, но subsystemType=RI223 (реестр извещений 223-ФЗ) и выбор
