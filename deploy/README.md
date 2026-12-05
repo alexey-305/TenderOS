@@ -126,6 +126,28 @@ requires verifiable source-document IDs and quotations; AI contradictions must
 cite two distinct documents and both quotations are checked against the
 stored source text before the report is accepted.
 
+## Deploying on an Ubuntu server
+
+After cloning/pulling the repository on the server and preparing `.env.server`
+from `.env.server.example`, run:
+
+```bash
+bash deploy/deploy.sh
+```
+
+The script validates Docker and Compose configuration, creates a PostgreSQL
+backup before updating an already-running database, builds and starts the
+services, and waits for the backend health endpoint. It does not delete
+volumes or run destructive cleanup commands. To include a live EIS check
+from inside the backend container after deployment:
+
+```bash
+bash deploy/deploy.sh --check-eis
+```
+
+The GOST-TLS gateway must already be running on the host and reachable from
+the Docker bridge before using `--check-eis`.
+
 ## Operations
 
 ```bash
