@@ -335,6 +335,31 @@ function TenderCompareTable({ tenders, onClose }) {
     ["Регион заказчика", (t) => t.region || "—"],
     ["Способ закупки", (t) => t.procedure_type || "—"],
     ["Срок подачи заявок", (t) => formatCompareDate(t.submission_end_date, t.submission_end_date_has_time)],
+    ["Дата процедуры", (t) => formatCompareDate(t.procedure_date, t.procedure_date_has_time)],
+    ["Дата подведения итогов", (t) => formatCompareDate(t.results_date, t.results_date_has_time)],
+    ["Регион поставки", (t) => t.delivery_region || "—"],
+    ["Лоты и товарные позиции", (t) => (
+      t.lots?.length ? (
+        <div className="compare-lot-summary">
+          {t.lots.map((lot) => (
+            <div className="compare-lot-summary__lot" key={lot.id || lot.lot_number}>
+              <strong>Лот {lot.lot_number}: {lot.subject}</strong>
+              <span>НМЦК: {formatCompareMoney(lot.nmck, t.currency)}</span>
+              <span>ОКПД2: {lot.okpd2 || "не указан"}</span>
+              {lot.items?.map((item, index) => (
+                <span key={item.guid || index}>
+                  {item.name || "Позиция"} · ОКПД2 {item.okpd2 || "—"} ·
+                  {item.quantity ?? "количество не указано"} {item.unit || ""}
+                  {item.national_regime && Object.values(item.national_regime).some(Boolean)
+                    ? ` · нацрежим: ${Object.entries(item.national_regime).filter(([, value]) => value).map(([key]) => key).join(", ")}`
+                    : ""}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : "Структурированные лоты не представлены"
+    )],
     ["Обеспечение заявки", (t) => t.bid_security_required == null ? "Не определено" : t.bid_security_required ? [t.bid_security_amount != null ? formatCompareMoney(t.bid_security_amount, t.currency) : null, t.bid_security_percent != null ? `${t.bid_security_percent}%` : null, t.bid_security_form].filter(Boolean).join(" · ") || "Требуется" : "Не требуется"],
     ["Обеспечение контракта", (t) => t.contract_security_required == null ? "Не определено" : t.contract_security_required ? [t.contract_security_amount != null ? formatCompareMoney(t.contract_security_amount, t.currency) : null, t.contract_security_percent != null ? `${t.contract_security_percent}%` : null, t.contract_security_form].filter(Boolean).join(" · ") || "Требуется" : "Не требуется"],
     ["Независимая гарантия", (t) => t.independent_guarantee_required == null ? "Не определено" : t.independent_guarantee_required ? "Требуется" : "Не требуется"],
@@ -345,9 +370,6 @@ function TenderCompareTable({ tenders, onClose }) {
     ["Срок оплаты после поставки", (t) => t.payment_after_delivery_days == null ? "Не определён" : `${t.payment_after_delivery_days} дней`],
     ["Условия участия СМП", (t) => ({ exclusive: "Только для СМП", required_involvement: "Требуется привлечение СМП", unrestricted: "Не ограничено участием только СМП" })[t.sme_participation_mode] || "Не определено"],
     ["Направление закупки", (t) => ({ equipment: "Поставка оборудования", materials: "Поставка материалов", construction: "Строительно-монтажные работы", services: "Оказание услуг" })[t.procurement_direction] || "Не определено"],
-    ["Национальный режим", (t) => t.national_regime_known == null ? "Не определено" : (t.national_regime || []).length ? t.national_regime.join(", ") : "Не установлен"],
-    ["Основание национального режима", (t) => t.national_regime_basis || "—"],
-    ["Срок оплаты после поставки", (t) => t.payment_after_delivery_days == null ? "Не определён" : `${t.payment_after_delivery_days} дней`],
     ["Требования к участникам", (t) => t.participant_requirements || "Не определены"],
     ["Место поставки / исполнения", (t) => t.delivery_address || "—"],
     ["Основные характеристики объекта", (t) => t.description || t.subject || "—"],
