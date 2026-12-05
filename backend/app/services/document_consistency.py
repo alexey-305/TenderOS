@@ -315,12 +315,11 @@ _QUALIFICATION_CHECKS: tuple[tuple[str, str, re.Pattern[str], re.Pattern[str]], 
 
 
 def _qualification_requirements(text: str) -> list[dict[str, str]]:
-    """Find vague participant qualification requirements sentence by sentence.
+    """Find vague participant qualification requirements without false positives.
 
-    Specificity is evaluated inside the same sentence/line as the requirement.
-    This prevents an unrelated numeric condition elsewhere in the document from
-    masking a vague requirement, while accepting common Russian formulations
-    such as "в штате должны быть не менее 2 специалистов".
+    Each candidate is checked in its own sentence. Requirement markers are
+    intentionally explicit: a passing mention of staff, a certificate or the
+    substring "сро" inside "срок" is not a qualification requirement.
     """
     checks: tuple[tuple[str, str, re.Pattern[str], re.Pattern[str]], ...] = (
         (
@@ -335,23 +334,24 @@ def _qualification_requirements(text: str) -> list[dict[str, str]]:
         ),
         (
             "sro", "Членство в СРО",
-            re.compile(r"членств\w*\s+в\s+сро|состо\w*\s+в\s+сро|выписк\w*\s+из\s+сро|сро", re.I),
+            re.compile(r"членств\w*\s+в\s+сро|состо\w*\s+в\s+сро|выписк\w*\s+из\s+сро", re.I),
             re.compile(r"строительн\w*|проектн\w*|изыскательн\w*|уров\w*\s+ответственност\w*|вид\w*\s+работ", re.I),
         ),
         (
             "personnel", "Квалификация персонала",
-            re.compile(r"специалист\w*|персонал\w*|работник\w*|сотрудник\w*|кадр\w*", re.I),
-            re.compile(r"\bне\s+менее\s+\d+\s*(?:специалист\w*|человек|работник\w*)|\b\d+\s*(?:специалист\w*|человек|работник\w*)|образовани\w*|квалификац\w*|стаж\w*|удостоверени\w*|аттестат\w*|сертификат\w*", re.I),
+            re.compile(r"(?:наличи\w*|штат\w*|обеспеч\w*|привлеч\w*|иметь|требуется)[^.!?;]{0,120}(?:специалист\w*|персонал\w*|работник\w*|сотрудник\w*)|квалифицированн\w*\s+персонал\w*", re.I),
+            re.compile(r"\bне\s+менее\s+\d+|\b\d+\s*(?:специалист\w*|человек|работник\w*)|образовани\w*|квалификац\w*|стаж\w*|удостоверени\w*|аттестат\w*|сертификат\w*", re.I),
         ),
         (
             "resources", "Оборудование и материальные ресурсы",
-            re.compile(r"материально-техническ\w*\s+баз\w*|оборудовани\w*|техник\w*|материальн\w*\s+ресурс\w*|производственн\w*\s+баз\w*", re.I),
+            re.compile(r"(?:наличи\w*|располагать|располаг\w*|иметь|обеспеч\w*)[^.!?;]{0,140}(?:оборудовани\w*|техник\w*|ресурс\w*|баз\w*)|материально-техническ\w*\s+баз\w*", re.I),
             re.compile(r"\bне\s+менее\s+\d+|\b\d+\s*(?:единиц\w*|шт\.?|комплект\w*)|перечен\w*|список|характеристик\w*|собственност\w*|аренд\w*", re.I),
         ),
     )
+    normalized = re.sub(r"[\r\n]+", " ", text)
     sentences = [
         re.sub(r"\s+", " ", part).strip()
-        for part in re.split(r"(?<=[.!?;])\s+|[\r\n]+", text)
+        for part in re.split(r"(?<=[.!?;])\s+", normalized)
         if part.strip()
     ]
     found: list[dict[str, str]] = []
