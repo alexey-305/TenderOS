@@ -509,6 +509,20 @@ def test_extract_tender_defaults_maps_to_real_tender_columns():
 
 
 
+def test_223_notice_preserves_full_source_xml_and_method_metadata():
+    card = _parse_223_notification_xml(_SAMPLE_NOTICE_223_XML.encode("utf-8"))
+
+    assert card.data["registration_number"] == "32616634969"
+    assert card.data["purchase_method_code"] == "633980"
+    assert card.data["purchase_code_name"].startswith("Закупка у единственного поставщика")
+    assert card.data["version"] == "2"
+    assert card.data["modification_description"].startswith("Приведение технических характеристик")
+    assert card.data["documentation_delivery"]["deliveryStartDateTime"] == "2026-11-27"
+    assert card.data["source_xml"]["registrationNumber"] == "32616634969"
+    assert "cryptoSigns" not in str(card.data["source_xml"])
+    assert card.data["national_regime_known"] is True
+
+
 def test_223_submission_start_date_preserves_date_only_flag():
     from app.connectors.eis import _parse_date_with_time_flag
 
@@ -564,4 +578,5 @@ async def test_list_tenders_continues_when_one_223_notice_type_fails(monkeypatch
     # Один и тот же архив, возвращённый двумя типами, скачивается только один раз.
     assert downloaded_archives == [archive_url]
     assert refs == []
+    assert len(connector.last_sync_errors) == 1
     assert any("частичная загрузка" in record.message for record in caplog.records)
