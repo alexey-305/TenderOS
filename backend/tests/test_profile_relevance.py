@@ -109,3 +109,17 @@ def test_profile_relevance_explains_explicit_absence_of_security():
     )["tender-security-none"]
     assert result["score"] == 100
     assert any("Обеспечение заявки: прямо не предусмотрено" in reason for reason in result["reasons"])
+
+
+def test_profile_relevance_does_not_award_points_for_failed_structured_evidence():
+    tender = SimpleNamespace(
+        id="tender-wrong-law",
+        title="Поставка насосов",
+        subject="Поставка насосов",
+        description="",
+        law="223-ФЗ",
+    )
+    result = build_profile_relevance([tender], {"laws": ["44-ФЗ"]}, {})["tender-wrong-law"]
+
+    assert result["score"] == 0
+    assert any("Закон" in reason and "не подтверждено" in reason for reason in result["reasons"])
