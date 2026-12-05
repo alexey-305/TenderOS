@@ -19,6 +19,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 
 from app.celery_app import celery_app
+from app.config import get_settings
 from app.database import fresh_session
 from app.services.document_processing import process_pending_documents
 from app.services.notifications import run_notification_digests
@@ -95,8 +96,25 @@ def run_watched_tender_change_notifications_task() -> int:
     return asyncio.run(_run_watched_tender_change_notifications())
 
 
+def _sync_recent_protocols(source_code: str) -> None:
+    """Повторно проверяет скользящее окно, чтобы переживать простои планировщика."""
+    today = datetime.now(timezone.utc).date()
+    lookback_days = max(1, get_settings().eis_protocol_lookback_days)
+    since = today - timedelta(days=lookback_days - 1)
+    logger.info(
+        "[%s] ежедневная синхронизация протоколов: %s — %s",
+        source_code, since.isoformat(), today.isoformat(),
+    )
+    asyncio.run(sync_protocols(source_code, since_date=since, until_date=today))
+
+
+@celery_app.task(name="app.tasks.sync_44_protocols_task")
+def sync_44_protocols_task() -> None:
+    """Ежедневно загружает поддерживаемые протоколы 44-ФЗ из ЕИС."""
+    _sync_recent_protocols("eis")
+
+
 @celery_app.task(name="app.tasks.sync_223_protocols_task")
 def sync_223_protocols_task() -> None:
-    """Ежедневно забирает протоколы 223-ФЗ за вчера и сегодня."""
-    today = datetime.now(timezone.utc).date()
-    asyncio.run(sync_protocols("eis223", since_date=today - timedelta(days=1), until_date=today))
+    """Ежедневно загружает публичные протоколы 223-ФЗ из ЕИС."""
+    _sync_recent_protocols("eis223")
