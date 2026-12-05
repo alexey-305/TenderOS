@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from app.celery_app import celery_app
 from app.config import get_settings
@@ -98,7 +99,8 @@ def run_watched_tender_change_notifications_task() -> int:
 
 def _sync_recent_protocols(source_code: str) -> None:
     """Повторно проверяет скользящее окно, чтобы переживать простои планировщика."""
-    today = datetime.now(timezone.utc).date()
+    # exactDate у ЕИС формируется с московским смещением +03:00.
+    today = datetime.now(ZoneInfo("Europe/Moscow")).date()
     lookback_days = max(1, get_settings().eis_protocol_lookback_days)
     since = today - timedelta(days=lookback_days - 1)
     logger.info(
