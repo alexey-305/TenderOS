@@ -140,9 +140,15 @@ async def main(since: date, until: date, max_document_batches: int) -> int:
         print(f"\n[{code}] загрузка извещений и связанных сведений...")
         await sync_source(code, since_date=since, until_date=until)
 
+    protocol_results = {}
     for code in SOURCE_CODES:
         print(f"\n[{code}] загрузка протоколов...")
-        await sync_protocols(code, since_date=since, until_date=until)
+        stats = await sync_protocols(code, since_date=since, until_date=until)
+        protocol_results[code] = stats
+        print(
+            f"  Получено: {stats['fetched']}; применено к закупкам: {stats['applied']}; "
+            f"не найдено закупок: {stats['skipped']}; ошибок: {stats['errors']}"
+        )
 
     print("\nОбработка вложений извещений и протоколов...")
     processed_documents = await process_documents(max_document_batches)
@@ -161,6 +167,16 @@ async def main(since: date, until: date, max_document_batches: int) -> int:
         ("protocol_xml", "протоколов с сохранённым исходным XML"),
     ):
         print(f"  {label}: {after[key] - before[key]:+d}")
+
+    protocol_incomplete = any(
+        stats["errors"] > 0 or stats["skipped"] > 0
+        for stats in protocol_results.values()
+    )
+    if protocol_incomplete:
+        print(
+            "\nВНИМАНИЕ: загрузка протоколов неполная. "
+            "Проверьте ошибки ЕИС и протоколы, для которых не найдена закупка."
+        )
 
     duplicate_total = (
         after["duplicate_origins"]
@@ -181,6 +197,8 @@ async def main(since: date, until: date, max_document_batches: int) -> int:
 
     if after["documents_pending"] or after["documents_failed"]:
         print("\nПроверка загрузки вложений неполная: проверьте ошибки document_processing в логах.")
+        return 1
+    if protocol_incomplete:
         return 1
 
     print("\nПроверка завершена. Данные сохранены в PostgreSQL; повторный запуск можно использовать для проверки идемпотентности.")
