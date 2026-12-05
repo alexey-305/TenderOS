@@ -10,58 +10,82 @@
 
 ## Запуск на Windows (PowerShell)
 
-### 1. Инфраструктура
+### Первичная настройка
 
 ```powershell
-cd tender-aggregator
-copy backend\.env.example backend\.env
-docker compose up -d postgres opensearch redis
-```
-
-### 2. Backend
-
-```powershell
+cd $HOME\Desktop\TenderOS
+Copy-Item backend\.env.example backend\.env
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
 alembic upgrade head
-python -m app.seed_sources        # честный реестр источников (все not_connected, пока нет интеграций)
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+cd ..\frontend
+npm ci
 ```
 
-Swagger: http://localhost:8000/docs
+Откройте `backend\.env` и задайте собственный `JWT_SECRET`, а для синхронизации ЕИС —
+`EIS_TOKEN` и `EIS_ORG_REGION`. Токен хранится только в локальном `.env`, который
+не коммитится. Без токена приложение запускается, но ЕИС не синхронизируется.
 
-Тесты (идут против настоящего Postgres из docker-compose, не против заглушки):
+### Обычный запуск
+
+Из корня репозитория:
 
 ```powershell
+.\start-local.ps1
+```
+
+Скрипт:
+
+1. Проверяет Docker Engine.
+2. Запускает PostgreSQL, OpenSearch и Redis и ждёт их healthcheck.
+3. Если найден локальный `stunnel-msspi`, поднимает туннель ЕИС и направляет
+   API/Celery через `127.0.0.1:8443`.
+4. Применяет миграции и регистрирует источники.
+5. Запускает FastAPI, Celery worker, Celery beat и Vite в отдельных окнах.
+
+Пути к туннелю можно передать явно:
+
+```powershell
+.\start-local.ps1 -TunnelDir "D:\eis-tunnel\stunnel-msspi" -TunnelConf "D:\eis-tunnel\stunnel.conf"
+```
+
+Без туннеля:
+
+```powershell
+.\start-local.ps1 -SkipEisTunnel
+```
+
+Открыть: http://localhost:5173. API: http://localhost:8000/docs.
+Проверка backend: http://localhost:8000/api/health.
+
+### Ручной запуск и тесты
+
+Инфраструктура отдельно:
+
+```powershell
+docker compose up -d postgres opensearch redis
+docker compose ps
+```
+
+Backend и Celery запускаются из `backend\` через виртуальное окружение.
+На Windows для Celery Worker используется `--pool=solo`. Frontend запускается
+из `frontend\` командой `npm run dev`.
+
+Backend-тесты:
+
+```powershell
+cd backend
+.\.venv\Scripts\Activate.ps1
 pytest
 ```
 
-Планировщик (Celery + Redis, этап 8) — опционально, отдельными терминалами:
-
-```powershell
-celery -A app.celery_app.celery_app worker --loglevel=INFO --pool=solo
-celery -A app.celery_app.celery_app beat --loglevel=INFO
-```
-
-(`--pool=solo` нужен на Windows — стандартный `prefork`-пул там не работает.)
-
-### 3. Frontend
-
-```powershell
-cd ..\frontend
-npm install
-npm run dev
-```
-
-Открыть: http://localhost:5173 — без входа редиректит на `/login`.
-Первый запуск: `/register` (email + пароль + название компании), дальше токен
-хранится в localStorage и подставляется во все запросы. Если backend упал
-посреди работы (а не 401 по токену) — страницы молча показывают тестовые
-данные (видно по жёлтой плашке "Бэкенд недоступен"); просроченный/невалидный
-токен вместо этого честно разлогинивает и уводит на `/login`.
+Полный Docker Compose также содержит контейнеры backend, Celery worker и beat.
+Внутри контейнеров адреса БД, OpenSearch и Redis автоматически переопределяются
+на имена compose-сервисов; локальный Windows stunnel в контейнеры не пробрасывается.
+Для контейнерного запуска ЕИС нужен отдельный сетевой транспорт, настроенный
+для контейнерной/серверной среды.
 
 ## Структура backend
 
