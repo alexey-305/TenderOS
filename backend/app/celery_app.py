@@ -39,9 +39,13 @@ celery_app.conf.update(
             "task": "app.tasks.sync_all_task",
             "schedule": crontab(minute="*/15"),
         },
-        # Протоколы 223-ФЗ загружаются отдельным потоком раз в сутки:
-        # каждый запуск проверяет вчера и сегодня, повторные XML не дублируются
-        # благодаря GUID исходного документа.
+        # Протоколы загружаются отдельно от извещений. Оба потока используют
+        # скользящее окно EIS_PROTOCOL_LOOKBACK_DAYS: кратковременный простой
+        # Beat/Worker не приводит к потере документов за пропущенные дни.
+        "sync-44-protocols-daily": {
+            "task": "app.tasks.sync_44_protocols_task",
+            "schedule": crontab(hour=6, minute=20),
+        },
         "sync-223-protocols-daily": {
             "task": "app.tasks.sync_223_protocols_task",
             "schedule": crontab(hour=6, minute=27),
