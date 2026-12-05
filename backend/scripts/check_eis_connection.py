@@ -14,7 +14,15 @@ import asyncio
 import logging
 import sys
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from zoneinfo import ZoneInfo
+
+# При запуске файла напрямую Python добавляет в sys.path каталог scripts,
+# но не корень backend. Добавляем его, чтобы импорты app.* работали и при
+# вызове `python scripts/check_eis_connection.py` из start-local.ps1.
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
 from app.config import get_settings
 from app.connectors.registry import get_connector
