@@ -197,8 +197,34 @@ def test_apply_protocol_updates_tender_and_creates_protocol_row():
             ).scalars().all()
             assert len(rows2) == 1
 
+            # Безномерные протоколы одного типа, опубликованные в разные дни,
+            # должны оставаться разными документами. Повтор того же документа
+            # при этом обязан обновлять существующую строку.
+            anonymous = {
+                **protocol,
+                "protocol_number": None,
+                "source_document_guid": None,
+                "source_type_code": "epProtocolNoNumber",
+                "protocol_date": "2026-11-25T10:00:00+03:00",
+            }
+            await apply_protocol(session, anonymous)
+            await apply_protocol(session, anonymous)
+            another_day = {
+                **anonymous,
+                "protocol_date": "2026-11-26T10:00:00+03:00",
+            }
+            await apply_protocol(session, another_day)
+            await session.commit()
+            rows3 = (
+                await session.execute(
+                    select(TenderProtocol).where(TenderProtocol.tender_id == tender.id)
+                )
+            ).scalars().all()
+            assert len(rows3) == 3
+
             # уборка
-            await session.delete(rows2[0])
+            for row in rows3:
+                await session.delete(row)
             await session.delete(tender)
             await session.delete(org)
             await session.commit()
