@@ -88,10 +88,9 @@ def build_profile_relevance(tenders: Iterable, filters: dict, document_matches: 
 
         def confirm(condition: bool, label: str) -> None:
             nonlocal structural_count
-            if condition:
-                structural_count += 1
-                scores.append(100)
-                reasons.append(label)
+            structural_count += 1
+            scores.append(100 if condition else 0)
+            reasons.append(label if condition else f"{label} — не подтверждено")
 
         laws = _as_list(filters.get("laws") or ([filters["law"]] if filters.get("law") else []))
         if laws:
