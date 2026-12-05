@@ -125,10 +125,12 @@ async def sync_source(
                 last_success = source.last_success_at
                 if last_success.tzinfo is None:
                     last_success = last_success.replace(tzinfo=timezone.utc)
-                start_day = last_success.astimezone(moscow).date()
-                # 23:59:59 — завершённая дата. Полночь зарезервирована для
-                # даты с ошибкой, которую необходимо повторить без сдвига.
-                if last_success.hour == 23 and last_success.minute == 59:
+                last_success_local = last_success.astimezone(moscow)
+                start_day = last_success_local.date()
+                # Маркер 23:59:59 по Москве означает завершённую дату.
+                # Ошибочная дата хранится в 00:00 UTC (03:00 МСК) и
+                # повторяется без сдвига.
+                if last_success_local.hour == 23 and last_success_local.minute == 59:
                     start_day += timedelta(days=1)
             batch_days = max(1, get_settings().eis_notice_batch_days)
             catchup_end_day = min(today, start_day + timedelta(days=batch_days - 1))
@@ -240,7 +242,8 @@ async def sync_source(
                 # со следующей даты. Ошибочная дата, напротив, хранится в 00:00
                 # и будет повторена.
                 source.last_success_at = datetime.combine(
-                    catchup_end_day, datetime.max.time(), tzinfo=timezone.utc
+                    catchup_end_day, datetime.min.time().replace(hour=20, minute=59, second=59),
+                    tzinfo=timezone.utc,
                 )
                 source.status = SourceStatus.DEGRADED
                 source.unavailability_reason = (
