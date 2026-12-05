@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     # Регион по КЛАДР (2 символа) для getDocsByOrgRegionRequest — подтверждено
     # на реальном сервере 2026-11-18, см. app/connectors/eis.py.
     eis_org_region: str = ""
+    # Сколько последних дней повторно проверять при ежедневной загрузке протоколов.
+    # Перекрытие окна предотвращает пропуск данных после временного простоя.
+    eis_protocol_lookback_days: int = 7
     eis_subsystem_type: str = "PRIZ"  # подсистема размещения извещений (сами тендеры)
     eis_document_type44: str = "epNotificationEF2020"  # legacy fallback for older deployments
     # Все основные виды конкурентных извещений 44-ФЗ. У ЕИС разные типы
