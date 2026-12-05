@@ -78,14 +78,18 @@ jobs:
         run: |
           $tokens = $null
           $errors = $null
-          $scriptPath = Join-Path $env:GITHUB_WORKSPACE "start-all.ps1"
-          [System.Management.Automation.Language.Parser]::ParseFile(
-            $scriptPath,
-            [ref]$tokens,
-            [ref]$errors
-          ) | Out-Null
-          if ($errors.Count -gt 0) {
-            $errors | Format-List
-            exit 1
+          foreach ($scriptName in @("start-all.ps1", "start-local.ps1")) {
+            $tokens = $null
+            $errors = $null
+            $scriptPath = Join-Path $env:GITHUB_WORKSPACE $scriptName
+            [System.Management.Automation.Language.Parser]::ParseFile(
+              $scriptPath,
+              [ref]$tokens,
+              [ref]$errors
+            ) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | Format-List
+              exit 1
+            }
+            Write-Host "$scriptName parsed successfully"
           }
-          Write-Host "start-all.ps1 parsed successfully"
