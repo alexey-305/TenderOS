@@ -23,7 +23,7 @@ if str(BACKEND_DIR) not in sys.path:
 from sqlalchemy import select
 
 from app.database import fresh_session
-from app.models import Tender, TenderDocument, TenderOrigin, TenderProtocol, TenderSource
+from app.models import Tender, TenderDocument, TenderOrigin, TenderProtocol, TenderSource, UnmatchedProtocol
 from app.services.document_processing import process_pending_documents
 from app.sync import sync_protocols, sync_source
 
@@ -54,6 +54,11 @@ async def snapshot() -> dict:
         protocols = (
             await session.execute(select(TenderProtocol).where(TenderProtocol.tender_id.in_(tender_ids)))
         ).scalars().all() if tender_ids else []
+        unmatched_protocols = (
+            await session.execute(
+                select(UnmatchedProtocol).where(UnmatchedProtocol.source_code.in_(SOURCE_CODES))
+            )
+        ).scalars().all()
 
         origin_keys = Counter((origin.source_id, origin.external_id) for origin in origins)
         document_keys = Counter(
@@ -88,6 +93,11 @@ async def snapshot() -> dict:
             "documents_failed": sum(bool(document.processing_error) for document in documents),
             "protocols": len(protocols),
             "protocol_xml": sum(bool((protocol.raw_data or {}).get("__source_xml__")) for protocol in protocols),
+            "unmatched_protocols": len(unmatched_protocols),
+            "unmatched_protocol_xml": sum(
+                bool(((item.raw_data or {}).get("raw_data") or {}).get("__source_xml__"))
+                for item in unmatched_protocols
+            ),
             "duplicate_origins": sum(count - 1 for count in origin_keys.values() if count > 1),
             "duplicate_documents": sum(count - 1 for count in document_keys.values() if count > 1),
             "duplicate_protocol_guids": sum(count - 1 for count in protocol_guid_keys.values() if count > 1),
@@ -118,6 +128,10 @@ def print_snapshot(label: str, data: dict) -> None:
     )
     print(f"  Протоколов в БД: {data['protocols']} (с исходным XML: {data['protocol_xml']})")
     print(
+        f"  Несопоставленных протоколов: {data['unmatched_protocols']} "
+        f"(с исходным XML: {data['unmatched_protocol_xml']})"
+    )
+    print(
         "  Дубли: "
         f"извещения={data['duplicate_origins']}, "
         f"документы={data['duplicate_documents']}, "
@@ -147,8 +161,14 @@ async def main(since: date, until: date, max_document_batches: int) -> int:
         protocol_results[code] = stats
         print(
             f"  Получено: {stats['fetched']}; применено к закупкам: {stats['applied']}; "
-            f"не найдено закупок: {stats['skipped']}; ошибок: {stats['errors']}"
+            f"сохранено несопоставленных: {stats['skipped']}; ошибок: {stats['errors']}"
         )
+        for type_code, type_stats in stats.get("by_type", {}).items():
+            print(
+                f"    Тип {type_code}: успешных запросов={type_stats.get('requests_ok', 0)}, "
+                f"архивов={type_stats.get('archives', 0)}, XML={type_stats.get('xml_parsed', 0)}, "
+                f"ошибок={type_stats.get('errors', 0)}"
+            )
 
     print("\nОбработка вложений извещений и протоколов...")
     processed_documents = await process_documents(max_document_batches)
@@ -165,6 +185,8 @@ async def main(since: date, until: date, max_document_batches: int) -> int:
         ("documents_indexed", "документов с извлечённым текстом"),
         ("protocols", "сохранённых протоколов"),
         ("protocol_xml", "протоколов с сохранённым исходным XML"),
+        ("unmatched_protocols", "сохранённых несопоставленных протоколов"),
+        ("unmatched_protocol_xml", "несопоставленных протоколов с исходным XML"),
     ):
         print(f"  {label}: {after[key] - before[key]:+d}")
 
