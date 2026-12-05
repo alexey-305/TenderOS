@@ -16,7 +16,7 @@ from app.deps import get_optional_current_account_id
 from app.models import ChangeKind, Organization, ProcedureType, Tender, TenderChange, TenderDocument, TenderFavorite, TenderLaw, TenderProtocol, TenderStatus, TenderLot
 from app.schemas import TenderChangeOut, TenderExportRequest, TenderListResponse, TenderOut, TenderProtocolOut, TenderUpdate
 from app.services.search_index import IndexUnavailableError, search_tenders
-from app.services.document_matches import build_document_matches
+from app.services.document_matches import build_document_fragment, build_document_matches
 from app.services.document_consistency import analyze_document_consistency
 
 DOCUMENT_PREVIEW_LEN = 500
@@ -515,6 +515,32 @@ async def list_tender_documents(tender_id: uuid.UUID, db: AsyncSession = Depends
         }
         for doc in documents
     ]
+
+
+@router.get("/{tender_id}/documents/{document_id}/fragment", response_model=dict)
+async def get_tender_document_fragment(
+    tender_id: uuid.UUID,
+    document_id: uuid.UUID,
+    offset: int = Query(ge=0),
+    length: int = Query(default=1, ge=0, le=500),
+    db: AsyncSession = Depends(get_db),
+):
+    """Точный текстовый фрагмент документа вокруг найденного совпадения."""
+    document = await db.get(TenderDocument, document_id)
+    if document is None or document.tender_id != tender_id:
+        raise HTTPException(status_code=404, detail="Документ закупки не найден")
+    if not document.is_indexed or not document.extracted_text:
+        raise HTTPException(status_code=409, detail="Текст документа ещё не обработан")
+    try:
+        fragment = build_document_fragment(document.extracted_text, offset, length)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "document_id": document.id,
+        "file_name": document.file_name,
+        "file_url": document.file_url,
+        **fragment,
+    }
 
 
 @router.get("/{tender_id}/consistency", response_model=list[dict])
