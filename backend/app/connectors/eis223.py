@@ -789,14 +789,24 @@ class Eis223Connector(BaseConnector):
         self.last_sync_errors: list[str] = []
         self.last_protocol_errors: list[str] = []
 
+    def _regions(self) -> list[str]:
+        configured = [
+            value.strip() for value in self.settings.eis_org_regions.split(",") if value.strip()
+        ]
+        if configured:
+            return list(dict.fromkeys(configured))
+        return [self.settings.eis_org_region] if self.settings.eis_org_region else []
+
     def _require_config(self) -> None:
         if not self.settings.eis_token:
             raise ConnectorUnavailableError(
                 "EIS_TOKEN не задан — тот же токен, что и для 44-ФЗ "
                 "(pmd.zakupki.gov.ru/pmd/lk/token), новый токен для 223-ФЗ не нужен"
             )
-        if not self.settings.eis_org_region:
-            raise ConnectorUnavailableError("EIS_ORG_REGION не задан в backend/.env")
+        if not self._regions():
+            raise ConnectorUnavailableError(
+                "Не задан EIS_ORG_REGION или EIS_ORG_REGIONS — укажите коды регионов по КЛАДР"
+            )
 
     def _default_exact_date(self) -> str:
         return self._exact_date_for(None)
@@ -807,9 +817,15 @@ class Eis223Connector(BaseConnector):
 
     async def check_health(self) -> None:
         self._require_config()
-        await self._fetch_archive_urls(exact_date=self._default_exact_date())
+        await self._fetch_archive_urls(
+            exact_date=self._default_exact_date(),
+            document_types=[self.settings.eis_document_types_223[0]],
+            region=self._regions()[0],
+        )
 
-    async def _fetch_archive_urls(self, *, exact_date: str, document_types: list[str] | None = None) -> list[str]:
+    async def _fetch_archive_urls(
+        self, *, exact_date: str, document_types: list[str] | None = None, region: str | None = None
+    ) -> list[str]:
         """
         Один обход всех актуальных documentType223 (см. докстринг модуля,
         п.2) за ОДНУ дату — объединённый список archiveUrl по всем кодам.
@@ -818,7 +834,7 @@ class Eis223Connector(BaseConnector):
         for document_type223 in (document_types if document_types is not None else self.settings.eis_document_types_223):
             envelope = _build_get_docs_by_org_region_envelope_223(
                 token=self.settings.eis_token,
-                region=self.settings.eis_org_region,
+                region=region or self._regions()[0],
                 subsystem_type=self.settings.eis_subsystem_type_223,
                 document_type223=document_type223,
                 exact_date=exact_date,
@@ -857,7 +873,7 @@ class Eis223Connector(BaseConnector):
 
 
     async def fetch_protocols(self, *, since: datetime | None = None) -> list[dict]:
-        """Загружает публичные протоколы 223-ФЗ и события их отмены из ЕИС."""
+        """Загружает публичные протоколы 223-ФЗ и события их отмены из всех настроенных регионов."""
         self._require_config()
         self.last_protocol_errors = []
         exact_date = self._exact_date_for(since)
@@ -865,33 +881,41 @@ class Eis223Connector(BaseConnector):
         if not document_types:
             raise ConnectorUnavailableError("Не настроены documentType223 для протоколов")
 
-        archives: dict[str, str] = {}
+        archives: dict[str, tuple[str, str]] = {}
         errors: list[str] = []
         successful_types = 0
-        for document_type in document_types:
-            try:
-                urls = await self._fetch_archive_urls(
-                    exact_date=exact_date, document_types=[document_type]
-                )
-                successful_types += 1
-                for url in urls:
-                    archives.setdefault(url, document_type)
-            except (ConnectorError, EisClientError) as exc:
-                errors.append(f"{document_type}: {exc}")
-                logger.warning("[eis223] не удалось получить тип протокола %s: %s", document_type, exc)
+        for region in self._regions():
+            for document_type in document_types:
+                try:
+                    urls = await self._fetch_archive_urls(
+                        exact_date=exact_date,
+                        document_types=[document_type],
+                        region=region,
+                    )
+                    successful_types += 1
+                    for url in urls:
+                        archives.setdefault(url, (document_type, region))
+                except (ConnectorError, EisClientError) as exc:
+                    errors.append(f"{region}/{document_type}: {exc}")
+                    logger.warning(
+                        "[eis223] не удалось получить тип протокола %s для региона %s: %s",
+                        document_type, region, exc,
+                    )
 
         if errors:
             self.last_protocol_errors.extend(errors)
             logger.warning(
-                "[eis223] частичная загрузка типов протоколов: успешно %d/%d; ошибки: %s",
-                successful_types, len(document_types), "; ".join(errors),
+                "[eis223] частичная загрузка типов протоколов: успешно %d; ошибок %d",
+                successful_types, len(errors),
             )
 
         protocols: list[dict] = []
-        for url, document_type in archives.items():
+        for url, (document_type, region) in archives.items():
             try:
                 response = await self.client.download(url)
                 if response.status_code != 200:
+                    message = f"{region}/{document_type} {url}: HTTP {response.status_code}"
+                    self.last_protocol_errors.append(message)
                     logger.error("[eis223] архив протоколов %s вернул HTTP %s", url, response.status_code)
                     continue
                 with zipfile.ZipFile(io.BytesIO(response.body)) as archive:
@@ -899,15 +923,16 @@ class Eis223Connector(BaseConnector):
                         if not name.lower().endswith(".xml"):
                             continue
                         try:
-                            protocols.append(
-                                _parse_223_protocol_xml(
-                                    archive.read(name), source_document_type=document_type
-                                )
+                            protocol = _parse_223_protocol_xml(
+                                archive.read(name), source_document_type=document_type
                             )
-                        except ConnectorError as exc:
+                            protocol["file_url"] = url
+                            protocols.append(protocol)
+                        except (ConnectorError, ET.ParseError) as exc:
+                            self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
                             logger.warning("[eis223] пропущен протокол %s: %s", name, exc)
             except (EisClientError, zipfile.BadZipFile) as exc:
-                self.last_protocol_errors.append(f"{url}: {exc}")
+                self.last_protocol_errors.append(f"{region}/{document_type} {url}: {exc}")
                 logger.error("[eis223] не удалось скачать/разобрать архив протоколов %s: %s", url, exc)
 
         return protocols
@@ -938,40 +963,34 @@ class Eis223Connector(BaseConnector):
         if not document_types:
             raise ConnectorUnavailableError("Не настроены documentType223 для извещений")
 
-        # Каждый тип документа запрашиваем отдельно: временная ошибка одного
-        # типа не должна блокировать загрузку извещений остальных типов.
         archive_urls: list[str] = []
         errors: list[str] = []
         successful_types = 0
-        for document_type in document_types:
-            try:
-                urls = await self._fetch_archive_urls(
-                    exact_date=exact_date,
-                    document_types=[document_type],
-                )
-                successful_types += 1
-                archive_urls.extend(urls)
-            except (ConnectorError, EisClientError) as exc:
-                errors.append(f"{document_type}: {exc}")
-                logger.warning(
-                    "[eis223] тип извещения %s за %s пропущен: %s",
-                    document_type,
-                    exact_date,
-                    exc,
-                )
+        for region in self._regions():
+            for document_type in document_types:
+                try:
+                    urls = await self._fetch_archive_urls(
+                        exact_date=exact_date,
+                        document_types=[document_type],
+                        region=region,
+                    )
+                    successful_types += 1
+                    archive_urls.extend(urls)
+                except (ConnectorError, EisClientError) as exc:
+                    errors.append(f"{region}/{document_type}: {exc}")
+                    logger.warning(
+                        "[eis223] тип извещения %s для региона %s за %s пропущен: %s",
+                        document_type, region, exact_date, exc,
+                    )
 
         if errors:
-            # Успешные типы сохраняем, но sync.py оставляет дату незавершённой
-            # и повторяет её на следующем цикле, пока не пройдут все типы.
             self.last_sync_errors.extend(errors)
             logger.warning(
-                "[eis223] частичная загрузка за %s: успешно типов %d/%d; ошибки: %s",
-                exact_date, successful_types, len(document_types), "; ".join(errors),
+                "[eis223] частичная загрузка за %s: успешно типов/регионов %d; ошибок %d",
+                exact_date, successful_types, len(errors),
             )
 
-        # Один и тот же архив может быть возвращён несколькими типами ЕИС.
         archive_urls = list(dict.fromkeys(archive_urls))
-
         refs: list[RawTenderRef] = []
         self._card_cache.clear()
         for url in archive_urls:
