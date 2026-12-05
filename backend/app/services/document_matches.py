@@ -54,6 +54,30 @@ def _snippet(text: str, position: int, matched: str, radius: int = 150) -> str:
     return " ".join(value.split())
 
 
+def build_document_fragment(
+    text: str, offset: int, match_length: int, *, radius: int = 900
+) -> dict:
+    """Возвращает точный фрагмент извлечённого текста с диапазоном совпадения."""
+    if offset < 0 or offset > len(text):
+        raise ValueError("Позиция совпадения вне текста документа")
+    end_match = min(len(text), offset + max(0, match_length))
+    start = max(0, offset - radius)
+    end = min(len(text), end_match + radius)
+    raw_prefix = text[start:offset]
+    raw_fragment = text[start:end]
+    match_start = len(_PAGE_MARKER.sub("", raw_prefix))
+    match_end = match_start + max(0, end_match - offset)
+    page = _page_at(text, offset)
+    cleaned = _PAGE_MARKER.sub("", raw_fragment)
+    return {
+        "text": cleaned,
+        "match_start": match_start,
+        "match_end": min(match_end, len(cleaned)),
+        "page_number": page,
+        "source_offset": offset,
+    }
+
+
 async def build_document_matches(
     session: AsyncSession,
     tender_ids: list[uuid.UUID],
@@ -106,6 +130,8 @@ async def build_document_matches(
                 "matched_term": matched_term,
                 "match_type": match_type,
                 "page_number": _page_at(text, position),
+                "match_offset": position,
+                "match_length": len(matched_value),
                 "snippet": _snippet(text, position, matched_value),
             })
             if len(matches[tender_key]) >= per_tender_limit:
