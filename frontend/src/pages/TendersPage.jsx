@@ -194,21 +194,17 @@ export default function TendersPage({ forceView, favoritesOnly = false }) {
       setExportError("Экспорт недоступен в режиме тестовых данных");
       return;
     }
+    if (!exportColumns.length) {
+      setExportError("Выберите хотя бы один столбец для экспорта");
+      return;
+    }
     setExporting(true);
     setExportError(null);
     try {
       const exportFilters = favoritesOnly ? { ...filters, is_favorite: true } : filters;
-      const pageSize = 200;
-      const first = await api.listTenders({ ...exportFilters, page: 1, page_size: pageSize });
-      const ids = first.items.map((tender) => tender.id);
-      const pages = Math.ceil(first.total / pageSize);
-      for (let pageNumber = 2; pageNumber <= pages; pageNumber += 1) {
-        const response = await api.listTenders({ ...exportFilters, page: pageNumber, page_size: pageSize });
-        ids.push(...response.items.map((tender) => tender.id));
-      }
-      await exportIds([...new Set(ids)]);
+      await api.downloadTendersBySearch(exportFilters, exportColumns);
     } catch (err) {
-      setExportError(err instanceof ApiError ? err.message : "Не удалось получить все результаты поиска");
+      setExportError(err instanceof ApiError ? err.message : "Не удалось выгрузить полную поисковую выборку");
     } finally {
       setExporting(false);
     }
