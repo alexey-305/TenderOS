@@ -99,6 +99,40 @@ def _valid_report_json(document_id: uuid.UUID) -> str:
     )
 
 
+def test_ai_contradiction_requires_two_real_documents_and_verifiable_quotes():
+    from app.services.ai_analysis import _parse_report_json
+
+    left_id = uuid.uuid4()
+    right_id = uuid.uuid4()
+    payload = json.loads(_valid_report_json(left_id))
+    payload["contradictions"] = [{
+        "text": "Срок поставки различается",
+        "left_document_id": str(left_id),
+        "left_page_number": None,
+        "left_quote": "Срок поставки — 30 дней.",
+        "right_document_id": str(right_id),
+        "right_page_number": None,
+        "right_quote": "Срок поставки — 60 дней.",
+    }]
+
+    result = _parse_report_json(
+        json.dumps(payload, ensure_ascii=False),
+        {
+            left_id: "[PAGE:1] Срок поставки — 30 дней.",
+            right_id: "[PAGE:2] Срок поставки — 60 дней.",
+        },
+    )
+    assert result["contradictions"][0]["left_page_number"] == 1
+    assert result["contradictions"][0]["right_page_number"] == 2
+
+    payload["contradictions"][0]["right_document_id"] = str(uuid.uuid4())
+    with pytest.raises(AIAnalysisError, match="не входящий"):
+        _parse_report_json(json.dumps(payload, ensure_ascii=False), {
+            left_id: "Срок поставки — 30 дней.",
+            right_id: "Срок поставки — 60 дней.",
+        })
+
+
 @pytest.mark.asyncio
 async def test_generate_ai_report_happy_path(db_session):
     tender, document, account = await _make_tender_with_document(db_session)
