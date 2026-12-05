@@ -187,13 +187,17 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
     procedure_type = _guess_procedure_type(purchase_code_name)
 
     status_code = _text(_child(data, "status"))
-    if status_code and status_code not in _STATUS_MAP:
+    cancelled = _parse_bool(_text(_child(data, "cancelled")))
+    if cancelled is True:
+        status = TenderStatus.CANCELLED
+    elif status_code and status_code not in _STATUS_MAP:
         logger.warning(
             "[eis223] неизвестный код статуса извещения %s: %r — сохраняем UNKNOWN, не предполагаем PUBLISHED",
             registration_number,
             status_code,
         )
-    status = _STATUS_MAP.get(status_code or "", TenderStatus.UNKNOWN)
+    if cancelled is not True:
+        status = _STATUS_MAP.get(status_code or "", TenderStatus.UNKNOWN)
 
     # Сырые ISO-строки, НЕ разобранные date/datetime объекты — card.data
     # целиком уходит в TenderOrigin.raw_payload (JSON-колонка), а date/
@@ -298,6 +302,9 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
             sme_flag = _parse_bool(_text(_child(lot_data, "forSmallOrMiddle")))
             if sme_flag is not None:
                 sme_flags.append(sme_flag)
+            subcontractors_flag = _parse_bool(_text(_child(lot_data, "subcontractorsRequirement")))
+            if subcontractors_flag is not None:
+                sme_involvement_flags.append(subcontractors_flag)
             superiority_flag = _parse_bool(_text(_child(lot_data, "superiorityNationalRegime")))
             if superiority_flag is not None:
                 national_regime_seen = True
@@ -382,6 +389,18 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
         "version": _text(_child(data, "version")),
         "modification_description": _text(_child(data, "modificationDescription")),
         "is_lot_oriented": _parse_bool(_text(_child(data, "isLotOriented"))),
+        "cancelled": cancelled,
+        "emergency": _parse_bool(_text(_child(data, "emergency"))),
+        "joint_purchase": _parse_bool(_text(_child(data, "jointPurchase"))),
+        "centralized": _parse_bool(_text(_child(data, "centralized"))),
+        "delivery_place_indication": _text(_child(data, "deliveryPlaceIndication")),
+        "change_decision_date": _text(_child(data, "changeDecisionDate")),
+        "antimonopoly_decision_taken": _parse_bool(_text(_child(data, "antimonopolyDecisionTaken"))),
+        "subcontractors_requirement": (
+            True if any(sme_involvement_flags) else False
+            if sme_involvement_flags and len(set(sme_involvement_flags)) == 1
+            else None
+        ),
         # Полный JSON исходного purchaseNoticeData: сохраняем поля XSD,
         # которым пока не соответствуют отдельные колонки Tender (условия
         # оплаты, аванс, отдельные требования и т. п.). Повторяющиеся XML-
@@ -408,12 +427,15 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
         "sme_only": (all(sme_flags) if sme_flags and len(set(sme_flags)) == 1 else None),
         "sme_participation_mode": (
             "exclusive" if sme_flags and len(set(sme_flags)) == 1 and all(sme_flags)
-            else "unrestricted" if sme_flags and len(set(sme_flags)) == 1
             else "mixed" if sme_flags and len(set(sme_flags)) > 1
+            else "required_involvement" if any(sme_involvement_flags)
+            else "unrestricted" if sme_flags and len(set(sme_flags)) == 1
             else None
         ),
         "participant_requirements": (
             "Только субъекты МСП" if sme_flags and all(sme_flags)
+            else "Требуется привлечение субъектов МСП к исполнению договора"
+            if any(sme_involvement_flags)
             else "Ограничение по СМП применяется не ко всем лотам"
             if sme_flags and len(set(sme_flags)) > 1
             else None
