@@ -64,7 +64,7 @@ class EisClient:
             *self._extra_args(),
             "--http1.1",
             "-w",
-            "\\n%{http_code}",
+            "\n%{http_code}",
             "-H",
             "Content-Type: text/xml; charset=utf-8",
             "-H",
@@ -100,7 +100,7 @@ class EisClient:
                 f"curl завершился с кодом {proc.returncode}: stderr={stderr!r} stdout={stdout_tail!r}"
             )
 
-        output = proc.stdout.rsplit("\\n", 1)
+        output = proc.stdout.rsplit("\n", 1)
         if len(output) != 2:
             raise EisClientError(f"Не удалось разобрать ответ curl: {proc.stdout[:500]}")
 
@@ -156,7 +156,7 @@ class EisClient:
             "-H", "Accept: */*",
             "-H", "Connection: close",
             "-w",
-            "\\n%{http_code}",
+            "\n%{http_code}",
         ]
         if not is_integration:
             # Только публичные вложения могут штатно перенаправляться на
@@ -181,7 +181,7 @@ class EisClient:
             raise EisClientError(f"curl (download) завершился с кодом {proc.returncode}: stderr={stderr!r}")
 
         raw = proc.stdout
-        newline_idx = raw.rfind(b"\\n")
+        newline_idx = raw.rfind(b"\n")
         if newline_idx == -1:
             raise EisClientError(f"Не удалось разобрать ответ curl (download): {raw[:200]!r}")
         body, status_code = raw[:newline_idx], raw[newline_idx + 1 :]
