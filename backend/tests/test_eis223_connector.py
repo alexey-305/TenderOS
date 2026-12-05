@@ -269,6 +269,7 @@ def test_223_final_protocol_contains_actual_procedure_date():
     protocol = _parse_223_protocol_xml(fixture.read_bytes())
     assert protocol["protocol_type"] == "final"
     assert protocol["procedure_date"] == "2026-10-27T12:45:00+04:00"
+    assert protocol["raw_data"]["__source_xml__"].startswith('<?xml version="1.0"')
 
 
 def test_223_notice_reads_procedure_date_only_when_source_provides_it():
@@ -297,6 +298,8 @@ def test_parse_223_notification_xml_keeps_raw_dates_json_serializable():
     card = _parse_223_notification_xml(_SAMPLE_NOTICE_223_XML.encode("utf-8"))
 
     assert card.data["submission_end_date_raw"] == "2026-12-02T08:00:00"
+    assert card.data["__source_xml__"].startswith('<?xml version="1.0"')
+    assert "32616634969" in card.data["__source_xml__"]
     assert card.data["results_date_raw"] == "2026-12-02T23:59:59"
     assert card.data["publish_date_raw"] == "2026-11-30T07:21:27"
     assert isinstance(card.data["status"], str)

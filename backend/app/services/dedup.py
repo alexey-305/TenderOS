@@ -727,6 +727,15 @@ async def apply_protocol(session: AsyncSession, protocol: dict) -> Tender | None
             TenderProtocol.source_type_code == source_type_code
             if source_type_code else TenderProtocol.source_type_code.is_(None)
         )
+        # Если ЕИС не передала ни GUID, ни номер протокола, дата публикации
+        # становится частью ключа. Иначе разные безномерные документы одного
+        # типа по одной закупке ошибочно схлопывались в одну строку.
+        if not protocol.get("protocol_number"):
+            published_identity = _parse_protocol_dt(protocol.get("protocol_date"))
+            protocol_identity.append(
+                TenderProtocol.published_at == published_identity
+                if published_identity is not None else TenderProtocol.published_at.is_(None)
+            )
         existing_result = await session.execute(
             select(TenderProtocol).where(*protocol_identity)
             .order_by(TenderProtocol.published_at.desc()).limit(1)

@@ -100,6 +100,8 @@ def test_parse_protocol_xml_extracts_commission_and_applications():
     assert protocol["is_final"] is True
     assert protocol["source_document_type"] == "epProtocolEF2020Final"
     assert protocol["protocol_date"] == "2026-11-24T07:50:56+04:00"
+    assert protocol["raw_data"]["__source_xml__"].startswith('<?xml version="1.0"')
+    assert "0360200048126000999" in protocol["raw_data"]["__source_xml__"]
 
     assert len(protocol["commission_members"]) == 1
     assert protocol["commission_members"][0]["last_name"] == "Гарева"
@@ -195,8 +197,34 @@ def test_apply_protocol_updates_tender_and_creates_protocol_row():
             ).scalars().all()
             assert len(rows2) == 1
 
+            # Безномерные протоколы одного типа, опубликованные в разные дни,
+            # должны оставаться разными документами. Повтор того же документа
+            # при этом обязан обновлять существующую строку.
+            anonymous = {
+                **protocol,
+                "protocol_number": None,
+                "source_document_guid": None,
+                "source_type_code": "epProtocolNoNumber",
+                "protocol_date": "2026-11-25T10:00:00+03:00",
+            }
+            await apply_protocol(session, anonymous)
+            await apply_protocol(session, anonymous)
+            another_day = {
+                **anonymous,
+                "protocol_date": "2026-11-26T10:00:00+03:00",
+            }
+            await apply_protocol(session, another_day)
+            await session.commit()
+            rows3 = (
+                await session.execute(
+                    select(TenderProtocol).where(TenderProtocol.tender_id == tender.id)
+                )
+            ).scalars().all()
+            assert len(rows3) == 3
+
             # уборка
-            await session.delete(rows2[0])
+            for row in rows3:
+                await session.delete(row)
             await session.delete(tender)
             await session.delete(org)
             await session.commit()

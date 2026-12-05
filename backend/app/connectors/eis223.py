@@ -467,6 +467,7 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
         "href": url_vsrz or url_eis,
         "href_eis": url_eis,
         "href_etp": url_vsrz,
+        "__source_xml__": raw.decode("utf-8-sig", errors="replace"),
     }
 
     return RawTenderCard(
@@ -807,7 +808,10 @@ def _parse_223_protocol_xml(raw: bytes, *, source_document_type: str | None = No
         "attachments": attachments,
         "file_url": attachments[0]["url"] if attachments else None,
         "lots": lots,
-        "raw_data": _xml_to_json(data) or {},
+        "raw_data": {
+            **(_xml_to_json(data) or {}),
+            "__source_xml__": raw.decode("utf-8-sig", errors="replace"),
+        },
         "is_final": protocol_type == "final",
     }
 
