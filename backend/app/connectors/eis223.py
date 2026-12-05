@@ -277,6 +277,7 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
     region_delivery = None
     delivery_region = None
     sme_flags: list[bool] = []
+    sme_involvement_flags: list[bool] = []
     national_regime: set[str] = set()
     national_regime_seen = False
     lots_elem = _child(data, "lots")
@@ -302,6 +303,9 @@ def _parse_223_notification_xml(raw: bytes) -> RawTenderCard:
             sme_flag = _parse_bool(_text(_child(lot_data, "forSmallOrMiddle")))
             if sme_flag is not None:
                 sme_flags.append(sme_flag)
+            subcontractors_flag = _parse_bool(_text(_child(lot_data, "subcontractorsRequirement")))
+            if subcontractors_flag is not None:
+                sme_involvement_flags.append(subcontractors_flag)
             subcontractors_flag = _parse_bool(_text(_child(lot_data, "subcontractorsRequirement")))
             if subcontractors_flag is not None:
                 sme_involvement_flags.append(subcontractors_flag)
@@ -812,12 +816,12 @@ class Eis223Connector(BaseConnector):
         self.last_protocol_errors: list[str] = []
 
     def _regions(self) -> list[str]:
-        configured = [
-            value.strip() for value in self.settings.eis_org_regions.split(",") if value.strip()
-        ]
+        raw_regions = getattr(self.settings, "eis_org_regions", "") or ""
+        configured = [value.strip() for value in raw_regions.split(",") if value.strip()]
         if configured:
             return list(dict.fromkeys(configured))
-        return [self.settings.eis_org_region] if self.settings.eis_org_region else []
+        legacy_region = getattr(self.settings, "eis_org_region", "") or ""
+        return [legacy_region] if legacy_region else []
 
     def _require_config(self) -> None:
         if not self.settings.eis_token:
