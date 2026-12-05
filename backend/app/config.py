@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     # на реальном сервере 2026-11-18, см. app/connectors/eis.py.
     eis_org_region: str = ""  # legacy: один регион
     # Несколько регионов через запятую (например: 64,77,78); приоритетнее EIS_ORG_REGION.
-    eis_org_regions: str = ""
+    eis_org_regions: str = "99"
     # Сколько последних дней повторно проверять при ежедневной загрузке протоколов.
     # Перекрытие окна предотвращает пропуск данных после временного простоя.
     eis_protocol_lookback_days: int = 7

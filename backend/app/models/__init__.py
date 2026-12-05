@@ -13,6 +13,7 @@ from app.models.enums import (
     TenderStatus,
     WorkboardStatus,
 )
+from app.models.okpd2 import Okpd2Code
 from app.models.organization import ElectronicPlatform, Organization
 from app.models.source import TenderSource
 from app.models.tender import (
@@ -45,6 +46,7 @@ __all__ = [
     "TenderLaw",
     "TenderStatus",
     "WorkboardStatus",
+    "Okpd2Code",
     "ElectronicPlatform",
     "Organization",
     "TenderSource",

@@ -620,3 +620,15 @@ def test_223_subcontractor_sme_requirement_is_structured():
     card = _parse_223_notification_xml(xml.encode("utf-8"))
     assert card.data["sme_participation_mode"] == "required_involvement"
     assert card.data["participant_requirements"] == "Требуется привлечение субъектов МСП к исполнению договора"
+
+
+def test_eis223_connector_defaults_to_all_russian_regions(monkeypatch):
+    from app.config import get_settings
+
+    monkeypatch.setenv("EIS_ORG_REGION", "")
+    monkeypatch.setenv("EIS_ORG_REGIONS", "")
+    get_settings.cache_clear()
+    try:
+        assert Eis223Connector()._regions() == ["99"]
+    finally:
+        get_settings.cache_clear()

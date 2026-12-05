@@ -830,7 +830,7 @@ class Eis223Connector(BaseConnector):
         if configured:
             return list(dict.fromkeys(configured))
         legacy_region = getattr(self.settings, "eis_org_region", "") or ""
-        return [legacy_region] if legacy_region else []
+        return [legacy_region] if legacy_region else ["99"]
 
     def _require_config(self) -> None:
         if not self.settings.eis_token:

@@ -4,7 +4,22 @@ const LAWS = [
   { value: "223-ФЗ", label: "223-ФЗ" },
 ];
 
+import { useEffect, useState } from "react";
+import { api } from "../api/client.js";
+
 export default function FilterBar({ filters, onChange, view, onViewChange }) {
+  const [okpd2Suggestions, setOkpd2Suggestions] = useState([]);
+  useEffect(() => {
+    const query = (filters.okpd2 || "").trim();
+    if (query.length < 2) { setOkpd2Suggestions([]); return undefined; }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api.searchOkpd2Codes({ q: query, limit: 12 })
+        .then((result) => { if (!cancelled) setOkpd2Suggestions(result.items || []); })
+        .catch(() => { if (!cancelled) setOkpd2Suggestions([]); });
+    }, 250);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [filters.okpd2]);
   const set = (key) => (e) => onChange({ ...filters, [key]: e.target.value });
 
   const setActiveOnly = (e) => {
@@ -42,6 +57,21 @@ export default function FilterBar({ filters, onChange, view, onViewChange }) {
         value={filters.region || ""}
         onChange={set("region")}
       />
+
+      <input
+        className="filter-bar__input"
+        type="text"
+        placeholder="ОКПД2: код или наименование"
+        title="Поиск по полному классификатору ОКПД2: начните вводить код или наименование"
+        list="tenderos-okpd2-suggestions"
+        value={filters.okpd2 || ""}
+        onChange={set("okpd2")}
+      />
+      <datalist id="tenderos-okpd2-suggestions">
+        {okpd2Suggestions.map((item) => (
+          <option key={item.code} value={item.code} label={item.name} />
+        ))}
+      </datalist>
 
       <input
         className="filter-bar__input filter-bar__input--narrow"
