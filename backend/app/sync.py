@@ -337,12 +337,19 @@ async def sync_protocols(
     applied = 0
     skipped = 0
     errors = 0
+    type_stats_total: dict[str, dict[str, int]] = {}
     async with fresh_session() as session:
         for day in days:
             since_value = datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
             try:
                 protocols = await connector.fetch_protocols(since=since_value)
                 fetched += len(protocols)
+                for type_code, daily_stats in getattr(connector, "last_protocol_type_stats", {}).items():
+                    total = type_stats_total.setdefault(
+                        type_code, {"requests_ok": 0, "archives": 0, "xml_parsed": 0, "errors": 0}
+                    )
+                    for metric in total:
+                        total[metric] += int(daily_stats.get(metric, 0))
                 partial_errors = getattr(connector, "last_protocol_errors", [])
                 if partial_errors:
                     errors += len(partial_errors)
@@ -365,7 +372,7 @@ async def sync_protocols(
 
         await session.commit()
 
-    for type_code, stats in getattr(connector, "last_protocol_type_stats", {}).items():
+    for type_code, stats in type_stats_total.items():
         logger.info(
             "[%s] тип протокола %s: запросов успешно=%d, архивов=%d, XML разобрано=%d, ошибок=%d",
             code, type_code, stats.get("requests_ok", 0), stats.get("archives", 0),
@@ -375,7 +382,7 @@ async def sync_protocols(
         "[%s] протоколы: получено %d, применено %d, сохранено несопоставленных %d, ошибок %d",
         code, fetched, applied, skipped, errors,
     )
-    return {"fetched": fetched, "applied": applied, "skipped": skipped, "errors": errors, "by_type": getattr(connector, "last_protocol_type_stats", {})}
+    return {"fetched": fetched, "applied": applied, "skipped": skipped, "errors": errors, "by_type": type_stats_total}
 
 async def sync_all() -> None:
     for code in CONNECTORS:
