@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import datetime, timezone
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -95,7 +95,10 @@ async def run_watched_tender_change_notifications(session: AsyncSession) -> int:
             .where(
                 Notification.account_id.in_(account_ids),
                 Notification.related_tender_id.in_(tender_ids),
-                Notification.title == WATCH_NOTIFICATION_TITLE,
+                or_(
+                    Notification.title == WATCH_NOTIFICATION_TITLE,
+                    Notification.title.like("Изменена закупка по шаблону%"),
+                ),
             )
             .order_by(Notification.created_at.desc())
         )
