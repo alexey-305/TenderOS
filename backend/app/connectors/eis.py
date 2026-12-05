@@ -897,17 +897,22 @@ class EisConnector(BaseConnector):
         """Загружает публичные промежуточные и итоговые протоколы 44-ФЗ."""
         self._require_config()
         self.last_protocol_errors = []
+        self.last_protocol_type_stats = {}
         exact_date = self._exact_date_for(since)
         document_types = self.settings.eis_document_types44_protocols
         protocols: list[dict] = []
 
         for region in self._regions():
             for document_type in document_types:
+                stat = self.last_protocol_type_stats.setdefault(document_type, {"requests_ok": 0, "archives": 0, "xml_parsed": 0, "errors": 0})
                 try:
                     archive_urls = await self._fetch_archive_urls(
                         exact_date=exact_date, document_type44=document_type, region=region
                     )
+                    stat["requests_ok"] += 1
+                    stat["archives"] += len(archive_urls)
                 except ConnectorError as exc:
+                    stat["errors"] += 1
                     self.last_protocol_errors.append(f"регион {region}, {document_type}: {exc}")
                     logger.warning(
                         "[eis] не удалось получить тип протокола %s для региона %s за %s: %s",
@@ -919,10 +924,12 @@ class EisConnector(BaseConnector):
                     try:
                         response = await self.client.download(url)
                     except EisClientError as exc:
+                        stat["errors"] += 1
                         self.last_protocol_errors.append(f"{region}/{document_type} {url}: {exc}")
                         logger.error("[eis] не удалось скачать архив протоколов %s: %s", url, exc)
                         continue
                     if response.status_code != 200:
+                        stat["errors"] += 1
                         self.last_protocol_errors.append(
                             f"{region}/{document_type} {url}: HTTP {response.status_code}"
                         )
@@ -941,12 +948,15 @@ class EisConnector(BaseConnector):
                                     )
                                     protocol["file_url"] = url
                                     protocols.append(protocol)
+                                    stat["xml_parsed"] += 1
                                 except (ConnectorError, ET.ParseError) as exc:
-                                    self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
+                                    stat["errors"] += 1
+                        self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
                                     logger.error(
                                         "[eis] не удалось разобрать протокол %s: %s", name, exc
                                     )
                     except zipfile.BadZipFile:
+                        stat["errors"] += 1
                         self.last_protocol_errors.append(f"{document_type} {url}: повреждённый ZIP")
                         logger.error(
                             "[eis] сервер вернул повреждённый ZIP-архив протоколов: %s", url
