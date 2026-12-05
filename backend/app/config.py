@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://tender_app:tender_app_dev@localhost:5432/tender_aggregator"
     opensearch_url: str = "http://localhost:9200"
     redis_url: str = "redis://localhost:6379/0"
+    cors_origins: list[str] = ["http://localhost:5173"]
 
     eis_base_url: str = "https://int.zakupki.gov.ru/eis-integration/services"
     eis_token: str = ""
