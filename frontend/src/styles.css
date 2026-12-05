@@ -2474,6 +2474,27 @@ body {
   font-size: 13px;
 }
 .compare-table th,
+.compare-lot-summary {
+  display: grid;
+  gap: 9px;
+  min-width: 220px;
+}
+.compare-lot-summary__lot {
+  display: grid;
+  gap: 3px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.compare-lot-summary__lot:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.compare-lot-summary__lot span {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
 .compare-table td {
   padding: 9px 10px;
   border-bottom: 1px solid var(--border);
