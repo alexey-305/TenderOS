@@ -521,6 +521,10 @@ def test_223_notice_preserves_full_source_xml_and_method_metadata():
     assert card.data["source_xml"]["registrationNumber"] == "32616634969"
     assert "cryptoSigns" not in str(card.data["source_xml"])
     assert card.data["national_regime_known"] is True
+    assert card.data["cancelled"] is False
+    assert card.data["subcontractors_requirement"] is False
+    assert card.data["emergency"] is False
+    assert card.data["joint_purchase"] is False
 
 
 def test_223_submission_start_date_preserves_date_only_flag():
@@ -593,3 +597,26 @@ def test_eis223_connector_accepts_multiple_configured_regions(monkeypatch):
         assert connector._regions() == ["64", "77", "78"]
     finally:
         get_settings.cache_clear()
+
+
+def test_223_cancelled_notice_overrides_published_status():
+    xml = _SAMPLE_NOTICE_223_XML.replace(
+        "<ns2:cancelled>false</ns2:cancelled>",
+        "<ns2:cancelled>true</ns2:cancelled>",
+    )
+    card = _parse_223_notification_xml(xml.encode("utf-8"))
+    assert card.data["cancelled"] is True
+    assert card.data["status"] == "cancelled"
+
+
+def test_223_subcontractor_sme_requirement_is_structured():
+    xml = _SAMPLE_NOTICE_223_XML.replace(
+        "<ns2:forSmallOrMiddle>true</ns2:forSmallOrMiddle>",
+        "<ns2:forSmallOrMiddle>false</ns2:forSmallOrMiddle>",
+    ).replace(
+        "<ns2:subcontractorsRequirement>false</ns2:subcontractorsRequirement>",
+        "<ns2:subcontractorsRequirement>true</ns2:subcontractorsRequirement>",
+    )
+    card = _parse_223_notification_xml(xml.encode("utf-8"))
+    assert card.data["sme_participation_mode"] == "required_involvement"
+    assert card.data["participant_requirements"] == "Требуется привлечение субъектов МСП"
