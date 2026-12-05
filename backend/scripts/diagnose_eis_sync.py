@@ -1,4 +1,4 @@
-""""Диагностика локальной синхронизации ЕИС без вывода токенов и полного XML.
+"""Диагностика локальной синхронизации ЕИС без вывода токенов и полного XML.
 
 Запуск из backend:
     python scripts/diagnose_eis_sync.py
@@ -25,7 +25,7 @@ from app.models import Tender, TenderDocument, UnmatchedProtocol
 
 
 def _digits(value: object) -> str:
-    return re.sub(r"\\D", "", str(value or ""))
+    return re.sub(r"\D", "", str(value or ""))
 
 
 def _interesting_values(value, *, prefix="", depth=0):
