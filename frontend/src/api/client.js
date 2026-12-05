@@ -32,12 +32,28 @@ export class ApiError extends Error {
   }
 }
 
+async function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new ApiError(408, "Сервер не ответил вовремя. Проверьте, что backend запущен и доступен.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function request(path, options = {}) {
   const token = getToken();
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
+  const { timeoutMs, ...fetchOptions } = options;
+  const res = await fetchWithTimeout(`${BASE_URL}${path}`, { ...fetchOptions, headers }, timeoutMs ?? 30000);
 
   if (!res.ok) {
     let message = res.statusText;
@@ -86,14 +102,14 @@ export const api = {
   listTenderChanges: (id) => request(`/tenders/${id}/changes`),
   downloadTenders: async (ids, columns) => {
     const token = getToken();
-    const response = await fetch(`${BASE_URL}/tenders/export.xlsx`, {
+    const response = await fetchWithTimeout(`${BASE_URL}/tenders/export.xlsx`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({ ids, columns }),
-    });
+    }, 120000);
     if (!response.ok) {
       let message = response.statusText;
       try { message = (await response.json()).detail || message; } catch {}
