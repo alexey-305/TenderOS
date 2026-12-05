@@ -46,7 +46,7 @@ from app.config import get_settings
 from app.connectors.base import ConnectorError, ConnectorUnavailableError
 from app.connectors.registry import CONNECTORS, get_connector
 from app.database import fresh_session
-from app.models import Organization, SourceStatus, TenderSource
+from app.models import Organization, SourceStatus, TenderSource, Tender, UnmatchedProtocol
 from app.services.dedup import apply_protocol, upsert_tender_from_card
 from app.services.search_index import (
     IndexUnavailableError,
@@ -163,7 +163,38 @@ async def sync_source(
                     source.last_success_at = datetime.combine(
                         since_value.date(), datetime.min.time(), tzinfo=timezone.utc
                     )
-                    source.records_fetched_total += persisted
+                    # Повторно сопоставляем ранее сохранённые протоколы после появления
+        # карточек закупок. Исходные данные не теряются при временном разрыве
+        # порядка публикации извещения и протокола.
+        reconciled_protocols = 0
+        if code in {"eis", "eis223"}:
+            pending_protocols = (
+                await session.execute(
+                    select(UnmatchedProtocol).where(
+                        UnmatchedProtocol.source_code == code,
+                        UnmatchedProtocol.purchase_number.is_not(None),
+                    )
+                )
+            ).scalars().all()
+            for pending_protocol in pending_protocols:
+                matching_tender = await session.execute(
+                    select(Tender.id).where(
+                        Tender.registry_number == pending_protocol.purchase_number
+                    ).limit(1)
+                )
+                if matching_tender.scalar_one_or_none() is None:
+                    continue
+                await apply_protocol(
+                    session, pending_protocol.raw_data, source_code=code
+                )
+                reconciled_protocols += 1
+            if reconciled_protocols:
+                logger.info(
+                    "[%s] повторно сопоставлено ранее полученных протоколов: %d",
+                    code, reconciled_protocols,
+                )
+
+        source.records_fetched_total += persisted
                 logger.warning("[%s] источник недоступен: %s", code, exc)
                 await session.commit()
                 return
@@ -326,7 +357,7 @@ async def sync_protocols(
                 continue
 
             for protocol in protocols:
-                tender = await apply_protocol(session, protocol)
+                tender = await apply_protocol(session, protocol, source_code=code)
                 if tender is None:
                     skipped += 1
                     continue
