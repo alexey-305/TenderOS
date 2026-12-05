@@ -70,6 +70,7 @@ async def snapshot() -> dict:
                 protocol.protocol_type,
                 protocol.protocol_number,
                 protocol.source_type_code,
+                protocol.published_at if not protocol.protocol_number else None,
             )
             for protocol in protocols if not protocol.source_document_guid
         )
