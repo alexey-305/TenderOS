@@ -1,4 +1,4 @@
-# TenderOS — локальный запуск на Windows.
+﻿# TenderOS — локальный запуск на Windows.
 # Docker: PostgreSQL + OpenSearch + Redis. Python на хосте: API + Celery.
 # Frontend: Vite. При наличии stunnel-msspi автоматически подключается ЕИС.
 [CmdletBinding()]
