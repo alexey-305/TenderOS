@@ -228,6 +228,7 @@ class TenderDocument(UUIDPrimaryKeyMixin, Base):
     # условия. Храним отдельно по каждому файлу, чтобы можно было проверить
     # источник значения и выявить противоречия между ТЗ и проектом договора.
     conditions_evidence: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    processing_attempts: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     # Причина, по которой файл не удалось обработать (например, неподдерживаемый формат).
     # Такие файлы не гоняются по кругу; повторная обработка очищает ошибку.
     processing_error: Mapped[str | None] = mapped_column(Text, nullable=True)
