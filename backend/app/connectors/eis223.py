@@ -977,7 +977,7 @@ class Eis223Connector(BaseConnector):
         for url in archive_urls:
             try:
                 cards = await self._download_and_parse_archive(url)
-            except EisClientError as exc:
+            except (EisClientError, zipfile.BadZipFile) as exc:
                 message = f"Не удалось скачать/разобрать архив извещений 223-ФЗ {url}: {exc}"
                 self.last_sync_errors.append(message)
                 logger.error("[eis223] %s", message)
