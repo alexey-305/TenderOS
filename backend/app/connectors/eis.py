@@ -567,9 +567,9 @@ def _parse_protocol_xml(raw: bytes, source_document_type: str | None = None) -> 
     )
     procedure_date_raw = _text(_child(common_info, "procedureDT"))
     protocol_date_raw = (
-        procedure_date_raw
-        or _text(_child(common_info, "publishDTInEIS"))
+        _text(_child(common_info, "publishDTInEIS"))
         or _descendant_text(notice, {"publishDTInEIS", "publishDateTime", "publicationDateTime"})
+        or procedure_date_raw
     )
 
     protocol_info = _child(notice, "protocolInfo")
@@ -637,9 +637,13 @@ def _parse_protocol_xml(raw: bytes, source_document_type: str | None = None) -> 
                 "admitted": admitted == "true",
                 "admission_by_member": admission_by_member,
             })
-            if is_final and admitted == "true":
+            if is_final:
+                # participants_count — все поданные заявки; допуск влияет
+                # только на выбор победителя, но не уменьшает число участников.
                 participants_count += 1
-                if rating is not None and (best_rating is None or rating < best_rating):
+                if admitted == "true" and rating is not None and (
+                    best_rating is None or rating < best_rating
+                ):
                     best_rating = rating
                     best_price = price
 
@@ -914,7 +918,7 @@ class EisConnector(BaseConnector):
                                 )
                                 protocol["file_url"] = url
                                 protocols.append(protocol)
-                            except ConnectorError as exc:
+                            except (ConnectorError, ET.ParseError) as exc:
                                 self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
                                 logger.error(
                                     "[eis] не удалось разобрать протокол %s: %s", name, exc
