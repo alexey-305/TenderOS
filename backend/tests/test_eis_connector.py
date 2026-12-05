@@ -261,7 +261,7 @@ async def test_list_tenders_fetches_all_competitive_44fz_notice_types(monkeypatc
     )
     requested = []
 
-    async def fake_fetch_archive_urls(*, exact_date, document_type44=None):
+    async def fake_fetch_archive_urls(*, exact_date, document_type44=None, region=None):
         requested.append(document_type44)
         return [f"archive:{document_type44}"]
 
