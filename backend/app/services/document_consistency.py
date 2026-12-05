@@ -315,25 +315,55 @@ _QUALIFICATION_CHECKS: tuple[tuple[str, str, re.Pattern[str], re.Pattern[str]], 
 
 
 def _qualification_requirements(text: str) -> list[dict[str, str]]:
-    """Find vague participant qualification requirements without judging legality."""
+    """Find vague participant qualification requirements sentence by sentence.
+
+    Specificity is evaluated inside the same sentence/line as the requirement.
+    This prevents an unrelated numeric condition elsewhere in the document from
+    masking a vague requirement, while accepting common Russian formulations
+    such as "в штате должны быть не менее 2 специалистов".
+    """
+    checks: tuple[tuple[str, str, re.Pattern[str], re.Pattern[str]], ...] = (
+        (
+            "experience", "Опыт аналогичных договоров",
+            re.compile(r"(?:опыт|исполн\w*|выполн\w*)[^.!?;]{0,180}(?:аналогичн\w*|сопоставим\w*)|(?:аналогичн\w*|сопоставим\w*)[^.!?;]{0,100}(?:договор\w*|контракт\w*)", re.I),
+            re.compile(r"\b\d+\s*(?:договор\w*|контракт\w*|лет|года|год|руб\w*|тыс\w*|млн\w*|%)|за\s+последн\w*\s+\d+\s+лет", re.I),
+        ),
+        (
+            "license", "Лицензия или разрешение",
+            re.compile(r"лицензи\w*|разрешени\w*|допуск\w*", re.I),
+            re.compile(r"на\s+осуществлени\w*|на\s+право|конкретн\w*\s+вид\w*\s+деятельност\w*|вид\w*\s+работ|\b\d{2}\.\d{2}\.\d{2}\b", re.I),
+        ),
+        (
+            "sro", "Членство в СРО",
+            re.compile(r"членств\w*\s+в\s+сро|состо\w*\s+в\s+сро|выписк\w*\s+из\s+сро|сро", re.I),
+            re.compile(r"строительн\w*|проектн\w*|изыскательн\w*|уров\w*\s+ответственност\w*|вид\w*\s+работ", re.I),
+        ),
+        (
+            "personnel", "Квалификация персонала",
+            re.compile(r"специалист\w*|персонал\w*|работник\w*|сотрудник\w*|кадр\w*", re.I),
+            re.compile(r"\bне\s+менее\s+\d+\s*(?:специалист\w*|человек|работник\w*)|\b\d+\s*(?:специалист\w*|человек|работник\w*)|образовани\w*|квалификац\w*|стаж\w*|удостоверени\w*|аттестат\w*|сертификат\w*", re.I),
+        ),
+        (
+            "resources", "Оборудование и материальные ресурсы",
+            re.compile(r"материально-техническ\w*\s+баз\w*|оборудовани\w*|техник\w*|материальн\w*\s+ресурс\w*|производственн\w*\s+баз\w*", re.I),
+            re.compile(r"\bне\s+менее\s+\d+|\b\d+\s*(?:единиц\w*|шт\.?|комплект\w*)|перечен\w*|список|характеристик\w*|собственност\w*|аренд\w*", re.I),
+        ),
+    )
+    sentences = [
+        re.sub(r"\s+", " ", part).strip()
+        for part in re.split(r"(?<=[.!?;])\s+|[\r\n]+", text)
+        if part.strip()
+    ]
     found: list[dict[str, str]] = []
-    for category, label, requirement_pattern, detail_pattern in _QUALIFICATION_CHECKS:
-        match = requirement_pattern.search(text)
-        if not match:
-            continue
-        # Assess specificity only in the same sentence/line, never in adjacent
-        # requirements: a detailed license must not mask a vague staff clause.
-        left = max(text.rfind(".", 0, match.start()), text.rfind("\n", 0, match.start())) + 1
-        right_candidates = [pos for pos in (text.find(".", match.end()), text.find("\n", match.end())) if pos >= 0]
-        right = min(right_candidates) if right_candidates else len(text)
-        context = text[left:right].strip()
-        if detail_pattern.search(context):
-            continue
-        found.append({
-            "category": category,
-            "label": label,
-            "excerpt": re.sub(r"\s+", " ", context).strip(),
-        })
+    for category, label, requirement_pattern, detail_pattern in checks:
+        for sentence in sentences:
+            if requirement_pattern.search(sentence) and not detail_pattern.search(sentence):
+                found.append({
+                    "category": category,
+                    "label": label,
+                    "excerpt": sentence[:1200],
+                })
+                break
     return found
 
 def _finding(
