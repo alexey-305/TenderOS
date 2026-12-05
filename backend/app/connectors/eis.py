@@ -680,21 +680,34 @@ class EisConnector(BaseConnector):
         self.last_sync_errors: list[str] = []
         self.last_protocol_errors: list[str] = []
 
+    def _regions(self) -> list[str]:
+        configured = [
+            value.strip() for value in self.settings.eis_org_regions.split(",") if value.strip()
+        ]
+        if configured:
+            return list(dict.fromkeys(configured))
+        return [self.settings.eis_org_region] if self.settings.eis_org_region else []
+
     def _require_config(self) -> None:
         if not self.settings.eis_token:
             raise ConnectorUnavailableError(
                 "EIS_TOKEN не задан — получите токен на "
                 "pmd.zakupki.gov.ru/pmd/lk/token и пропишите в backend/.env"
             )
-        if not self.settings.eis_org_region:
+        if not self._regions():
             raise ConnectorUnavailableError(
-                "EIS_ORG_REGION не задан в backend/.env — укажите регион по КЛАДР "
-                "(2 символа, например 64 для Саратовской области)"
+                "Не задан EIS_ORG_REGION или EIS_ORG_REGIONS — укажите коды регионов по КЛАДР"
             )
 
     async def check_health(self) -> None:
         self._require_config()
-        await self._fetch_archive_urls(exact_date=self._default_exact_date())
+        exact_date = self._default_exact_date()
+        for region in self._regions():
+            await self._fetch_archive_urls(
+                exact_date=exact_date,
+                document_type44=self.settings.eis_document_types44[0],
+                region=region,
+            )
 
     async def list_tenders(self, *, since: datetime | None = None) -> list[RawTenderRef]:
         self._require_config()
@@ -705,18 +718,23 @@ class EisConnector(BaseConnector):
         archive_urls: list[str] = []
         errors: list[str] = []
         successful_types = 0
-        for document_type in document_types:
-            try:
-                archive_urls.extend(
-                    await self._fetch_archive_urls(
-                        exact_date=exact_date,
-                        document_type44=document_type,
+        for region in self._regions():
+            for document_type in document_types:
+                try:
+                    archive_urls.extend(
+                        await self._fetch_archive_urls(
+                            exact_date=exact_date,
+                            document_type44=document_type,
+                            region=region,
+                        )
                     )
-                )
-                successful_types += 1
-            except ConnectorError as exc:
-                errors.append(f"{document_type}: {exc}")
-                logger.warning("[eis] не удалось получить тип документа %s: %s", document_type, exc)
+                    successful_types += 1
+                except ConnectorError as exc:
+                    errors.append(f"регион {region}, {document_type}: {exc}")
+                    logger.warning(
+                        "[eis] не удалось получить тип документа %s для региона %s: %s",
+                        document_type, region, exc,
+                    )
 
         # Если все типы завершились ошибкой — это недоступность источника,
         # а не успешная пустая выдача. Если хотя бы один тип отработал,
@@ -879,55 +897,56 @@ class EisConnector(BaseConnector):
         document_types = self.settings.eis_document_types44_protocols
         protocols: list[dict] = []
 
-        for document_type in document_types:
-            try:
-                archive_urls = await self._fetch_archive_urls(
-                    exact_date=exact_date, document_type44=document_type
-                )
-            except ConnectorError as exc:
-                self.last_protocol_errors.append(f"{document_type}: {exc}")
-                logger.warning(
-                    "[eis] не удалось получить тип протокола %s за %s: %s",
-                    document_type, exact_date, exc,
-                )
-                continue
+        for region in self._regions():
+            for document_type in document_types:
+                try:
+                    archive_urls = await self._fetch_archive_urls(
+                        exact_date=exact_date, document_type44=document_type, region=region
+                    )
+                except ConnectorError as exc:
+                    self.last_protocol_errors.append(f"регион {region}, {document_type}: {exc}")
+                    logger.warning(
+                        "[eis] не удалось получить тип протокола %s для региона %s за %s: %s",
+                        document_type, region, exact_date, exc,
+                    )
+                    continue
 
-            for url in archive_urls:
-                try:
-                    response = await self.client.download(url)
-                except EisClientError as exc:
-                    self.last_protocol_errors.append(f"{document_type} {url}: {exc}")
-                    logger.error("[eis] не удалось скачать архив протоколов %s: %s", url, exc)
-                    continue
-                if response.status_code != 200:
-                    self.last_protocol_errors.append(
-                        f"{document_type} {url}: HTTP {response.status_code}"
-                    )
-                    logger.error(
-                        "[eis] скачивание архива протоколов вернуло HTTP %s", response.status_code
-                    )
-                    continue
-                try:
-                    with zipfile.ZipFile(io.BytesIO(response.body)) as zf:
-                        for name in zf.namelist():
-                            if not name.lower().endswith(".xml"):
-                                continue
-                            try:
-                                protocol = _parse_protocol_xml(
-                                    zf.read(name), source_document_type=document_type
-                                )
-                                protocol["file_url"] = url
-                                protocols.append(protocol)
-                            except (ConnectorError, ET.ParseError) as exc:
-                                self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
-                                logger.error(
-                                    "[eis] не удалось разобрать протокол %s: %s", name, exc
-                                )
-                except zipfile.BadZipFile:
-                    self.last_protocol_errors.append(f"{document_type} {url}: повреждённый ZIP")
-                    logger.error(
-                        "[eis] сервер вернул повреждённый ZIP-архив протоколов: %s", url
-                    )
+                for url in archive_urls:
+                    try:
+                        response = await self.client.download(url)
+                    except EisClientError as exc:
+                        self.last_protocol_errors.append(f"{region}/{document_type} {url}: {exc}")
+                        logger.error("[eis] не удалось скачать архив протоколов %s: %s", url, exc)
+                        continue
+                    if response.status_code != 200:
+                        self.last_protocol_errors.append(
+                            f"{region}/{document_type} {url}: HTTP {response.status_code}"
+                        )
+                        logger.error(
+                            "[eis] скачивание архива протоколов вернуло HTTP %s", response.status_code
+                        )
+                        continue
+                    try:
+                        with zipfile.ZipFile(io.BytesIO(response.body)) as zf:
+                            for name in zf.namelist():
+                                if not name.lower().endswith(".xml"):
+                                    continue
+                                try:
+                                    protocol = _parse_protocol_xml(
+                                        zf.read(name), source_document_type=document_type
+                                    )
+                                    protocol["file_url"] = url
+                                    protocols.append(protocol)
+                                except (ConnectorError, ET.ParseError) as exc:
+                                    self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
+                                    logger.error(
+                                        "[eis] не удалось разобрать протокол %s: %s", name, exc
+                                    )
+                    except zipfile.BadZipFile:
+                        self.last_protocol_errors.append(f"{document_type} {url}: повреждённый ZIP")
+                        logger.error(
+                            "[eis] сервер вернул повреждённый ZIP-архив протоколов: %s", url
+                        )
 
         if self.last_protocol_errors:
             logger.warning(
@@ -945,10 +964,12 @@ class EisConnector(BaseConnector):
         # (например "2026-11-17+04:00"), а не отдельным полем offset.
         return f"{day.isoformat()}+03:00"
 
-    async def _fetch_archive_urls(self, *, exact_date: str, document_type44: str | None = None) -> list[str]:
+    async def _fetch_archive_urls(
+        self, *, exact_date: str, document_type44: str | None = None, region: str | None = None
+    ) -> list[str]:
         envelope = _build_get_docs_by_org_region_envelope(
             token=self.settings.eis_token,
-            region=self.settings.eis_org_region,
+            region=region or self._regions()[0],
             subsystem_type=self.settings.eis_subsystem_type,
             document_type44=document_type44 or self.settings.eis_document_type44,
             exact_date=exact_date,
