@@ -868,48 +868,68 @@ class EisConnector(BaseConnector):
         }
 
     async def fetch_protocols(self, *, since: datetime | None = None) -> list[dict]:
-        """
-        Протоколы подведения итогов (пока только 44-ФЗ, электронный аукцион,
-        документ epProtocolEF2020Final — см. _parse_protocol_xml). Это
-        отдельный поток данных от list_tenders/get_tender_card: протокол не
-        создаёт новую закупку, а дополняет уже существующую (по
-        purchase_number == Tender.registry_number) полями final_price и
-        participants_count — см. app.services.dedup.apply_protocol.
-        """
+        """Загружает публичные промежуточные и итоговые протоколы 44-ФЗ."""
         self._require_config()
         self.last_protocol_errors = []
         exact_date = self._exact_date_for(since)
-        try:
-            archive_urls = await self._fetch_archive_urls(
-                exact_date=exact_date, document_type44="epProtocolEF2020Final"
-            )
-        except EisClientError as exc:
-            raise ConnectorUnavailableError(str(exc)) from exc
-
+        document_types = self.settings.eis_document_types44_protocols
         protocols: list[dict] = []
-        for url in archive_urls:
+
+        for document_type in document_types:
             try:
-                response = await self.client.download(url)
-            except EisClientError as exc:
-                self.last_protocol_errors.append(f"{url}: {exc}")
-                logger.error("[eis] не удалось скачать архив протоколов 44-ФЗ %s: %s", url, exc)
+                archive_urls = await self._fetch_archive_urls(
+                    exact_date=exact_date, document_type44=document_type
+                )
+            except ConnectorError as exc:
+                self.last_protocol_errors.append(f"{document_type}: {exc}")
+                logger.warning(
+                    "[eis] не удалось получить тип протокола %s за %s: %s",
+                    document_type, exact_date, exc,
+                )
                 continue
-            if response.status_code != 200:
-                self.last_protocol_errors.append(f"{url}: HTTP {response.status_code}")
-                logger.error("[eis] скачивание архива протоколов вернуло HTTP %s", response.status_code)
-                continue
-            try:
-                with zipfile.ZipFile(io.BytesIO(response.body)) as zf:
-                    for name in zf.namelist():
-                        if not name.lower().endswith(".xml"):
-                            continue
-                        try:
-                            protocols.append(_parse_protocol_xml(zf.read(name)))
-                        except ConnectorError as exc:
-                            logger.error("[eis] не удалось разобрать протокол %s: %s", name, exc)
-            except zipfile.BadZipFile as exc:
-                self.last_protocol_errors.append(f"{url}: повреждённый ZIP")
-                logger.error("[eis] сервер вернул повреждённый ZIP-архив протоколов: %s", url)
+
+            for url in archive_urls:
+                try:
+                    response = await self.client.download(url)
+                except EisClientError as exc:
+                    self.last_protocol_errors.append(f"{document_type} {url}: {exc}")
+                    logger.error("[eis] не удалось скачать архив протоколов %s: %s", url, exc)
+                    continue
+                if response.status_code != 200:
+                    self.last_protocol_errors.append(
+                        f"{document_type} {url}: HTTP {response.status_code}"
+                    )
+                    logger.error(
+                        "[eis] скачивание архива протоколов вернуло HTTP %s", response.status_code
+                    )
+                    continue
+                try:
+                    with zipfile.ZipFile(io.BytesIO(response.body)) as zf:
+                        for name in zf.namelist():
+                            if not name.lower().endswith(".xml"):
+                                continue
+                            try:
+                                protocol = _parse_protocol_xml(
+                                    zf.read(name), source_document_type=document_type
+                                )
+                                protocol["file_url"] = url
+                                protocols.append(protocol)
+                            except ConnectorError as exc:
+                                self.last_protocol_errors.append(f"{document_type}/{name}: {exc}")
+                                logger.error(
+                                    "[eis] не удалось разобрать протокол %s: %s", name, exc
+                                )
+                except zipfile.BadZipFile:
+                    self.last_protocol_errors.append(f"{document_type} {url}: повреждённый ZIP")
+                    logger.error(
+                        "[eis] сервер вернул повреждённый ZIP-архив протоколов: %s", url
+                    )
+
+        if self.last_protocol_errors:
+            logger.warning(
+                "[eis] неполная загрузка протоколов за %s: успешно получено %d; ошибок %d",
+                exact_date, len(protocols), len(self.last_protocol_errors),
+            )
         return protocols
 
     def _default_exact_date(self) -> str:
