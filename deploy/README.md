@@ -79,9 +79,21 @@ worker and beat start only after the API healthcheck succeeds.
 задаётся в `backend/app/config.py`.
 
 Транспортный туннель должен быть доступен контейнерам по внутреннему адресу
-и закрыт от публичного Интернета. Не используйте `127.0.0.1` в
-`EIS_BASE_URL`, если сам туннель запущен на хосте: внутри контейнера это
-loopback самого контейнера, а не сервера.
+и закрыт от публичного Интернета. В `deploy/compose.server.yml` для backend,
+Celery Worker и Beat добавлен alias `host.docker.internal:host-gateway`.
+В серверном `.env.server` используется
+`EIS_BASE_URL=http://host.docker.internal:8443/eis-integration/services`,
+а `EIS_CURL_BINARY=/usr/bin/curl`: curl обращается к локальному HTTP-порту,
+GOST-TLS завершается на host-side gateway.
+
+На Linux-сервере gateway должен слушать адрес Docker host-gateway (обычно
+адрес интерфейса docker bridge), а не только `127.0.0.1`. Разрешите вход
+на порт 8443 только от Docker bridge через firewall; не публикуйте его
+в Интернет. Windows stunnel/MSSPI, который используется в локальной
+разработке, нельзя просто перенести в Linux-контейнер: на сервере нужен
+совместимый с CryptoPro/GOST TLS transport, установленный и проверенный
+на самом сервере. Проверка TLS-сертификата upstream обязательна; не
+используйте `verify=0` в production.
 
 ## AI analysis
 
