@@ -6,6 +6,7 @@ param(
     [string]$TunnelDir = "$($env:USERPROFILE)\\Documents\\eis-tunnel\\stunnel-msspi\\stunnel-msspi",
     [string]$TunnelConf = "$($env:USERPROFILE)\\Documents\\eis-tunnel\\stunnel.conf",
     [switch]$SkipEisTunnel,
+    [switch]$CheckEis,
     [switch]$SkipFrontend
 )
 
@@ -68,20 +69,40 @@ try {
 } finally { Pop-Location }
 
 if (-not $SkipEisTunnel) {
+    $tunnelRoot = Join-Path $env:USERPROFILE "Documents\eis-tunnel"
     $tunnelExe = Join-Path $TunnelDir "stunnel-msspi.exe"
+    if (-not (Test-Path $tunnelExe) -and (Test-Path $tunnelRoot)) {
+        $foundExe = Get-ChildItem -Path $tunnelRoot -Filter "stunnel-msspi.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($foundExe) { $tunnelExe = $foundExe.FullName; $TunnelDir = $foundExe.DirectoryName }
+    }
+    if (-not (Test-Path $TunnelConf) -and (Test-Path $tunnelRoot)) {
+        $foundConf = Get-ChildItem -Path $tunnelRoot -Filter "stunnel.conf" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($foundConf) { $TunnelConf = $foundConf.FullName }
+    }
+
     if ((Test-Path $tunnelExe) -and (Test-Path $TunnelConf)) {
-        Write-Host "3/6 — запуск GOST-TLS туннеля ЕИС" -ForegroundColor Cyan
-        Start-Console "TenderOS — EIS tunnel" $TunnelDir "& '$tunnelExe' '$TunnelConf'"
-        $deadline = (Get-Date).AddSeconds(30)
+        Write-Host "3/6 — проверка GOST-TLS туннеля ЕИС" -ForegroundColor Cyan
         $connected = $false
-        do {
-            $client = New-Object System.Net.Sockets.TcpClient
-            try {
-                $pending = $client.BeginConnect("127.0.0.1", 8443, $null, $null)
-                if ($pending.AsyncWaitHandle.WaitOne(700)) { $client.EndConnect($pending); $connected = $true }
-            } catch {} finally { $client.Close() }
-            if (-not $connected) { Start-Sleep -Seconds 1 }
-        } while (-not $connected -and (Get-Date) -lt $deadline)
+        $probe = New-Object System.Net.Sockets.TcpClient
+        try {
+            $pending = $probe.BeginConnect("127.0.0.1", 8443, $null, $null)
+            if ($pending.AsyncWaitHandle.WaitOne(700)) { $probe.EndConnect($pending); $connected = $true }
+        } catch {} finally { $probe.Close() }
+
+        if (-not $connected) {
+            Start-Console "TenderOS — EIS tunnel" $TunnelDir "& '$tunnelExe' '$TunnelConf'"
+            $deadline = (Get-Date).AddSeconds(30)
+            do {
+                $client = New-Object System.Net.Sockets.TcpClient
+                try {
+                    $pending = $client.BeginConnect("127.0.0.1", 8443, $null, $null)
+                    if ($pending.AsyncWaitHandle.WaitOne(700)) { $client.EndConnect($pending); $connected = $true }
+                } catch {} finally { $client.Close() }
+                if (-not $connected) { Start-Sleep -Seconds 1 }
+            } while (-not $connected -and (Get-Date) -lt $deadline)
+        } else {
+            Write-Host "Используется уже запущенный туннель на 127.0.0.1:8443."
+        }
         if (-not $connected) { throw "stunnel-msspi не открыл 127.0.0.1:8443. Проверьте конфигурацию и сертификат." }
         $curl = (Get-Command curl.exe -ErrorAction Stop).Source
         $env:EIS_BASE_URL = "http://127.0.0.1:8443/eis-integration/services"
@@ -120,7 +141,19 @@ if (-not $SkipFrontend) {
     Start-Console "TenderOS — Frontend" $Frontend "npm run dev"
 }
 
+if ($CheckEis) {
+    Write-Host "Проверка реального обмена с ЕИС 44-ФЗ/223-ФЗ" -ForegroundColor Cyan
+    Push-Location $Backend
+    try {
+        & $Python "scripts/check_eis_connection.py" --include-protocols
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "Проверка ЕИС завершилась с ошибками. Сервисы TenderOS продолжают работать; проверьте token, регионы и GOST-TLS."
+        }
+    } finally { Pop-Location }
+}
+
 Write-Host ""
 Write-Host "TenderOS запущен: http://localhost:5173" -ForegroundColor Green
 Write-Host "API: http://localhost:8000/docs | Health: http://localhost:8000/api/health" -ForegroundColor Green
 Write-Host "Планировщик выполняет синхронизацию, мониторинг ключей и обработку документов автоматически." -ForegroundColor Green
+Write-Host "Проверка ЕИС вручную: .\\start-local.ps1 -CheckEis" -ForegroundColor DarkGray
